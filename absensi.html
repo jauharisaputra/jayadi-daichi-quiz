@@ -239,6 +239,26 @@
             window.open(`https://wa.me/${wa}?text=${encodeURIComponent(pesan)}`, "_blank");
         }
 
+        function kirimSemuaAlpha() {
+            const periode = getPeriode();
+            const alphaSiswa = absensi.filter(a => a.status === "X" && a.periode === periode);
+
+            if (alphaSiswa.length === 0) {
+                alert("Tidak ada siswa Alpha di periode ini.");
+                return;
+            }
+
+            alphaSiswa.forEach(a => {
+                const s = siswa.find(s => s.nama === a.nama);
+                if (!s) return;
+
+                const pesan = `Konnichiwa ${s.nama}san, mengapa tidak ikut kelas hari ini?`;
+                window.open(`https://wa.me/${s.wa}?text=${encodeURIComponent(pesan)}`, "_blank");
+            });
+
+            alert("Semua chat WA Alpha telah terbuka. Silakan tekan kirim di masing-masing chat.");
+        }
+
         function renderSiswa() {
             let el = document.getElementById('siswa');
             el.innerHTML = '';
@@ -409,6 +429,7 @@
             <h3>📩 Siswa Alpha</h3>
             <ul id="listAlpha" style="text-align:left; max-height:200px; overflow:auto; padding-left:20px;"></ul>
             <button onclick="popupAlphaClose()">Tutup</button>
+            <button onclick="kirimSemuaAlpha()">📩 Kirim WA ke Semua Alpha</button>
         </div>
     </div>
 </body>
