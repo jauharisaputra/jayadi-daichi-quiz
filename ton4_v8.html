@@ -1,0 +1,1464 @@
+﻿<!DOCTYPE html>
+<html translate="no" class="notranslate" lang="ja" translate="no">
+
+<head>
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ja">
+<meta name="translate" content="no">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRY OUT J.TEST DE VERSI 8</title>
+    <meta name="google" content="notranslate">
+    <meta http-equiv="Content-Language" content="ja">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f4f7fb;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .home-btn:hover {
+            background: #217dbb;
+        }
+
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #ddd;
+            border-radius: 20px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #3498db;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .question {
+            font-size: 20px;
+            margin: 20px 0;
+        }
+
+        .options button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .options button.selected {
+            background: #3498db;
+            color: white;
+        }
+
+        .options button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        .nav-grid button {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+            background: #ddd;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .nav-grid button.answered {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .nav-grid button.current {
+            background: #3498db;
+            color: white;
+        }
+
+        .nav-grid button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 18px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #ecf9f1;
+            display: none;
+        }
+
+        .home-bottom {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #loginBox {
+            max-width: 500px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        #loginBox input {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #loginBox button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .nav-grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
+        }
+
+        u {
+            text-decoration-thickness: 2px;
+            /* garis lebih tebal */
+            text-underline-offset: 4px;
+            /* jarak garis dari huruf */
+            text-decoration-color: #000;
+            /* warna garis */
+        }
+
+        .blank-star {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+        }
+
+        .blank-star::after {
+            content: "＿＿";
+            display: block;
+            font-size: 18px;
+        }
+
+        .blank-star span {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        html,
+        body {
+            translate: no;
+        }
+    * {
+    user-select: none !important;
+}
+.question, .options {
+    filter: blur(0.3px);
+    text-shadow: 0 0 1px rgba(0,0,0,0.1);
+}
+/* =========================================
+   OVERRIDE KHUSUS UKURAN FONT (2X LIPAT)
+   ========================================= */
+
+/* 1. Memperbesar Soal */
+.question {
+    font-size: 40px !important; 
+    line-height: 1.6 !important;
+}
+
+/* 2. Memperbesar Pilihan Jawaban */
+.options button {
+    font-size: 32px !important; 
+    line-height: 1.5 !important;
+}
+
+/* 3. Memperbesar Bacaan / Passage / Dokkai */
+#passageBox,
+#passageBox div,
+#passageBox p,
+#passageBox table,
+#passageBox td,
+#passageBox span {
+    font-size: 28px !important; 
+    line-height: 2 !important; 
+}
+
+/* 4. Memperbesar Furigana / Rubi (Huruf kecil di atas Kanji) */
+#passageBox rt {
+    font-size: 16px !important; 
+}
+
+/* 5. Memperbesar Instruksi Kanji (Jika ada) */
+#kanjiInstruction {
+    font-size: 28px !important;
+    line-height: 1.8 !important;
+}
+
+/* 6. Memperbesar Indikator Soal & Waktu di bagian atas */
+#counter, #timer {
+    font-size: 30px !important;
+}
+</style>
+</head>
+
+<body oncontextmenu='return false' ondragstart='return false'>
+    <div id="loginBox">
+
+        <h2>🎓 Login Ujian</h2>
+
+        <div
+            style="background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:10px;margin-bottom:15px;text-align:left;font-size:14px;line-height:1.6;">
+            <b>⚠️ PERINGATAN PENTING SEBELUM MEMULAI UJIAN</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Pastikan koneksi internet stabil sebelum memulai ujian.</li>
+                <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
+                <li>Jangan membuka tab baru atau aplikasi lain selama ujian berlangsung.</li>
+                <li>Jika keluar dari <b>Fullscreen</b>, ujian akan otomatis diselesaikan.</li>
+                <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
+                <li>Jawaban akan tersimpan hanya selama ujian berlangsung.</li>
+            </ul>
+
+            <b>📱 Jika menggunakan HP:</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Atur waktu layar agar tidak cepat mati.</li>
+                <li>Buka <b>Pengaturan → Tampilan → Screen Timeout</b>.</li>
+                <li>Set minimal <b>10 menit atau lebih</b>.</li>
+            </ul>
+
+            <!-- CHECKBOX DILETAKKAN DI SINI -->
+            <div style="margin-top:12px;padding-left:22px;">
+                <label style="display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:start;">
+                    <input type="checkbox" id="agreeRule" style="margin-top:3px;">
+                    <span>Saya sudah membaca dan memahami semua peringatan di atas.</span>
+                </label>
+            </div>
+
+        </div>
+        <input type="text" id="studentName" placeholder="Masukkan Nama Lengkap Anda">
+        <br><br>
+        <button onclick="startExam()">🚀 Mulai Ujian</button>
+    </div>
+
+    <div class="container" id="examContainer" style="display:none;">
+        <a href="index.html" class="home-btn">⬅ Kembali ke Beranda</a>
+        <h1>📚 TRY OUT J.TEST D-E VERSI 8</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div id="counter" style="font-size:18px; font-weight:bold;"></div>
+            <div id="timer">70:00</div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        <div id="passageBox"></div>
+        <div id="kanjiInstruction" style="display:none; 
+            background:#f8f9fa; 
+            padding:15px; 
+            border-radius:10px; 
+            margin-bottom:15px; 
+            font-size:14px; 
+            line-height:1.6;">
+
+            <strong>【漢字 読み方問題】</strong><br><br>
+
+            ・ひらがなは、きれいに書いてください。<br>
+            ・漢字の読み方だけ書いてください。<br><br>
+
+            <span style="color:#1d0b0b;">
+                （例） はやく<strong><u>書</u></strong>いてください。 → れい 答え: か
+            </span>
+
+        </div>
+        <div class="question notranslate" id="questionText"> </div>
+        <div class="options" id="options"></div>
+        <div class="nav-grid" id="navGrid"></div>
+        <button onclick="finishExam()" id="finishBtn"
+            style="margin-top:20px; padding:12px 30px; background:#e74c3c; color:white; border:none; border-radius:10px; font-size:16px; cursor:pointer;">
+            ⏹️ Selesai Ujian
+        </button>
+        <div id="result"></div>
+        <div class="home-bottom">
+            <a href="index.html" class="home-btn">🏠 Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script>
+        const QUIZ_TIME = 4200; // 70 menit
+        let timeLeft = QUIZ_TIME;
+        let timer;
+        let examFinished = false;
+        let current = 0;
+        let studentName = "";
+        let attempt = 1;
+
+        
+    // ==============================
+    // ?? ANTI AI / ANTI CHEAT ADVANCED
+    // ==============================
+function decode(str){return atob(str);}
+
+    const questions = [
+        /* =========================
+        PART 1 : 文法・語彙問題
+        1 - 10
+        ========================= */
+        {
+            text: "1. わたしは <ruby>毎晩<rt>まいばん</rt></ruby> テレビ（ ）見ます。",
+            options: ["を", "が", "に", "で"],
+            answer: 0
+        },
+        {
+            text: "2. この <ruby>時計<rt>とけい</rt></ruby>は とても（ ）です。",
+            options: ["たかい", "たかかった", "たかく", "たかくて"],
+            answer: 0
+        },
+        {
+            text: "3. この <ruby>問題<rt>もんだい</rt></ruby>は（ ）むずかしくないです。",
+            options: ["とても", "あまり", "ぜんぜん", "いつも"],
+            answer: 1
+        },
+        {
+            text: "4. <ruby>明日<rt>あした</rt></ruby> <ruby>公園<rt>こうえん</rt></ruby>（ ）サッカーを します。",
+            options: ["を", "へ", "で", "に"],
+            answer: 2
+        },
+        {
+            text: "5. <ruby>山田<rt>やまだ</rt></ruby>さんの <ruby>部屋<rt>へや</rt></ruby>は（ ）です。",
+            options: ["きれい", "きれいな", "きれいに", "きれいで"],
+            answer: 0
+        },
+        {
+            text: "6. ここに <ruby>名前<rt>なまえ</rt></ruby>を（ ）ください。",
+            options: ["かいて", "かき", "かく", "かいた"],
+            answer: 0
+        },
+        {
+            text: "7. この パソコンは（ ）ですが、とても べんりです。",
+            options: ["おもい", "おもく", "おもかった", "おもくて"],
+            answer: 0
+        },
+        {
+            text: "8. <ruby>昨日<rt>きのう</rt></ruby> <ruby>友達<rt>ともだち</rt></ruby>と <ruby>映画<rt>えいが</rt></ruby>を（ ）。",
+            options: ["みます", "みました", "みません", "みて"],
+            answer: 1
+        },
+        {
+            text: "9. <ruby>風邪<rt>かぜ</rt></ruby>を ひいた（ ）、<ruby>学校<rt>がっこう</rt></ruby>を 休みました。",
+            options: ["から", "ので", "でも", "が"],
+            answer: 1
+        },
+        {
+            text: "10. <ruby>肉<rt>にく</rt></ruby>は ぜんぜん（ ）。",
+            options: ["たべます", "たべません", "たべています", "たべたいです"],
+            answer: 1
+        },
+        /* =========================
+        11 - 20
+        ========================= */
+        {
+            text: "11. <ruby>家<rt>いえ</rt></ruby>から <ruby>駅<rt>えき</rt></ruby>まで 10<ruby>分<rt>ふん</rt></ruby>（ ）かかります。",
+            options: ["ごろ", "ぐらい", "しか", "まで"],
+            answer: 1
+        },
+        {
+            text: "12. わたしの <ruby>父<rt>ちち</rt></ruby>は <ruby>会社員<rt>かいしゃいん</rt></ruby>（ ）。",
+            options: ["です", "でした", "では", "が"],
+            answer: 0
+        },
+        {
+            text: "13. （ ）スポーツが いちばん 好きですか。",
+            options: ["どんな", "どう", "どれ", "どこ"],
+            answer: 0
+        },
+        {
+            text: "14. この レストランは おいしい（ ）、いつも 人が 多いです。",
+            options: ["そして", "が", "から", "でも"],
+            answer: 2
+        },
+        {
+            text: "15. <ruby>手<rt>て</rt></ruby>を（ ）から、ごはんを 食べましょう。",
+            options: ["あらう", "あらいます", "あらって", "あらった"],
+            answer: 2
+        },
+        {
+            text: "16. あなたの <ruby>国<rt>くに</rt></ruby>の <ruby>夏<rt>なつ</rt></ruby>は（ ）ですか。",
+            options: ["どれ", "どんな", "どう", "だれ"],
+            answer: 2
+        },
+        {
+            text: "17. この <ruby>問題<rt>もんだい</rt></ruby>は（ ）。",
+            options: ["かんたんです", "かんたんじゃありません", "かんたんでした", "かんたんになります"],
+            answer: 1
+        },
+        {
+            text: "18. <ruby>毎朝<rt>まいあさ</rt></ruby> <ruby>新聞<rt>しんぶん</rt></ruby>を（ ）。",
+            options: ["よみます", "みます", "いいます", "かきます"],
+            answer: 0
+        },
+        {
+            text: "19. <ruby>先月<rt>せんげつ</rt></ruby> <ruby>日本<rt>にほん</rt></ruby>へ（ ）。",
+            options: ["きます", "きました", "きません", "きて"],
+            answer: 1
+        },
+        {
+            text: "20. わたしは <ruby>音楽<rt>おんがく</rt></ruby>（ ）好きです。",
+            options: ["が", "を", "に", "で"],
+            answer: 0
+        },
+        /* =========================
+        21 - 30
+        ========================= */
+        {
+            text: "21. <ruby>今日<rt>きょう</rt></ruby>は <ruby>暑<rt>あつ</rt></ruby>いですね。",
+            options: ["はい、そうですね。", "いいえ、そうじゃありません。", "はい、そうじゃありません。", "いいえ、そうですね。"],
+            answer: 0
+        },
+        {
+            text: "22. この ペンは（ ）ですか。",
+            options: ["だれ", "だれの", "どれ", "どこ"],
+            answer: 1
+        },
+        {
+            text: "23. <ruby>木村<rt>きむら</rt></ruby>さんは いつも（ ）人です。",
+            options: ["げんき", "げんきな", "げんきに", "げんきで"],
+            answer: 1
+        },
+        {
+            text: "24. この くつは <ruby>安<rt>やす</rt></ruby>い（ ）はきやすいです。",
+            options: ["ので", "が", "そして", "し"],
+            answer: 3
+        },
+        {
+            text: "25. わたしは コーヒーが あまり（ ）。",
+            options: ["すきです", "すきじゃありません", "すきでした", "すきになります"],
+            answer: 1
+        },
+        {
+            text: "26. <ruby>夏休<rt>なつやす</rt></ruby>みに どこへ（ ）か。",
+            options: ["いきます", "いきました", "いきません", "いって"],
+            answer: 1
+        },
+        {
+            text: "27. わたしは <ruby>毎晩<rt>まいばん</rt></ruby> 11<ruby>時<rt>じ</rt></ruby>（ ）寝ます。",
+            options: ["を", "が", "に", "へ"],
+            answer: 2
+        },
+        {
+            text: "28. この アニメは（ ）おもしろいです。",
+            options: ["とても", "あまり", "ぜんぜん", "まだ"],
+            answer: 0
+        },
+        {
+            text: "29. <ruby>漢字<rt>かんじ</rt></ruby>は むずかしいです（ ）おもしろいです。",
+            options: ["でも", "から", "ので", "しか"],
+            answer: 0
+        },
+        {
+            text: "30. わたしは <ruby>明日<rt>あした</rt></ruby> デパートへ <ruby>買<rt>か</rt></ruby>い物に（ ）たいです。",
+            options: ["いき", "いって", "いく", "いった"],
+            answer: 0
+        },
+        /* =====================================================
+        PART 2 : 読解問題
+        問題 31～46
+        ===================================================== */
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 １<br>
+  次のメッセージを読んで問題に答えなさい。<br>
+  答えは１・２・３・４の中から一番いいものを 1 つ選んでください。<br><br>
+  これは、ジョンさんと<ruby>鈴木<rt>すずき</rt></ruby>さんのメッセージです。<br>
+</div>
+<div style="display:flex; flex-direction:column; gap:8px; font-size:14px;">
+  <!-- ジョン -->
+  <div style="display:flex; align-items:flex-start; gap:6px;">
+    <div style="width:28px;height:28px;border-radius:50%;background:#007aff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;">ジ</div>
+    <div style="background:#007aff;color:#fff;border-radius:18px 18px 18px 4px;padding:8px 12px;max-width:70%;">
+      <ruby>鈴木<rt>すずき</rt></ruby>さん、<ruby>今日<rt>きょう</rt></ruby>の<ruby>約束<rt>やくそく</rt></ruby>ですが、10分ぐらい<ruby>遅<rt>おく</rt></ruby>れそうです。
+    </div>
+  </div>
+  <!-- 鈴木 -->
+  <div style="display:flex; align-items:flex-start; gap:6px; justify-content:flex-end;">
+    <div style="background:#e5e5ea;border-radius:18px 18px 4px 18px;padding:8px 12px;max-width:70%;">
+      どうしましたか。<ruby>道<rt>みち</rt></ruby>が<ruby>混<rt>こ</rt></ruby>んでいますか。
+    </div>
+    <div style="width:28px;height:28px;border-radius:50%;background:#aaa;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;">鈴</div>
+  </div>
+  <!-- ジョン -->
+  <div style="display:flex; align-items:flex-start; gap:6px;">
+    <div style="width:28px;height:28px;border-radius:50%;background:#007aff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;">ジ</div>
+    <div style="background:#007aff;color:#fff;border-radius:18px 18px 18px 4px;padding:8px 12px;max-width:70%;">
+      いいえ、<ruby>反対<rt>はんたい</rt></ruby>の<ruby>電車<rt>でんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ってしまいました。今から<ruby>戻<rt>もど</rt></ruby>ります。
+    </div>
+  </div>
+  <!-- 鈴木 -->
+  <div style="display:flex; align-items:flex-start; gap:6px; justify-content:flex-end;">
+    <div style="background:#e5e5ea;border-radius:18px 18px 4px 18px;padding:8px 12px;max-width:70%;">
+      そうですか。<ruby>気<rt>き</rt></ruby>をつけて<ruby>来<rt>き</rt></ruby>てください。私は<ruby>駅<rt>えき</rt></ruby>の前のカフェでコーヒーを<ruby>飲<rt>の</rt></ruby>んで<ruby>待<rt>ま</rt></ruby>っています。
+    </div>
+    <div style="width:28px;height:28px;border-radius:50%;background:#aaa;color:#fff;"></div>
+  </div>
+  <!-- ジョン -->
+  <div style="display:flex; align-items:flex-start; gap:6px;">
+    <div style="width:28px;height:28px;border-radius:50%;background:#007aff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;">ジ</div>
+    <div style="background:#007aff;color:#fff;border-radius:18px 18px 18px 4px;padding:8px 12px;max-width:70%;">
+      すみません。<ruby>着<rt>つ</rt></ruby>いたら<ruby>連絡<rt>れんらく</rt></ruby>します。
+    </div>
+  </div>
+</div>
+`,
+            text: "31. ジョンさんは、どうして<ruby>遅<rt>おく</rt></ruby>れますか。",
+            options: [
+                "<ruby>道<rt>みち</rt></ruby>が<ruby>混<rt>こ</rt></ruby>んでいるからです。",
+                "<ruby>反対<rt>はんたい</rt></ruby>の<ruby>電車<rt>でんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ったからです。",
+                "<ruby>寝坊<rt>ねぼう</rt></ruby>したからです。",
+                "<ruby>切符<rt>きっぷ</rt></ruby>をなくしたからです。"
+            ],
+            answer: 1
+        },
+        {
+            text: "32. <ruby>鈴木<rt>すずき</rt></ruby>さんは、どこでジョンさんを<ruby>待<rt>ま</rt></ruby>ちますか。",
+            options: [
+                "<ruby>駅<rt>えき</rt></ruby>の<ruby>中<rt>なか</rt></ruby>です。",
+                "<ruby>電車<rt>でんしゃ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>です。",
+                "<ruby>駅<rt>えき</rt></ruby>の前のカフェです。",
+                "<ruby>会社<rt>かいしゃ</rt></ruby>です。"
+            ],
+            answer: 2
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ２<br>
+  次の文章を読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを 1 つ選んでください。<br><br>
+</div>
+<div style="background:#f8f9fa; border-left:4px solid #3498db; padding:15px; border-radius:10px; line-height:1.9; font-size:15px;">
+  <ruby>先週<rt>せんしゅう</rt></ruby>、<ruby>私<rt>わたし</rt></ruby>は<ruby>新<rt>あたら</rt></ruby>しいカメラを<ruby>買<rt>か</rt></ruby>いました。<br><br>
+  <ruby>店<rt>みせ</rt></ruby>にはいろいろなカメラがあって、どれがいいか<ruby>分<rt>わ</rt></ruby>かりませんでした。そこで、<ruby>店員<rt>てんいん</rt></ruby>に「<ruby>軽<rt>かる</rt></ruby>くて、きれいな<ruby>写真<rt>しゃしん</rt></ruby>が<ruby>撮<rt>と</rt></ruby>れるカメラが<ruby>欲<rt>ほ</rt></ruby>しいです」と<ruby>言<rt>い</rt></ruby>いました。<br><br>
+  <ruby>店員<rt>てんいん</rt></ruby>が<ruby>紹介<rt>しょうかい</rt></ruby>してくれたカメラは、<ruby>少し<rt>すこし</rt></ruby><ruby>高<rt>たか</rt></ruby>かったですが、デザインがとてもかっこよかったです。スマートフォンとつなぐこともできて、<ruby>便利<rt>べんり</rt></ruby>です。<br><br>
+  <ruby>週末<rt>しゅうまつ</rt></ruby>、そのカメラを<ruby>持<rt>も</rt></ruby>って<ruby>海<rt>うみ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きました。<ruby>天気<rt>てんき</rt></ruby>がよくて、とてもきれいな<ruby>写真<rt>しゃしん</rt></ruby>がたくさん<ruby>撮<rt>と</rt></ruby>れました。
+</div>
+`,
+            text: "33. 「<ruby>私<rt>わたし</rt></ruby>」は、どんなカメラを<ruby>買<rt>か</rt></ruby>いましたか。",
+            options: [
+                "<ruby>安<rt>やす</rt></ruby>くて<ruby>重<rt>おも</rt></ruby>いカメラ",
+                "<ruby>軽<rt>かる</rt></ruby>くてきれいな<ruby>写真<rt>しゃしん</rt></ruby>が<ruby>撮<rt>と</rt></ruby>れるカメラ",
+                "デザインがよくないカメラ",
+                "スマートフォンが<ruby>使<rt>つか</rt></ruby>えないカメラ"
+            ],
+            answer: 1
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ３<br>
+  次の文章を読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを 1 つ選んでください。<br><br>
+</div>
+<div style="background:#f8f9fa; padding:12px; border-radius:10px; line-height:1.9; text-align:left;">
+  <ruby>最近<rt>さいきん</rt></ruby>、<ruby>自転車<rt>じてんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>る人が<ruby>増<rt>ふ</rt></ruby>えています。<br><br>
+  <ruby>車<rt>くるま</rt></ruby>やバイクは<ruby>便利<rt>べんり</rt></ruby>ですが、<ruby>環境<rt>かんきょう</rt></ruby>にあまりよくありません。<ruby>自転車<rt>じてんしゃ</rt></ruby>はガソリンを<ruby>使<rt>つか</rt></ruby>わないので、<ruby>空気<rt>くうき</rt></ruby>をきれいに<ruby>保<rt>たも</rt></ruby>つことができます。<br><br>
+  また、<ruby>自転車<rt>じてんしゃ</rt></ruby>をこぐことは、とてもいい<ruby>運動<rt>うんどう</rt></ruby>になります。<ruby>毎日<rt>まいにち</rt></ruby><ruby>会社<rt>かいしゃ</rt></ruby>や<ruby>学校<rt>がっこう</rt></ruby>まで<ruby>自転車<rt>じてんしゃ</rt></ruby>で<ruby>行<rt>い</rt></ruby>けば、スポーツジムに<ruby>行<rt>い</rt></ruby>かなくても、<ruby>体<rt>からだ</rt></ruby>が<ruby>元気<rt>げんき</rt></ruby>になります。<br><br>
+  もちろん、<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>は<ruby>大変<rt>たいへん</rt></ruby>ですが、<ruby>晴<rt>は</rt></ruby>れた<ruby>日<rt>ひ</rt></ruby>に<ruby>風<rt>かぜ</rt></ruby>を<ruby>感<rt>かん</rt></ruby>じながら<ruby>走<rt>走</rt></ruby>るのは、とても<ruby>気持<rt>きも</rt></ruby>ちがいいものです。<br><br>
+  みなさんも、<ruby>時々<rt>ときどき</rt></ruby><ruby>自転車<rt>じてんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ってみませんか。
+</div>
+`,
+            text: "34. <ruby>文章<rt>ぶんしょう</rt></ruby>によると、<ruby>自転車<rt>じてんしゃ</rt></ruby>のいいところは<ruby>何<rt>なん</rt></ruby>ですか。",
+            options: [
+                "<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>でも<ruby>乗<rt>の</rt></ruby>りやすいこと",
+                "<ruby>環境<rt>かんきょう</rt></ruby>によくて、いい<ruby>運動<rt>うんどう</rt></ruby>になること",
+                "ガソリンが<ruby>安<rt>やす</rt></ruby>く<ruby>買<rt>か</rt></ruby>えること",
+                "<ruby>車<rt>くるま</rt></ruby>よりも<ruby>速<rt>はや</rt></ruby>く<ruby>走<rt>はし</rt></ruby>れること"
+            ],
+            answer: 1
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ４<br>
+  次の文章を読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。<br><br>
+  ４人に「<ruby>一番<rt>いちばん</rt></ruby> 好きな<ruby>季節<rt>きせつ</rt></ruby>」について<ruby>聞<rt>き</rt></ruby>きました。
+</div>
+<table style="width:100%; border-collapse:collapse; font-size:14px; line-height:1.8;">
+  <tr>
+    <td style="width:50%; border:1px solid #ccc; padding:12px; vertical-align:top; background:#f8f9fa;">
+      <b>Ａさん</b><br><br>
+      <ruby>春<rt>はる</rt></ruby>です。あたたかくて、<ruby>桜<rt>さくら</rt></ruby>が<ruby>咲<rt>さ</rt></ruby>くからです。<ruby>毎年<rt>まいとし</rt></ruby>、<ruby>家族<rt>かぞく</rt></ruby>でお<ruby>花見<rt>はなみ</rt></ruby>をします。お<ruby>弁当<rt>べんとう</rt></ruby>を<ruby>食<rt>た</rt></ruby>べながら<ruby>桜<rt>さくら</rt></ruby>を<ruby>見<rt>み</rt></ruby>るのが<ruby>楽<rt>たの</rt></ruby>しいです。
+    </td>
+    <td style="width:50%; border:1px solid #ccc; padding:12px; vertical-align:top; background:#f8f9fa;">
+      <b>Ｂさん</b><br><br>
+      <ruby>夏<rt>なつ</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。<ruby>暑<rt>あつ</rt></ruby>いのは<ruby>苦手<rt>にがて</rt></ruby>ですが、<ruby>海<rt>うみ</rt></ruby>で<ruby>泳<rt>およ</rt></ruby>ぐのが<ruby>大好<rt>だいす</rt></ruby>きだからです。<ruby>夏休<rt>なつやす</rt></ruby>みはいつも<ruby>友達<rt>ともだち</rt></ruby>と<ruby>海<rt>うみ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。
+    </td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #ccc; padding:12px; vertical-align:top; background:#f8f9fa;">
+      <b>Ｃさん</b><br><br>
+      <ruby>秋<rt>あき</rt></ruby>です。<ruby>涼<rt>すず</rt></ruby>しくて<ruby>過<rt>す</rt></ruby>ごしやすいし、<ruby>山<rt>やま</rt></ruby>の<ruby>木<rt>き</rt></ruby>が<ruby>赤<rt>あか</rt></ruby>や<ruby>黄色<rt>きいろ</rt></ruby>になるのがとてもきれいです。カメラを<ruby>持<rt>も</rt></ruby>って<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>りに<ruby>行<rt>い</rt></ruby>きます。
+    </td>
+    <td style="border:1px solid #ccc; padding:12px; vertical-align:top; background:#f8f9fa;">
+      <b>Ｄさん</b><br><br>
+      <ruby>冬<rt>ふゆ</rt></ruby>が<ruby>一番<rt>いちばん</rt></ruby>いいです。<ruby>私<rt>わたし</rt></ruby>の<ruby>国<rt>くに</rt></ruby>には<ruby>雪<rt>ゆき</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>らないので、<ruby>日本<rt>にほん</rt></ruby>に<ruby>来<rt>き</rt></ruby>て<ruby>初<rt>はじ</rt></ruby>めて<ruby>雪<rt>ゆき</rt></ruby>を<ruby>見<rt>み</rt></ruby>ました。<ruby>今年<rt>ことし</rt></ruby>はスキーを<ruby>習<rt>なら</rt></ruby>いたいです。
+    </td>
+  </tr>
+</table>
+`,
+            text: "35. <ruby>海<rt>うみ</rt></ruby>で<ruby>泳<rt>およ</rt></ruby>ぐのが<ruby>好<rt>す</rt></ruby>きな<ruby>人<rt>ひと</rt></ruby>は、<ruby>誰<rt>だれ</rt></ruby>ですか。",
+            options: ["Ａさんです。", "Ｂさんです。", "Ｃさんです。", "Ｄさんです。"],
+            answer: 1
+        },
+        {
+            text: "36. Ｄさんの<ruby>国<rt>くに</rt></ruby>について<ruby>合<rt>あ</rt></ruby>っているのは、どれですか。",
+            options: [
+                "<ruby>日本<rt>にほん</rt></ruby>より<ruby>寒<rt>さむ</rt></ruby>いです。",
+                "<ruby>雪<rt>ゆき</rt></ruby>がたくさん<ruby>降<rt>ふ</rt></ruby>ります。",
+                "<ruby>雪<rt>ゆき</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>りません。",
+                "スキーが<ruby>有名<rt>ゆうめい</rt></ruby>です。"
+            ],
+            answer: 2
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ５<br>
+  次のお知らせを読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:18px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    お知らせ
+  </div>
+  <b><ruby>市立図書館<rt>しりつとしょかん</rt></ruby> お<ruby>休<rt>やす</rt></ruby>みのお知らせ</b><br><br>
+  いつも<ruby>図書館<rt>としょかん</rt></ruby>をご<ruby>利用<rt>りよう</rt></ruby>いただきありがとうございます。<br>
+  <ruby>本<rt>ほん</rt></ruby>の<ruby>整理<rt>せいり</rt></ruby>と<ruby>掃除<rt>そうじ</rt></ruby>のため、<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>はお<ruby>休<rt>やす</rt></ruby>みします。<br><br>
+  <div style="background:#f5f5f5; padding:10px; border-radius:8px; margin:8px 0; text-align:center;">
+    <b>11<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>ついたち</rt></ruby>（<ruby>金<rt>きん</rt></ruby>） ～ 11<ruby>月<rt>がつ</rt></ruby>3<ruby>日<rt>みっか</rt></ruby>（<ruby>日<rt>にち</rt></ruby>）</b>
+  </div>
+  ※この<ruby>期間<rt>きかん</rt></ruby>は<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ることができません。<br>
+  ※<ruby>本<rt>ほん</rt></ruby>を<ruby>返<rt>かえ</rt></ruby>す<ruby>人<rt>ひと</rt></ruby>は、<ruby>入口<rt>いりぐち</rt></ruby>の<ruby>外<rt>そと</rt></ruby>にある「<ruby>返却<rt>へんきゃく</rt></ruby>ポスト」に<ruby>入<rt>い</rt></ruby>れてください。<br>
+  11<ruby>月<rt>がつ</rt></ruby>4<ruby>日<rt>よっか</rt></ruby>（<ruby>月<rt>げつ</rt></ruby>）の<ruby>朝<rt>あさ</rt></ruby>9<ruby>時<rt>じ</rt></ruby>からいつも通り<ruby>開<rt>あ</rt></ruby>きます。
+</div>
+`,
+            text: "37. どうして<ruby>図書館<rt>としょかん</rt></ruby>はお<ruby>休<rt>やす</rt></ruby>みですか。",
+            options: [
+                "<ruby>本<rt>ほん</rt></ruby>の<ruby>整理<rt>せいり</rt></ruby>と<ruby>掃除<rt>そうじ</rt></ruby>をするからです。",
+                "<ruby>工事<rt>こうじ</rt></ruby>をするからです。",
+                "<ruby>新<rt>あたら</rt></ruby>しい<ruby>本<rt>ほん</rt></ruby>を<ruby>買<rt>か</rt></ruby>うからです。",
+                "<ruby>休<rt>やす</rt></ruby>みの日だからです。"
+            ],
+            answer: 0
+        },
+        {
+            text: "38. お<ruby>知<rt>し</rt></ruby>らせの<ruby>内容<rt>ないよう</rt></ruby>と<ruby>合<rt>あ</rt></ruby>っているのは、どれですか。",
+            options: [
+                "11<ruby>月<rt>がつ</rt></ruby>2<ruby>日<rt>ふつか</rt></ruby>は<ruby>図書館<rt>としょかん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>はい</rt></ruby>れます。",
+                "お<ruby>休<rt>やす</rt></ruby>みの<ruby>日<rt>ひ</rt></ruby>でも、<ruby>外<rt>そと</rt></ruby>のポストに<ruby>本<rt>ほん</rt></ruby>を<ruby>返<rt>かえ</rt></ruby>すことができます。",
+                "11<ruby>月<rt>がつ</rt></ruby>4<ruby>日<rt>よっか</rt></ruby>はお<ruby>休<rt>やす</rt></ruby>みです。",
+                "11<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>ついたち</rt></ruby>は<ruby>午前中<rt>ごぜんちゅう</rt></ruby>だけ<ruby>開<rt>あ</rt></ruby>いています。"
+            ],
+            answer: 1
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ６<br>
+  次のメールを読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:18px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    <ruby>メール<rt>mail</rt></ruby>
+  </div>
+  <div style="border:1px solid #ccc; padding:12px; border-radius:8px; margin-bottom:15px; background:#fafafa;">
+    <ruby>佐藤<rt>さとう</rt></ruby>さん<br><br>
+    お<ruby>疲<rt>つか</rt></ruby>れ<ruby>様<rt>さま</rt></ruby>です。キムです。<br>
+    <ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>送別会<rt>そうべつかい</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>が<ruby>変<rt>か</rt></ruby>わりました。<br>
+    <ruby>最初<rt>さいしょ</rt></ruby>は 18:00 からの<ruby>予定<rt>よてい</rt></ruby>でしたが、<ruby>部長<rt>ぶちょう</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>が<ruby>遅<rt>おそ</rt></ruby>くなるので、19:00 からに<ruby>変更<rt>へんこう</rt></ruby>します。<br>
+    <ruby>場所<rt>ばしょ</rt></ruby>は「レストランさくら」で<ruby>同<rt>おな</rt></ruby>じです。<br>
+    <ruby>時間<rt>じかん</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れないように来てください。<br><br>
+    キム
+  </div>
+</div>
+`,
+            text: "39. <ruby>送別会<rt>そうべつかい</rt></ruby>は何時から始まりますか。",
+            options: [
+                "18:00 から",
+                "18:30 から",
+                "19:00 から",
+                "19:30 から"
+            ],
+            answer: 2
+        },
+        {
+            text: "40. メールの内容と合っているのは、どれですか。",
+            options: [
+                "<ruby>場所<rt>ばしょ</rt></ruby>も<ruby>変更<rt>へんこう</rt></ruby>になりました。",
+                "<ruby>部長<rt>ぶちょう</rt></ruby>の<ruby>都合<rt>つごう</rt></ruby>で<ruby>時間<rt>じかん</rt></ruby>が<ruby>変<rt>か</rt></ruby>わりました。",
+                "キムさんが<ruby>遅刻<rt>ちこく</rt></ruby>するからです。",
+                "<ruby>佐藤<rt>さとう</rt></ruby>さんは<ruby>送別会<rt>そうべつかい</rt></ruby>に行きません。"
+            ],
+            answer: 1
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ７<br>
+  次のメニューを読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:18px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    カフェ・マロン ケーキセット
+  </div>
+  ケーキと飲み物のセットです。<br><br>
+  【ケーキ】<br>
+  ① ショートケーキ<br>
+  ② チョコレートケーキ<br>
+  ③ チーズケーキ<br><br>
+  【飲み物】<br>
+  ・コーヒー（ホット／アイス）<br>
+  ・紅茶（ホット／アイス）<br>
+  ・オレンジジュース<br><br>
+  【値段】<br>
+  ケーキセットは 全部 800 円です。<br>
+  ※アイスクリームをつける場合は ＋150 円です。
+</div>
+`,
+            text: "41. チーズケーキとホットコーヒーのセットを<ruby>頼<rt>たの</rt></ruby>んで、アイスクリームをつけました。いくらですか。",
+            options: [
+                "800 円",
+                "950 円",
+                "1,100 円",
+                "1,150 円"
+            ],
+            answer: 1
+        },
+        {
+            text: "42. メニューの内容と合っているのは、どれですか。",
+            options: [
+                "ケーキによって値段が違います。",
+                "飲み物は別にお金を払います。",
+                "アイスクリームをつけなければ、800円です。",
+                "オレンジジュースはホットしかありません。"
+            ],
+            answer: 2
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ８<br>
+  次の文章を読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:20px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    コンビニでのアルバイト
+  </div>
+  <p>
+    私は、<ruby>半年<rt>はんとし</rt></ruby>前からコンビニでアルバイトをしています。日本に来てすぐのころは、日本語があまり上手に話せなかったので、お客様と話すのがとても<ruby>怖<rt>こわ</rt></ruby>かったです。
+  </p>
+  <p>
+    アルバイトを始めたばかりのとき、お客様に「お<ruby>弁当<rt>べんとう</rt></ruby>を温めますか」と聞くのを忘れて、<ruby>怒<rt>おこ</rt></ruby>られたことがありました。その時はとても<ruby>悲<rt>かな</rt></ruby>しかったです。
+  </p>
+  <p>
+    でも、<ruby>店長<rt>てんちょう</rt></ruby>が「<ruby>失敗<rt>しっぱい</rt></ruby>しても大丈夫だよ。<ruby>笑顔<rt>えがお</rt></ruby>で挨拶することが一番大切だ」と教えてくれました。それから、私はいつも<ruby>笑顔<rt>えがお</rt></ruby>で「いらっしゃいませ」と言うようにしました。
+  </p>
+  <p>
+    今では、よく来るお客様が「今日も頑張ってるね」と声をかけてくれるようになりました。コンビニの仕事は<ruby>忙<rt>いそが</rt></ruby>しいですが、今はとても楽しいです。
+  </p>
+</div>
+`,
+            text: "43. 「私」がアルバイトを始めたばかりのとき、どうして<ruby>怒<rt>おこ</rt></ruby>られましたか。",
+            options: [
+                "遅刻したからです。",
+                "お弁当を温めるかどうか聞くのを忘れたからです。",
+                "日本語が分からなかったからです。",
+                "お金の計算を間違えたからです。"
+            ],
+            answer: 1
+        },
+        {
+            text: "44. 「私」がアルバイトをしていて一番大切にしていることは何ですか。",
+            options: [
+                "早く仕事を終わらせること",
+                "大きな声で話すこと",
+                "笑顔で挨拶をすること",
+                "日本語の勉強をすること"
+            ],
+            answer: 2
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  問題 ９<br>
+  次の文章を読んで、問題に答えてください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:20px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    外国語の勉強
+  </div>
+  <p>
+    外国語を勉強するのは、時間がかかって大変です。単語をたくさん覚えたり、文法を勉強したりしなければなりません。でも、私は外国語の勉強が好きです。
+  </p>
+  <p>
+    私が英語や日本語を勉強するとき、教科書だけで勉強するのではなく、その国の映画を見たり、音楽を聞いたりするようにしています。そうすると、生きた言葉を楽しく覚えることができます。
+  </p>
+  <p>
+    また、間違えることを<ruby>恥<rt>は</rt></ruby>ずかしいと思わないことが大切だと考えています。間違えてもいいので、どんどん外国人と話すチャンスを作ったほうが、早く上手に話せるようになります。
+  </p>
+  <p>
+    外国語ができると、世界中のいろいろな人と友達になることができます。これからも、楽しみながら勉強を続けていきたいです。
+  </p>
+</div>
+`,
+            text: "45. 「私」は、どうやって外国語を勉強するのがいいと言っていますか。",
+            options: [
+                "教科書だけを何回も読むこと",
+                "映画を見たり音楽を聞いたりして楽しく勉強すること",
+                "外国語の学校に毎日通うこと",
+                "辞書を読んで単語を全部覚えること"
+            ],
+            answer: 1
+        },
+        {
+            text: "46. 早く上手に話せるようになるためには、どうすればいいと言っていますか。",
+            options: [
+                "間違えるのを恥ずかしいと思うこと",
+                "文法を完璧に覚えること",
+                "間違えてもいいから、たくさん外国人と話すこと",
+                "一人で毎日練習すること"
+            ],
+            answer: 2
+        },
+        /* =====================================================
+        PART 3 : 漢字問題
+        ===================================================== */
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  3 漢字問題<br>
+  漢字問題 Ａ<br>
+  ひらがなで書かれた言葉の漢字を選んでください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+`,
+            text: "47. このかばんは<u>くろい</u>です。",
+            options: ["赤い", "白い", "黒い", "青い"],
+            answer: 2
+        },
+        {
+            text: "48. 冷たい<u>みず</u>を飲みます。",
+            options: ["氷", "水", "木", "火"],
+            answer: 1
+        },
+        {
+            text: "49. 父の<u>くるま</u>は新しいです。",
+            options: ["車", "電車", "自転車", "飛行機"],
+            answer: 0
+        },
+        {
+            text: "50. あの<u>みせ</u>でパンを買いましょう。",
+            options: ["駅", "家", "店", "町"],
+            answer: 2
+        },
+        {
+            text: "51. 明日、<u>びょういん</u>へ行きます。",
+            options: ["学校", "会社", "公園", "病院"],
+            answer: 3
+        },
+        {
+            text: "52. 日曜日は<u>やすみ</u>です。",
+            options: ["仕事", "休み", "体", "働み"],
+            answer: 1
+        },
+        {
+            text: "53. 母と<u>かいもの</u>に行きます。",
+            options: ["散歩", "買い物", "食事", "読書"],
+            answer: 1
+        },
+        {
+            text: "54. ここに<u>なまえ</u>を書いてください。",
+            options: ["住所", "名前", "電話", "番号"],
+            answer: 1
+        },
+        {
+            text: "55. あの犬はとても<u>おおきい</u>です。",
+            options: ["小さい", "太い", "細い", "大きい"],
+            answer: 3
+        },
+        {
+            text: "56. あそこにいる<u>ひと</u>は誰ですか。",
+            options: ["男", "女", "人", "子"],
+            answer: 2
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  漢字問題 Ｂ<br>
+  次の漢字の読み方を選んでください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:18px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    漢字の読み方
+  </div>
+  下線の漢字の読み方を選んでください。
+</div>
+`,
+            text: "57. 毎日、<u>電車</u>で学校に行きます。",
+            options: ["でんしゃ", "てんしゃ", "でんじゃ", "じどうしゃ"],
+            answer: 0
+        },
+        {
+            text: "58. あの人は日本語の<u>先生</u>です。",
+            options: ["せんせ", "せいせん", "せんせい", "がくせい"],
+            answer: 2
+        },
+        {
+            text: "59. 日本の<u>春</u>はきれいです。",
+            options: ["なつ", "あき", "ふゆ", "はる"],
+            answer: 3
+        },
+        {
+            text: "60. 私は<u>音楽</u>を聞くのが好きです。",
+            options: ["おんかく", "おんがく", "いんがく", "おんが"],
+            answer: 1
+        },
+        {
+            text: "61. 私の家は<u>南</u>にあります。",
+            options: ["きた", "ひがし", "にし", "みなみ"],
+            answer: 3
+        },
+        {
+            text: "62. <u>新</u>しいくつを買いました。",
+            options: ["ふる", "あたら", "ほし", "うれ"],
+            answer: 1
+        },
+        {
+            text: "63. この<u>時計</u>は高いです。",
+            options: ["じけい", "とけい", "じかん", "とけ"],
+            answer: 1
+        },
+        {
+            text: "64. お金を<u>銀行</u>に入れます。",
+            options: ["ぎんこう", "きんこう", "ぎんごう", "かいしゃ"],
+            answer: 0
+        },
+        {
+            text: "65. 駅まで<u>歩</u>いて行きます。",
+            options: ["はし", "ある", "い", "の"],
+            answer: 1
+        },
+        {
+            text: "66. <u>毎日</u>、日本語を勉強します。",
+            options: ["まいとし", "まいつき", "まいしゅう", "まいにち"],
+            answer: 3
+        },
+        /* =====================================================
+        PART 4 : 記述問題
+        ===================================================== */
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  ４ 記述問題 Ａ<br>
+  次の会話や文を読んで、（Ａ）と（Ｂ）に入る最も適当な言葉の組み合わせを選んでください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:18px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    言葉を選びましょう
+  </div>
+  （Ａ）と（Ｂ）に入る言葉の組み合わせを選んでください。
+</div>
+`,
+            text: "67. Ａ：今日の（Ａ）はどうですか。 Ｂ：とてもいい天気ですよ。（Ｂ）は降りません。",
+            options: ["（Ａ）天気 （Ｂ）雨", "（Ａ）気候 （Ｂ）雪", "（Ａ）空 （Ｂ）風", "（Ａ）時間 （Ｂ）雷"],
+            answer: 0
+        },
+        {
+            text: "68. Ａ：どんな（Ａ）が好きですか。 Ｂ：私は、アクション（Ｂ）が好きです。",
+            options: ["（Ａ）スポーツ （Ｂ）ゲーム", "（Ａ）映画 （Ｂ）映画", "（Ａ）音楽 （Ｂ）歌", "（Ａ）本 （Ｂ）雑誌"],
+            answer: 1
+        },
+        {
+            text: "69. Ａ：（Ａ）があるので、今日は会社を（Ｂ）ください。 Ｂ：わかりました。お大事に。",
+            options: ["（Ａ）用事 （Ｂ）休んで", "（Ａ）熱 （Ｂ）休ませて", "（Ａ）病気 （Ｂ）帰って", "（Ａ）風邪 （Ｂ）行って"],
+            answer: 1
+        },
+        {
+            text: "70. 会議は（Ａ）から始まるか、知っていますか。はい、午後２時からの（Ｂ）です。",
+            options: ["（Ａ）いつ （Ｂ）予定", "（Ａ）どこ （Ｂ）時間", "（Ａ）だれ （Ｂ）約束", "（Ａ）何時 （Ｂ）予定"],
+            answer: 3
+        },
+        {
+            passage: `
+<div style="font-size:14px; margin-bottom:10px;">
+  ４ 記述問題 Ｂ<br>
+  次の会話や文章を読んでください。<br>
+  【 】の中の言葉を１→２→３の順に使った正しい文を選んでください。<br>
+  答えは１・２・３・４の中から一番いいものを１つ選んでください。
+</div>
+<div style="border:2px solid #333; border-radius:10px; padding:18px; background:#fff; line-height:2; font-size:14px; text-align:left;">
+  <div style="text-align:center; font-size:18px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:8px;">
+    文を作りましょう
+  </div>
+  １ → ２ → ３ の順に言葉を使った文を選んでください。
+</div>
+`,
+            text: "71. 部屋を出るときは、【１．電気 → ２．消して → ３．ください】。",
+            options: ["電気を消してください。", "消して電気をください。", "電気をください消して。", "消してください電気を。"],
+            answer: 0
+        },
+        {
+            text: "72. 家族に【１．手紙 → ２．書いて → ３．から】、寝ます。",
+            options: ["手紙を書いてから、寝ます。", "書いてから手紙を、寝ます。", "手紙から書いて、寝ます。", "書いて手紙から、寝ます。"],
+            answer: 0
+        },
+        {
+            text: "73. 明日は【１．テスト → ２．ある → ３．ので】、勉強しなければなりません。",
+            options: ["あるのでテストが、勉強しなければなりません。", "テストがあるので、勉強しなければなりません。", "テストでありますから、勉強しなければなりません。", "あるテストなので、勉強しなければなりません。"],
+            answer: 1
+        },
+        {
+            text: "74. 探していた辞書は、【１．かばん → ２．中 → ３．ありました】。",
+            options: ["かばんの中にありました。", "中にかばんがありました。", "かばんのありました中です。", "中にありましたかばんです。"],
+            answer: 0
+        }
+    ];   
+
+        // ANTI-CHEAT
+        document.addEventListener("contextmenu", e => e.preventDefault());
+        document.addEventListener("keydown", e => {
+            if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") ||
+                (e.ctrlKey && e.key === "u") || (e.ctrlKey && e.key === "s") ||
+                (e.ctrlKey && e.key === "a")) {
+                e.preventDefault();
+            }
+        });
+        document.addEventListener("copy", e => e.preventDefault());
+
+        // FULLSCREEN DETECTION
+        function openFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen();
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+            else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+        }
+
+        document.addEventListener("fullscreenchange", function () {
+            if (!document.fullscreenElement && !examFinished) {
+                alert("⚠️ Anda keluar dari mode fullscreen!\nUjian akan diselesaikan otomatis.");
+                finishExam(true);
+            }
+        });
+
+        function startExam() {
+
+            if (!document.getElementById("agreeRule").checked) {
+                alert("⚠️ Anda harus membaca dan menyetujui peringatan sebelum memulai ujian.");
+                return;
+            }
+            const name = document.getElementById("studentName").value.trim();
+            if (!name) {
+                alert("❌ Masukkan nama terlebih dahulu!");
+                return;
+            }
+
+            studentName = name;
+            let savedAttempt = localStorage.getItem("attempt_" + name);
+            attempt = savedAttempt ? parseInt(savedAttempt) + 1 : 1;
+            localStorage.setItem("attempt_" + name, attempt);
+            localStorage.removeItem('quiz_answers_' + name);
+
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("examContainer").style.display = "block";
+            openFullscreen();
+
+            // RESET
+            current = 0;
+            answers = new Array(questions.length).fill(null);
+            timeLeft = QUIZ_TIME;
+            examFinished = false;
+
+            document.body.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+
+            generateNav();
+            loadQuestion();
+            startTimer();
+        }
+
+        function loadQuestion() {
+            if (examFinished) return;
+
+            const q = questions[current];
+            // ======================
+            // ======================
+            // TAMPILKAN INSTRUKSI SEBELUM NO 57
+            // ======================
+            const kanjiBox = document.getElementById("kanjiInstruction");
+
+            if (current === 56) { // soal nomor 57
+                kanjiBox.style.display = "block";
+            } else {
+                kanjiBox.style.display = "none";
+            }
+
+            /* ======================
+            TAMPILKAN PASSAGE
+            ====================== */
+            const passageBox = document.getElementById("passageBox");
+
+            if (q.passage) {
+                passageBox.innerHTML = `<div class="passage">${q.passage}</div>`;
+                passageBox.style.display = "block";
+            } else {
+                passageBox.style.display = "none";
+            }
+
+            /* ======================
+            TAMPILKAN SOAL
+            ====================== */
+            document.getElementById("questionText").innerHTML = q.text;
+            document.getElementById("counter").innerText =
+                `Soal ${current + 1} / ${questions.length}`;
+
+            document.getElementById("progress").style.width =
+                ((current + 1) / questions.length * 100) + "%";
+
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.innerHTML = (i + 1) + ". " + opt;
+
+                if (answers[current] === i)
+                    btn.classList.add("selected");
+
+                btn.onclick = () => {
+                    if (examFinished) return;
+                    answers[current] = i;
+                    loadQuestion();
+                    updateNav();
+                };
+
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function generateNav() {
+            const nav = document.getElementById("navGrid");
+            nav.innerHTML = "";
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement("button");
+                btn.innerText = i + 1;
+                btn.onclick = () => {
+                    if (examFinished) return;
+                    current = i;
+                    loadQuestion();
+                };
+                nav.appendChild(btn);
+            }
+        }
+
+        function updateNav() {
+            const buttons = document.querySelectorAll(".nav-grid button");
+            buttons.forEach((btn, i) => {
+                btn.classList.remove("answered", "current");
+                if (answers[i] !== null) btn.classList.add("answered");
+                if (i === current) btn.classList.add("current");
+                if (examFinished) btn.disabled = true;
+            });
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                if (examFinished) {
+                    clearInterval(timer);
+                    return;
+                }
+                timeLeft--;
+                const min = Math.floor(timeLeft / 60);
+                const sec = timeLeft % 60;
+                document.getElementById("timer").innerText =
+                    `${min < 10 ? "0" : ""}${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+                if (timeLeft <= 0) {
+                    finishExam(true);
+                }
+            }, 1000);
+        }
+
+        function finishExam(timeUp = false) {
+            if (examFinished) return;
+            examFinished = true;
+            clearInterval(timer);
+
+            // OFFICIAL J.TEST DE VERSI 8 SCORING
+            let tataBahasa = 0,
+                dokkai = 0,
+                kanji = 0,
+                kijutsu = 0;
+            let score = 0;
+
+            answers.forEach((a, i) => {
+                if (a === questions[i].answer) {
+                    score++;
+                    if (i < 30) tataBahasa++; // 1-30: 30 soal = 150 pt
+                    else if (i < 46) dokkai++; // 31-46: 16 soal = 80 pt
+                    else if (i < 66) kanji++; // 47-66: 20 soal = 80 pt
+                    else kijutsu++; // 67-74: 8 soal = 40 pt
+                }
+            });
+
+            // Konversi nilai per kompetensi (0-100%)
+            let nilaiTata = Math.round((tataBahasa / 30) * 100);
+            let nilaiDokkai = Math.round((dokkai / 16) * 100);
+            let nilaiKanji = Math.round((kanji / 20) * 100);
+            let nilaiKijutsu = Math.round((kijutsu / 8) * 100);
+
+            // ===============================
+            // SISTEM SKOR 350 POIN
+            // ===============================
+            let pointTata = tataBahasa * 5; // 30 × 5 = 150
+            let pointDokkai = dokkai * 5; // 16 × 5 = 80
+            let pointKanji = kanji * 4; // 20 × 4 = 80
+            let pointKijutsu = kijutsu * 5; // 8 × 5 = 40
+
+            let totalPoint = pointTata + pointDokkai + pointKanji + pointKijutsu;
+            let nilaiTotal = Math.round((totalPoint / 350) * 100);
+
+            // Kirim ke Google Sheet
+            fetch("https://script.google.com/macros/s/AKfycbxqRPorFRr1IfjElLrXguzkYXq6q0axIvviKhewdGZww4em31SHvmk3UIENMcI6Wtw1/exec", {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify({
+                    nama: studentName,
+                    attempt,
+                    tataBahasa,
+                    dokkai,
+                    kanji,
+                    kijutsu,
+                    total: score,
+                    nilai_tata: nilaiTata,
+                    nilai_dokkai: nilaiDokkai,
+                    nilai_kanji: nilaiKanji,
+                    nilai_kijutsu: nilaiKijutsu,
+                    nilai_total: nilaiTotal,
+                    point_tata: pointTata,
+                    point_dokkai: pointDokkai,
+                    point_kanji: pointKanji,
+                    point_kijutsu: pointKijutsu,
+                    total_point: totalPoint
+                })
+            });
+
+            // Lock UI
+            document.querySelectorAll("button").forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = "0.6";
+                btn.style.cursor = "not-allowed";
+            });
+
+           // Tampilkan hasil sementara
+            document.getElementById("result").innerHTML = `
+<div style="text-align:center; padding:25px; background:#e8f5e8; border-radius:15px;">
+    <h2 style="color:#27ae60;">✅ Tes Tertulis Selesai</h2>
+
+    <div style="font-size:18px; margin:15px 0;">
+
+        <b>👤 Nama:</b> ${studentName}
+        &nbsp; | &nbsp;
+        <b>🔄 Attempt:</b> ${attempt}
+
+        <br><br>
+
+        📝 <b>Tata Bahasa:</b> ${pointTata}/150 pt<br>
+        📖 <b>Dokkai:</b> ${pointDokkai}/80 pt<br>
+        漢字 <b>Kanji:</b> ${pointKanji}/80 pt<br>
+        ✍️ <b>Kijutsu:</b> ${pointKijutsu}/40 pt
+
+        <div style="font-size:30px;font-weight:bold;color:#2c3e50;margin:25px 0;">
+            📊 Skor Tertulis: ${totalPoint}/350
+        </div>
+
+        <p style="font-size:16px;color:#666;">
+            Nilai akhir akan dihitung setelah tes Choukai selesai.
+        </p>
+
+        <p style="font-size:20px;color:#8e44ad;margin-top:20px;">
+            🎧 Choukai akan dimulai dalam 5 detik...
+        </p>
+
+    </div>
+</div>
+`;
+
+            document.getElementById("result").style.display = "block";
+            document.querySelector('.container').scrollTo(
+                0,
+                document.querySelector('#result').offsetTop
+            );
+
+            // Pindah ke Choukai setelah 5 detik
+            setTimeout(() => {
+                window.location.href = "choukain4v4.html";   // sesuaikan dengan nama file Anda
+            }, 5000);
+
+            // Alert hasil sementara
+            setTimeout(() => {
+
+                let message = `
+==============================
+HASIL TES TERTULIS
+J.TEST D-E VERSI 8
+==============================
+
+👤 Nama : ${studentName}
+🔄 Attempt : ${attempt}
+
+📝 Tata Bahasa : ${tataBahasa}/30 (${nilaiTata}%)
+📖 Dokkai : ${dokkai}/16 (${nilaiDokkai}%)
+漢字 Kanji : ${kanji}/20 (${nilaiKanji}%)
+✍️ Kijutsu : ${kijutsu}/8 (${nilaiKijutsu}%)
+
+--------------------------------
+📊 SKOR TERTULIS : ${totalPoint}/350
+--------------------------------
+
+${timeUp ? "⏰ WAKTU HABIS\n" : ""}
+
+Nilai akhir akan dihitung setelah tes Choukai selesai.
+
+==============================
+`;
+
+                alert(message);
+
+            }, 300);
+
+// ==============================
+// ?? ANTI AI / ANTI CHEAT ADVANCED
+// ==============================
+
+// ?? Disable selection paksa
+document.addEventListener("selectionchange", () => {
+    if (window.getSelection().toString().length > 0) {
+        window.getSelection().removeAllRanges();
+    }
+});
+
+// ?? Detect pindah tab
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !examFinished) {
+        document.body.innerHTML = "<h1 style='text-align:center;margin-top:50px;'>? Ujian dihentikan (tab berpindah)</h1>";
+    }
+});
+
+// ?? Detect keluar window
+window.addEventListener("blur", () => {
+    if (!examFinished) {
+        alert("?? Keluar dari halaman terdeteksi!");
+        finishExam(true);
+    }
+});
+
+// ?? Detect DevTools / Sidebar AI
+setInterval(() => {
+    if (window.outerWidth - window.innerWidth > 200) {
+        alert("?? DevTools / AI terdeteksi!");
+        finishExam(true);
+    }
+}, 1000);
+
+
+// ?? DETEKSI AI SIDEBAR (Edge, Sider, dll)
+setInterval(() => {
+    let suspicious = window.outerWidth - window.innerWidth;
+
+    if (suspicious > 160 && !examFinished) {
+        document.body.innerHTML = "<h1 style='text-align:center;margin-top:50px;'>? AI / Sidebar terdeteksi</h1>";
+    }
+}, 1000);
+
+
+// ?? Auto detect popup translate
+setInterval(() => {
+    let bodyText = document.body.innerText;
+
+    if (bodyText.includes("Translate") || bodyText.includes("Translation")) {
+        document.body.innerHTML = "<h1 style='text-align:center;'>? Translation terdeteksi</h1>";
+    }
+}, 1500);
+}
+</script>
+</body>
+
+</html>
