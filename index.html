@@ -2,8 +2,9 @@
 <html lang="id">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jayadi Nihongo Learning Center — belajar bahasa Jepang N5–N4: materi Daichi, kuis per bab, choukai, dan try out CBT J.TEST & JFT Basic.">
     <title>Jayadi Nihongo Learning Center</title>
 
     <style>
@@ -12,12 +13,14 @@
             --primary-dark: #1e3d72;
             --success: #28a745;
             --danger: #e74c3c;
-            --warning: #f39c12;
+            --warning: #e67e22;
             --purple: #8e44ad;
             --teal: #16a085;
+            --pink: #e84393;
+            --dark: #34495e;
 
             --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-bg: rgba(255, 255, 255, 0.96);
             --shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
         }
 
@@ -27,8 +30,12 @@
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
             background: var(--bg);
             min-height: 100vh;
             color: #333;
@@ -38,16 +45,18 @@
             text-decoration: none;
         }
 
+        /* ---------- HERO ---------- */
         .hero {
             text-align: center;
-            padding: 70px 20px;
+            padding: 70px 20px 40px;
             color: white;
         }
 
         .hero h1 {
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-size: clamp(2.2rem, 6vw, 4.2rem);
             margin-bottom: 15px;
             font-weight: 800;
+            line-height: 1.15;
         }
 
         .hero p {
@@ -55,29 +64,7 @@
             opacity: 0.95;
         }
 
-        .sensei-box {
-            margin-top: 30px;
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 25px 35px;
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .sensei-box img {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            margin: 15px 0;
-            object-fit: cover;
-            border: 3px solid white;
-        }
-
-        .sensei-box a {
-            color: white;
-            font-weight: bold;
-        }
-
+        /* ---------- STATISTIK ---------- */
         .stats-grid {
             max-width: 1100px;
             margin: auto;
@@ -89,10 +76,12 @@
 
         .stat-card {
             background: var(--card-bg);
-            padding: 30px;
+            padding: 28px 20px;
             border-radius: 20px;
             text-align: center;
             box-shadow: var(--shadow);
+            font-weight: 600;
+            color: #444;
         }
 
         .stat-number {
@@ -100,26 +89,29 @@
             font-size: 2.3rem;
             font-weight: 800;
             color: var(--primary);
+            margin-bottom: 6px;
         }
 
+        /* ---------- MENU ---------- */
         .main-section {
             max-width: 1300px;
-            margin: 50px auto;
+            margin: 40px auto;
             padding: 20px;
         }
 
         .section-title {
             text-align: center;
             color: white;
-            font-size: 2.4rem;
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
             margin-bottom: 40px;
             font-weight: 800;
         }
 
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 30px;
+            align-items: start;
         }
 
         .menu-card {
@@ -127,11 +119,11 @@
             border-radius: 25px;
             padding: 30px;
             box-shadow: var(--shadow);
-            transition: 0.3s;
+            transition: transform 0.3s;
         }
 
         .menu-card:hover {
-            transform: translateY(-10px);
+            transform: translateY(-6px);
         }
 
         .menu-icon {
@@ -143,9 +135,7 @@
             align-items: center;
             justify-content: center;
             font-size: 2rem;
-            margin: auto;
-            margin-bottom: 20px;
-            font-weight: bold;
+            margin: 0 auto 20px;
         }
 
         .menu-title {
@@ -169,44 +159,28 @@
         }
 
         .submenu a {
+            display: block;
             color: white;
-            padding: 14px;
+            padding: 13px;
             border-radius: 12px;
             font-weight: 600;
             text-align: center;
-            transition: 0.2s;
+            transition: transform 0.2s, filter 0.2s;
         }
 
         .submenu a:hover {
             transform: scale(1.03);
+            filter: brightness(1.08);
         }
 
-        .btn-primary {
-            background: var(--primary);
-        }
-
-        .btn-success {
-            background: var(--success);
-        }
-
-        .btn-danger {
-            background: var(--danger);
-        }
-
-        .btn-warning {
-            background: var(--warning);
-        }
-
-        .btn-purple {
-            background: var(--purple);
-        }
-
-        .btn-teal {
-            background: var(--teal);
-        }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-danger  { background: var(--danger); }
+        .btn-warning { background: var(--warning); }
+        .btn-purple  { background: var(--purple); }
+        .btn-teal    { background: var(--teal); }
 
         details {
-            margin-top: 10px;
             background: #f7f7f7;
             border-radius: 12px;
             overflow: hidden;
@@ -217,182 +191,180 @@
             cursor: pointer;
             font-weight: bold;
             background: #ececec;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::after {
+            content: "▾";
+            transition: transform 0.2s;
+        }
+
+        details[open] summary::after {
+            transform: rotate(180deg);
         }
 
         .details-content {
             padding: 15px;
             display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
             gap: 10px;
         }
 
-        .footer {
-            text-align: center;
-            padding: 50px 20px;
-            color: white;
-            opacity: 0.95;
+        /* ---------- PENGEMBANG ---------- */
+        .developer-section {
+            padding: 40px 20px;
         }
 
-        @media(max-width:768px) {
+        .developer-card {
+            max-width: 1100px;
+            margin: auto;
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            box-shadow: var(--shadow);
+        }
+
+        .developer-card img {
+            width: 180px;
+            height: 180px;
+            border-radius: 20px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .developer-content h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .developer-content p {
+            margin-bottom: 15px;
+            line-height: 1.7;
+            color: #444;
+        }
+
+        .developer-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .developer-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ---------- FOOTER ---------- */
+        .footer {
+            text-align: center;
+            padding: 40px 20px 50px;
+            color: white;
+            opacity: 0.95;
+            line-height: 1.7;
+        }
+
+        /* ---------- HP ---------- */
+        @media (max-width: 768px) {
             .hero {
-                padding: 50px 15px;
+                padding: 45px 15px 25px;
+            }
+
+            .main-section {
+                padding: 10px;
             }
 
             .menu-grid {
                 grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .menu-card {
+                padding: 22px;
+            }
+
+            .developer-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 28px 22px;
+                gap: 20px;
+            }
+
+            .developer-card img {
+                width: 140px;
+                height: 140px;
             }
         }
-        .developer-section {
-  padding: 40px 20px;
-}
-
-.developer-card {
-  max-width: 1100px;
-  margin: auto;
-  background: rgba(255,255,255,0.95);
-  border-radius: 25px;
-  padding: 40px;
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  box-shadow: 0 10px 35px rgba(0,0,0,0.15);
-}
-
-.developer-card img {
-  width: 180px;
-  height: 180px;
-  border-radius: 20px;
-  object-fit: cover;
-}
-
-.developer-content h2 {
-  color: #2c5aa0;
-  margin-bottom: 15px;
-}
-
-.developer-content p {
-  margin-bottom: 15px;
-  line-height: 1.7;
-  color: #444;
-}
-
-.developer-btn {
-  display: inline-block;
-  background: #2c5aa0;
-  color: white;
-  padding: 14px 24px;
-  border-radius: 12px;
-  font-weight: bold;
-}
-
-.developer-btn:hover {
-  opacity: 0.9;
-}
     </style>
 </head>
 
 <body>
 
     <!-- HERO -->
-    <section class="hero">
+    <header class="hero">
         <h1>Jayadi Nihongo Learning Center</h1>
         <p>JLPT • J-Test • Kaiwa • Choukai • CBT Practice</p>
+    </header>
 
-        <!-- <div class="sensei-box">
-            <strong>Jayadi Global Education Center</strong><br>
-
-            <img src="img/pp.jpg" alt="Sensei">
-
-            <br>
-
-            <a href="cv.html">
-                Klik Untuk Riwayat Hidup Sensei:
-                Jauhari Saputra
-            </a>
-        </div> -->
+    <!-- STATISTIK -->
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">42+</span>
+            Materi &amp; Bab Pembelajaran
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">🇯🇵</span>
+            JLPT • J-Test • Kaiwa • CBT
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">🎯</span>
+            Try Out &amp; Latihan Interaktif
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">📊</span>
+            Ranking • Rapor • Sertifikat
+        </div>
     </section>
-   
 
-<!-- STATS -->
-<section class="stats-grid">
-
-    <div class="stat-card">
-        <span class="stat-number">42+</span>
-        Materi & Bab Pembelajaran
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-number">🇯🇵</span>
-        JLPT • J-Test • Kaiwa • CBT
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-number">🎯</span>
-        Try Out & Latihan Interaktif
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-number">📊</span>
-        Ranking • Rapor • Sertifikat
-    </div>
-
-</section>
-
-</section>
-    <!-- MAIN -->
-    <section class="main-section">
-
-        <h2 class="section-title">
-            📚 Menu Pembelajaran
-        </h2>
-
-
-
+    <!-- MENU -->
+    <main class="main-section">
+        <h2 class="section-title">📚 Menu Pembelajaran</h2>
 
         <div class="menu-grid">
-<!-- HIRAGANA DAN KATAKANA -->
 
-
-<div class="menu-card">
-    <div class="menu-icon" style="background:var(--teal)">
-        🈷️
-    </div>
-    <h3 class="menu-title">
-        Hiragana & Katakana
-    </h3>
-    <p class="menu-desc">
-        Materi dasar untuk pemula
-    </p>
-    <div class="submenu">
-        <
-       <a href="https://www.kakimashou.com/curricula/hiragana" target="_blank" class="btn-teal">Belajar Hiragana</a>
-       <a href="https://www.kakimashou.com/curricula/katakana" target="_blank" class="btn-teal">Belajar Katakana</a>
-       <a href="https://kana-quiz.tofugu.com" target="_blank" class="btn-teal">Latihan Kana</a>
-        
-        <a href="kana-quiz.html" class="btn-teal">Uji Kana</a>
-    </div>
-</div>
-            <!-- BELAJAR -->
+            <!-- HIRAGANA &AMP; KATAKANA -->
             <div class="menu-card">
-
-                <div class="menu-icon" style="background:var(--primary)">
-                    🎥
-                </div>
-
-                <h3 class="menu-title">
-                    Materi Belajar
-                </h3>
-
-                <p class="menu-desc">
-                    Video pembelajaran Daichi 1 & 2
-                </p>
-
+                <div class="menu-icon" style="background:var(--teal)">🈷️</div>
+                <h3 class="menu-title">Hiragana &amp; Katakana</h3>
+                <p class="menu-desc">Materi dasar untuk pemula</p>
                 <div class="submenu">
+                    <a href="https://www.kakimashou.com/curricula/hiragana" target="_blank" rel="noopener" class="btn-teal">Belajar Hiragana ↗</a>
+                    <a href="https://www.kakimashou.com/curricula/katakana" target="_blank" rel="noopener" class="btn-teal">Belajar Katakana ↗</a>
+                    <a href="https://kana-quiz.tofugu.com" target="_blank" rel="noopener" class="btn-teal">Latihan Kana ↗</a>
+                    <a href="kana-quiz.html" class="btn-teal">Uji Kana</a>
+                </div>
+            </div>
 
+            <!-- MATERI BELAJAR -->
+            <div class="menu-card">
+                <div class="menu-icon" style="background:var(--primary)">🎥</div>
+                <h3 class="menu-title">Materi Belajar</h3>
+                <p class="menu-desc">Video pembelajaran Daichi 1 &amp; 2</p>
+                <div class="submenu">
                     <details>
-                        <summary>📘 Daichi 1 (Bab 1-22)</summary>
-
+                        <summary>📘 Daichi 1 (Bab 1–22)</summary>
                         <div class="details-content">
-
                             <a href="belajar_bab1.html" class="btn-primary">Bab 1</a>
                             <a href="belajar_bab2.html" class="btn-primary">Bab 2</a>
                             <a href="belajar_bab3.html" class="btn-primary">Bab 3</a>
@@ -415,15 +387,11 @@
                             <a href="belajar_bab20.html" class="btn-primary">Bab 20</a>
                             <a href="belajar_bab21.html" class="btn-primary">Bab 21</a>
                             <a href="belajar_bab22.html" class="btn-primary">Bab 22</a>
-
                         </div>
                     </details>
-
                     <details>
-                        <summary>📗 Daichi 2 (Bab 23-42)</summary>
-
+                        <summary>📗 Daichi 2 (Bab 23–42)</summary>
                         <div class="details-content">
-
                             <a href="belajar_bab23.html" class="btn-primary">Bab 23</a>
                             <a href="belajar_bab24.html" class="btn-primary">Bab 24</a>
                             <a href="belajar_bab25.html" class="btn-primary">Bab 25</a>
@@ -444,36 +412,19 @@
                             <a href="belajar_bab40.html" class="btn-primary">Bab 40</a>
                             <a href="belajar_bab41.html" class="btn-primary">Bab 41</a>
                             <a href="belajar_bab42.html" class="btn-primary">Bab 42</a>
-
-
-                            
-
                         </div>
                     </details>
-
                 </div>
             </div>
 
-            <!-- KUIS -->
+            <!-- KUIS BAB -->
             <div class="menu-card">
-
-                <div class="menu-icon" style="background:var(--success)">
-                    📚
-                </div>
-
-                <h3 class="menu-title">
-                    Kuis Bab
-                </h3>
-
-                <p class="menu-desc">
-                    Semua kuis latihan per bab
-                </p>
-
+                <div class="menu-icon" style="background:var(--success)">📚</div>
+                <h3 class="menu-title">Kuis Bab</h3>
+                <p class="menu-desc">Semua kuis latihan per bab</p>
                 <div class="submenu">
-
                     <details>
-                        <summary>🟢 Kuis N5</summary>
-
+                        <summary>🟢 Kuis N5 (Bab 1–22)</summary>
                         <div class="details-content">
                             <a href="bab1.html" class="btn-success">Kuis Bab 1</a>
                             <a href="bab2.html" class="btn-success">Kuis Bab 2</a>
@@ -496,13 +447,11 @@
                             <a href="bab19.html" class="btn-success">Kuis Bab 19</a>
                             <a href="bab20.html" class="btn-success">Kuis Bab 20</a>
                             <a href="bab21.html" class="btn-success">Kuis Bab 21</a>
-                            <a href="bab22.html" class="btn-success">Kuis Bab 22</a>  
+                            <a href="bab22.html" class="btn-success">Kuis Bab 22</a>
                         </div>
                     </details>
-                    
                     <details>
-                        <summary>🔵 Kuis N4</summary>
-
+                        <summary>🔵 Kuis N4 (Bab 23–42)</summary>
                         <div class="details-content">
                             <a href="bab23.html" class="btn-primary">Kuis Bab 23</a>
                             <a href="bab24.html" class="btn-primary">Kuis Bab 24</a>
@@ -524,72 +473,49 @@
                             <a href="bab40.html" class="btn-primary">Kuis Bab 40</a>
                             <a href="bab41.html" class="btn-primary">Kuis Bab 41</a>
                             <a href="bab42.html" class="btn-primary">Kuis Bab 42</a>
-
-                           
                         </div>
                     </details>
-
                 </div>
             </div>
-          <!-- Mini Choukai Per 4 Bab N5 & N4 -->
-        <div class="menu-card">
-        
-            <div class="menu-icon" style="background:var(--purple)">
-                🎧
+
+            <!-- MINI CHOUKAI -->
+            <div class="menu-card">
+                <div class="menu-icon" style="background:var(--purple)">🎧</div>
+                <h3 class="menu-title">Mini Choukai</h3>
+                <p class="menu-desc">Listening per 4 bab N5 &amp; N4</p>
+                <div class="submenu">
+                    <details>
+                        <summary>🎧 Mini Choukai N5</summary>
+                        <div class="details-content">
+                            <a href="minichoukain5bab1-4.html" class="btn-purple">Mini Choukai Bab 1-4</a>
+                            <a href="minichoukain5bab5-8.html" class="btn-purple">Mini Choukai Bab 5-8</a>
+                            <a href="minichoukain5bab9-12.html" class="btn-purple">Mini Choukai Bab 9-12</a>
+                            <a href="minichoukain5bab13-16.html" class="btn-purple">Mini Choukai Bab 13-16</a>
+                            <a href="minichoukain5bab17-20.html" class="btn-purple">Mini Choukai Bab 17-20</a>
+                            <a href="minichoukain5bab21-22.html" class="btn-purple">Mini Choukai Bab 21-22</a>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>🎧 Mini Choukai N4</summary>
+                        <div class="details-content">
+                            <a href="minichoukain4bab23-26.html" class="btn-purple">Mini Choukai Bab 23-26</a>
+                            <a href="minichoukain4bab27-30.html" class="btn-purple">Mini Choukai Bab 27-30</a>
+                            <a href="minichoukain4bab31-34.html" class="btn-purple">Mini Choukai Bab 31-34</a>
+                            <a href="minichoukain4bab35-38.html" class="btn-purple">Mini Choukai Bab 35-38</a>
+                            <a href="minichoukain4bab39-42.html" class="btn-purple">Mini Choukai Bab 39-42</a>
+                        </div>
+                    </details>
+                </div>
             </div>
-            <h3 class="menu-title">
-                Mini Choukai
-            </h3>
-            <p class="menu-desc">
-                Listening per 4 Bab N5 & N4
-            </p>
-            <div class="submenu">
-                
-                <details>
-                    <summary>🎧 Mini Choukai N5</summary>
 
-                    <div class="details-content">
-                        <a href="minichoukain5bab1-4.html" class="btn-purple">Mini Choukai Bab 1-4</a>
-                        <a href="minichoukain5bab5-8.html" class="btn-purple">Mini Choukai Bab 5-8</a>
-                        <a href="minichoukain5bab9-12.html" class="btn-purple">Mini Choukai Bab 9-12</a>
-                        <a href="minichoukain5bab13-16.html" class="btn-purple">Mini Choukai Bab 13-16</a>
-                        <a href="minichoukain5bab17-20.html" class="btn-purple">Mini Choukai Bab 17-20</a>
-                        <a href="minichoukain5bab21-22.html" class="btn-purple">Mini Choukai Bab 21-22</a>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>🎧 Mini Choukai N4</summary>
-
-                    <div class="details-content">
-                        <a href="minichoukain4bab23-26.html" class="btn-purple">Mini Choukai Bab 23-26</a>
-                        <a href="minichoukain4bab27-30.html" class="btn-purple">Mini Choukai Bab 27-30</a>
-                        <a href="minichoukain4bab31-34.html" class="btn-purple">Mini Choukai Bab 31-34</a>
-                        <a href="minichoukain4bab35-38.html" class="btn-purple">Mini Choukai Bab 35-38</a>
-                        <a href="minichoukain4bab39-42.html" class="btn-purple">Mini Choukai Bab 39-42</a>
-                    </div>
-                
-                </details>
-                </div>
-                </div>
-           
-            <!-- FUKUSHUU N5 & N4 -->
-<div class="menu-card">
-
-                <div class="menu-icon" style="background:var(--warning)">
-                    🔁
-                </div>
-
-                <h3 class="menu-title">
-                    Fukushuu
-                </h3>
-                <p class="menu-desc">
-                    Review gabungan beberapa bab
-                </p>
+            <!-- FUKUSHUU -->
+            <div class="menu-card">
+                <div class="menu-icon" style="background:var(--warning)">🔁</div>
+                <h3 class="menu-title">Fukushuu</h3>
+                <p class="menu-desc">Review gabungan beberapa bab</p>
                 <div class="submenu">
                     <details>
                         <summary>🔁 Fukushuu N5</summary>
-
                         <div class="details-content">
                             <a href="fukushuu-1-4.html" class="btn-warning">Fukushuu Bab 1-4</a>
                             <a href="fukushuu-5-8.html" class="btn-warning">Fukushuu Bab 5-8</a>
@@ -601,7 +527,6 @@
                     </details>
                     <details>
                         <summary>🔁 Fukushuu N4</summary>
-
                         <div class="details-content">
                             <a href="fukushuubab23-26.html" class="btn-warning">Fukushuu Bab 23-26</a>
                             <a href="fukushuubab27-30.html" class="btn-warning">Fukushuu Bab 27-30</a>
@@ -613,212 +538,146 @@
                 </div>
             </div>
 
-                   <!--MINI CHOUKAI PER 4 BAB N5 & N4 -->
-
-
-
-
-            <!-- CHOUKAI J.TEST D-E & F-G -->
-<div class="menu-card">
-
-                <div class="menu-icon" style="background:var(--purple)">
-                    🎧
-                </div>
-
-                <h3 class="menu-title">
-                    Choukai Practice
-                </h3>
-                <p class="menu-desc">
-                    Listening J.TEST D-E (N4) & F-G (N5)
-                </p>
+            <!-- CHOUKAI PRACTICE -->
+            <div class="menu-card">
+                <div class="menu-icon" style="background:var(--purple)">🎧</div>
+                <h3 class="menu-title">Choukai Practice</h3>
+                <p class="menu-desc">Listening J.TEST F-G (N5) &amp; D-E (N4)</p>
                 <div class="submenu">
                     <details>
                         <summary>🎧 Choukai J.TEST F-G (N5)</summary>
-
                         <div class="details-content">
-                            <a href="choukain5v1.html" class="btn-purple">Choukai N5 - Versi 1</a>
-                            <a href="choukain5v2.html" class="btn-purple">Choukai N5 - Versi 2</a>
-                            <a href="choukain5v3.html" class="btn-purple">Choukai N5 - Versi 3</a>
-                            <a href="choukain5v4.html" class="btn-purple">Choukai N5 - Versi 4</a>
+                            <a href="choukain5v1.html" class="btn-purple">Versi 1</a>
+                            <a href="choukain5v2.html" class="btn-purple">Versi 2</a>
+                            <a href="choukain5v3.html" class="btn-purple">Versi 3</a>
+                            <a href="choukain5v4.html" class="btn-purple">Versi 4</a>
+                            <a href="choukain5v5.html" class="btn-purple">Versi 5</a>
                         </div>
                     </details>
                     <details>
                         <summary>🎧 Choukai J.TEST D-E (N4)</summary>
-
                         <div class="details-content">
-                            <a href="choukain4v1.html" class="btn-purple">Choukai N4 - Versi 1</a>
-                            <a href="choukain4v2.html" class="btn-purple">Choukai N4 - Versi 2</a>
-                            <a href="choukain4v3.html" class="btn-purple">Choukai N4 - Versi 3</a>
-                            <a href="choukain4v4.html" class="btn-purple">Choukai N4 - Versi 4</a>
-                            <a href="choukain4v5.html" class="btn-purple">Choukai N4 - Versi 5</a>
+                            <a href="choukain4v1.html" class="btn-purple">Versi 1</a>
+                            <a href="choukain4v2.html" class="btn-purple">Versi 2</a>
+                            <a href="choukain4v3.html" class="btn-purple">Versi 3</a>
+                            <a href="choukain4v4.html" class="btn-purple">Versi 4</a>
+                            <a href="choukain4v5.html" class="btn-purple">Versi 5</a>
                         </div>
                     </details>
                 </div>
-            </div> 
+            </div>
 
-
-
-
-         <!-- TRY OUT J.TEST D-E & F-G -->
-          <div class="menu-card">
-
-                <div class="menu-icon" style="background:var(--danger)">
-                    🚀
-                </div>
-
-                <h3 class="menu-title">
-                    Try Out J.TEST
-                </h3>
-                <p class="menu-desc">
-                    Simulasi CBT resmi J.TEST
-                </p>
+            <!-- TRY OUT J.TEST -->
+            <div class="menu-card">
+                <div class="menu-icon" style="background:var(--danger)">🚀</div>
+                <h3 class="menu-title">Try Out J.TEST</h3>
+                <p class="menu-desc">Simulasi CBT J.TEST (tertulis + choukai)</p>
                 <div class="submenu">
                     <details>
                         <summary>🚀 Try Out J.TEST F-G (N5)</summary>
-
                         <div class="details-content">
-                            <a href="ton5v1.html" class="btn-danger">Try Out N5 - Versi 1</a>
-                            <a href="ton5v2.html" class="btn-danger">Try Out N5 - Versi 2</a>
-                            <a href="ton5v3.html" class="btn-danger">Try Out N5 - Versi 3</a>
-                            <a href="ton5v4.html" class="btn-danger">Try Out N5 - Versi 4</a>
-                            <a href="ton5v5.html" class="btn-danger">Try Out N5 - Versi 5</a>
-                            <a href="ton5v6.html" class="btn-danger">Try Out N5 - Versi 6</a>
-                            <a href="ton5v7.html" class="btn-danger">Try Out N5 - Versi 7</a>
-                            <a href="ton5v8.html" class="btn-danger">Try Out N5 - Versi 8</a>
-                            <a href="ton5v9.html" class="btn-danger">Try Out N5 - Versi 9</a>
-                            <a href="ton5v10.html" class="btn-danger">Try Out N5 - Versi 10</a>
-                            <a href="ton5v11.html" class="btn-danger">Try Out N5 - Versi 11</a>
-
+                            <a href="ton5v1.html" class="btn-danger">Versi 1</a>
+                            <a href="ton5v2.html" class="btn-danger">Versi 2</a>
+                            <a href="ton5v3.html" class="btn-danger">Versi 3</a>
+                            <a href="ton5v4.html" class="btn-danger">Versi 4</a>
+                            <a href="ton5v5.html" class="btn-danger">Versi 5</a>
+                            <a href="ton5v6.html" class="btn-danger">Versi 6</a>
+                            <a href="ton5v7.html" class="btn-danger">Versi 7</a>
+                            <a href="ton5v8.html" class="btn-danger">Versi 8</a>
+                            <a href="ton5v9.html" class="btn-danger">Versi 9</a>
+                            <a href="ton5v10.html" class="btn-danger">Versi 10</a>
+                            <a href="ton5v11.html" class="btn-danger">Versi 11</a>
                         </div>
                     </details>
                     <details>
                         <summary>🚀 Try Out J.TEST D-E (N4)</summary>
-
                         <div class="details-content">
-                            <a href="ton4_v1.html" class="btn-danger">Try Out N4 - Versi 1</a>
-                            <a href="ton4_v2.html" class="btn-danger">Try Out N4 - Versi 2</a>
-                            <a href="ton4_v3.html" class="btn-danger">Try Out N4 - Versi 3</a>
-                            <a href="ton4_v4.html" class="btn-danger">Try Out N4 - Versi 4</a>
-                            <a href="ton4_v5.html" class="btn-danger">Try Out N4 - Versi 5</a>
-                            <a href="ton4_v6.html" class="btn-danger">Try Out N4 - Versi 6</a>
-                            <a href="ton4_v7.html" class="btn-danger">Try Out N4 - Versi 7</a>
-                            <a href="ton4_v8.html" class="btn-danger">Try Out N4 - Versi 8</a>
-                            <a href="ton4_v9.html" class="btn-danger">Try Out N4 - Versi 9</a>
-                            <a href="ton4_v10.html" class="btn-danger">Try Out N4 - Versi 10</a>
+                            <a href="ton4_v1.html" class="btn-danger">Versi 1</a>
+                            <a href="ton4_v2.html" class="btn-danger">Versi 2</a>
+                            <a href="ton4_v3.html" class="btn-danger">Versi 3</a>
+                            <a href="ton4_v4.html" class="btn-danger">Versi 4</a>
+                            <a href="ton4_v5.html" class="btn-danger">Versi 5</a>
+                            <a href="ton4_v6.html" class="btn-danger">Versi 6</a>
+                            <a href="ton4_v7.html" class="btn-danger">Versi 7</a>
+                            <a href="ton4_v8.html" class="btn-danger">Versi 8</a>
+                            <a href="ton4_v9.html" class="btn-danger">Versi 9</a>
+                            <a href="ton4_v10.html" class="btn-danger">Versi 10</a>
+                            <a href="ton4_v11.html" class="btn-danger">Versi 11</a>
                         </div>
                     </details>
                 </div>
-            </div> 
-           
-        <!-- JFT BASIC A2 -->
-        <div class="menu-card">
-        
-            <div class="menu-icon" style="background:#e84393">
-                🌸
             </div>
-        
-            <h3 class="menu-title">
-                JFT Basic A2
-            </h3>
-            <p class="menu-desc">
-                Latihan per bagian & Simulasi CBT (60 Menit)
-            </p>
-        
-            <div class="submenu">
-               
-                <details>
-                    <summary>🚀 Try Out CBT JFT</summary>
-                    <div class="details-content">
-                        <a href="tojft_v1.html" class="btn-danger">Try Out JFT - Versi 1</a>
-                        <a href="tojft_v2.html" class="btn-danger">Try Out JFT - Versi 2</a>
-                        <a href="tojft_v3.html" class="btn-danger">Try Out JFT - Versi 3</a>
-                        <a href="tojft_v4.html" class="btn-danger">Try Out JFT - Versi 4</a>
-                        <a href="tojft_v5.html" class="btn-danger">Try Out JFT - Versi 5</a>
-                        <a href="tojft_v6.html" class="btn-danger">Try Out JFT - Versi 6</a>
-                        <a href="tojft_v7.html" class="btn-danger">Try Out JFT - Versi 7</a>
-                        <a href="tojft_v8.html" class="btn-danger">Try Out JFT - Versi 8</a>
-                    </div>
-                </details>
-            </div>
-        
-        </div>
-           
-            <!-- ADMIN -->
+
+            <!-- JFT BASIC A2 -->
             <div class="menu-card">
-
-                <div class="menu-icon" style="background:#34495e">
-                    ⚙️
+                <div class="menu-icon" style="background:var(--pink)">🌸</div>
+                <h3 class="menu-title">JFT Basic A2</h3>
+                <p class="menu-desc">Simulasi CBT JFT Basic (60 menit)</p>
+                <div class="submenu">
+                    <details>
+                        <summary>🚀 Try Out CBT JFT</summary>
+                        <div class="details-content">
+                            <a href="tojft_v1.html" class="btn-danger">Versi 1</a>
+                            <a href="tojft_v2.html" class="btn-danger">Versi 2</a>
+                            <a href="tojft_v3.html" class="btn-danger">Versi 3</a>
+                            <a href="tojft_v4.html" class="btn-danger">Versi 4</a>
+                            <a href="tojft_v5.html" class="btn-danger">Versi 5</a>
+                            <a href="tojft_v6.html" class="btn-danger">Versi 6</a>
+                            <a href="tojft_v7.html" class="btn-danger">Versi 7</a>
+                            <a href="tojft_v8.html" class="btn-danger">Versi 8</a>
+                        </div>
+                    </details>
                 </div>
+            </div>
 
-                <h3 class="menu-title">
-                    Admin Sensei
-                </h3>
+            <!-- ADMIN SENSEI -->
+            <div class="menu-card">
+                <div class="menu-icon" style="background:var(--dark)">⚙️</div>
+                <h3 class="menu-title">Admin Sensei</h3>
+                <p class="menu-desc">Database dan laporan analisis</p>
+                <div class="submenu">
+                    <a href="database.html" class="btn-success">🗂️ Database</a>
+                    <a href="laporan.html" class="btn-warning">📊 Laporan &amp; Analisis</a>
+                </div>
+            </div>
+        </div>
+    </main>
 
-                <p class="menu-desc">
-                    Database dan Laporan Analisis
+    <!-- PENGEMBANG -->
+    <section class="developer-section">
+        <div class="developer-card">
+            <img src="img/foto%20profil.png" alt="Foto Jauhari Saputra" loading="lazy">
+            <div class="developer-content">
+                <h2>👨‍💻 Tentang Pengembang</h2>
+
+                <p>
+                    <strong>Jauhari Saputra</strong> adalah seorang Profesional IT, Penerjemah Trilingual
+                    (termasuk untuk <em>Japan Self-Defense Forces/JSDF</em>), pengajar bahasa Jepang, dan mahasiswa
+                    Informatika berprestasi (IPK 3.95) di Universitas Siber Asia. Dengan memadukan pengalaman
+                    mengajar dan keahlian di bidang <em>Web Development</em>, Kecerdasan Buatan (AI), serta
+                    <em>Cybersecurity</em>, Sensei Jauhari berdedikasi menciptakan teknologi pendidikan yang
+                    inovatif dan aman.
                 </p>
 
-                <div class="submenu">
+                <p>
+                    Platform ini dikembangkan untuk membantu siswa belajar bahasa Jepang tingkat N5–N4, J-Test,
+                    kaiwa, dan choukai secara modern. Beliau juga merancang dan mengembangkan sistem ujian CBT
+                    interaktif berbasis web yang dilengkapi fitur <em>anti-cheating</em> (mode layar penuh dan
+                    deteksi perpindahan tab) untuk mendukung evaluasi belajar yang berintegritas.
+                </p>
 
-                   
-                    <a href="database.html" class="btn-success">
-                        Database
-                    </a>
-<!-- Tambahkan Tombol Laporan Analisis Di Sini -->
-        <a href="laporan.html" class="btn-warning">
-            📊 Laporan & Analisis
-        </a>
-                   
-
-                </div>
+                <a href="https://jauharisaputra.github.io" target="_blank" rel="noopener" class="developer-btn">
+                    💻 Lihat Profil Developer
+                </a>
             </div>
-
         </div>
-
     </section>
-<!-- PROFILE DEVELOPER -->
-<section class="developer-section">
-    <div class="developer-card">
-        <img src="img/foto profil.png" alt="Developer">
-        <div class="developer-content">
-            <h2>
-                👨‍💻 Tentang Pengembang
-            </h2>
 
-            <p>
-                <strong>Jauhari Saputra</strong>
-                adalah seorang Profesional IT, Penerjemah Trilingual (termasuk untuk <em>Japan Self-Defense
-                    Forces/JSDF</em>), pengajar bahasa Jepang, dan mahasiswa Informatika berprestasi (IPK 3.95) di
-                Universitas Siber Asia. Dengan memadukan pengalaman mengajar dan keahlian di bidang <em>Web
-                    Development</em>, Kecerdasan Buatan (AI), serta <em>Cybersecurity</em>, Sensei Jauhari berdedikasi
-                menciptakan teknologi pendidikan yang inovatif dan aman.
-            </p>
-
-            <p>
-                Platform ini dikembangkan untuk membantu
-                siswa belajar bahasa Jepang tingkat N5-N4, J-Test,
-                kaiwa, dan choukai secara modern. Beliau juga secara khusus telah merancang dan mengembangkan sistem
-                ujian CBT interaktif berbasis web yang dilengkapi dengan fitur <em>anti-cheating</em> (penguncian
-                browser dan deteksi perpindahan tab) untuk mendukung evaluasi belajar yang berintegritas[cite: 2].
-            </p>
-
-            <a href="https://jauharisaputra.github.io" target="_blank"
-                style="color: rgb(77, 14, 14); font-weight: bold; font-style: italic; font-size: 20px; text-decoration: none;"
-                name="developer-profile" class="button">
-                Lihat Profil Developer
-                <!-- tampilkan simbol komputer -->
-                <span style="margin-left:5px;">💻</span>
-            </a>
-        </div>
-    </div>
-</section>
     <!-- FOOTER -->
     <footer class="footer">
         © 2026 <strong>Jayadi Global Education Center</strong><br>
         Sensei: <strong>Jauhari Saputra</strong>
-        
     </footer>
-    
 
 </body>
 
