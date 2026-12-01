@@ -645,31 +645,227 @@ const questions = [
 
         let answers = new Array(questions.length).fill(null);
 
-        // ANTI-CHEAT
-        document.addEventListener("contextmenu", e => e.preventDefault());
-        document.addEventListener("keydown", e => {
-            if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") ||
-                (e.ctrlKey && e.key === "u") || (e.ctrlKey && e.key === "s") ||
-                (e.ctrlKey && e.key === "a")) {
-                e.preventDefault();
-            }
-        });
-        document.addEventListener("copy", e => e.preventDefault());
+        // ==============================
+            // 🚨 ANTI AI / ANTI CHEAT ADVANCED + ALARM SANKSI
+            // ==============================
+            function decode(str) { return atob(str); }
 
-        // FULLSCREEN DETECTION
-        function openFullscreen() {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) elem.requestFullscreen();
-            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
-            else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+            let cheatCount = 0;
+            let isPenaltyModalOpen = false;
+            let alarmInterval = null;
+            let audioCtx = null;
+
+            // 1. GENERATOR SUARA SIRINE ALARM INTIMIDATIF (TANPA FILE EKSTERNAL)
+            function playIntimidatingAlarm() {
+                stopIntimidatingAlarm();
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (!audioCtx) {
+                        audioCtx = new AudioContext();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    const triggerSirenPulse = () => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+
+                        osc.type = 'sawtooth';
+
+                        const now = audioCtx.currentTime;
+                        osc.frequency.setValueAtTime(650, now);
+                        osc.frequency.linearRampToValueAtTime(1350, now + 0.25);
+                        osc.frequency.linearRampToValueAtTime(650, now + 0.5);
+
+                        gain.gain.setValueAtTime(0.8, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.start(now);
+                        osc.stop(now + 0.55);
+                    };
+
+                    triggerSirenPulse();
+                    alarmInterval = setInterval(triggerSirenPulse, 600);
+                } catch (e) {
+                    console.error("Audio alarm gagal dijalankan:", e);
+                }
+            }
+
+            function stopIntimidatingAlarm() {
+                if (alarmInterval) {
+                    clearInterval(alarmInterval);
+                    alarmInterval = null;
+                }
+            }
+
+            // 2. MEMBUAT TAMPILAN PERINGATAN MERAH BERKEDIP (MODAL)
+            function createPenaltyOverlay() {
+                if (document.getElementById("cheatOverlay")) return;
+
+                const style = document.createElement("style");
+                style.innerHTML = `
+        @keyframes dangerFlash {
+            0%, 100% { background-color: rgba(140, 0, 0, 0.96); }
+            50% { background-color: rgba(230, 0, 0, 0.98); }
         }
+        @keyframes shakeBox {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-12px); }
+            40%, 80% { transform: translateX(12px); }
+        }
+        #cheatOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 999999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: dangerFlash 0.6s infinite;
+            font-family: Arial, sans-serif;
+        }
+        .cheat-box {
+            background: #1a0000;
+            border: 4px solid #ff4d4d;
+            border-radius: 15px;
+            padding: 35px 25px;
+            max-width: 600px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            animation: shakeBox 0.4s ease-in-out 3;
+        }
+    `;
+                document.head.appendChild(style);
 
-        document.addEventListener("fullscreenchange", function () {
-            if (!document.fullscreenElement && !examFinished) {
-                alert("⚠️ Anda keluar dari mode fullscreen!\nUjian akan diselesaikan otomatis.");
-                finishExam(true);
+                const overlay = document.createElement("div");
+                overlay.id = "cheatOverlay";
+                overlay.innerHTML = `
+        <div class="cheat-box">
+            <div style="font-size: 70px; margin-bottom: 10px;">🚨⚠️🚨</div>
+            <h1 style="font-size: 30px; margin: 0 0 15px 0; color: #ff4d4d; letter-spacing: 1px;">
+                PERINGATAN KERAS! KECURANGAN TERDETEKSI
+            </h1>
+            <p id="cheatReasonText" style="font-size: 18px; font-weight: bold; color: #ffeaa7; margin-bottom: 15px;"></p>
+            <div style="background: #3d0000; border: 1px solid #ff7675; padding: 15px; border-radius: 10px; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+                <b>SANKSI OTOMATIS DITERAPKAN:</b><br>
+                ❌ <b>SEMUA JAWABAN ANDA TELAH DI-RESET (DIHAPUS)!</b><br>
+                ⏳ <b>WAKTU UJIAN DIKURANGI 5 MENIT!</b><br>
+                📊 Pelanggaran ke-<span id="cheatCounterBadge" style="font-weight:bold; color:#ff7675;">1</span> tercatat sistem.
+            </div>
+            <button id="ackCheatBtn" style="padding: 15px 30px; font-size: 16px; font-weight: bold; background: #d63031; color: white; border: 2px solid white; border-radius: 8px; cursor: pointer;">
+                SAYA MENGERTI & KEMBALI KE MODE FULLSCREEN
+            </button>
+        </div>
+    `;
+                document.body.appendChild(overlay);
+
+                document.getElementById("ackCheatBtn").onclick = () => {
+                    stopIntimidatingAlarm();
+                    overlay.style.display = "none";
+                    isPenaltyModalOpen = false;
+                    openFullscreen();
+                };
             }
-        });
+
+            // 3. FUNGSI UTAMA EKSEKUSI SANKSI KECURANGAN
+            function triggerCheatPenalty(reason) {
+                const examContainer = document.getElementById("examContainer");
+                const examVisible = examContainer && examContainer.style.display === "block";
+                if (!examVisible || examFinished || isPenaltyModalOpen) return;
+
+                isPenaltyModalOpen = true;
+                cheatCount++;
+
+                // A. Nyalakan alarm intimidatif
+                playIntimidatingAlarm();
+
+                // B. Reset SEMUA jawaban siswa menjadi null
+                answers = new Array(questions.length).fill(null);
+                current = 0;
+
+                // C. Kurangi waktu 5 menit (300 detik)
+                timeLeft = Math.max(0, timeLeft - 300);
+
+                // Update tampilan timer langsung
+                const min = Math.floor(timeLeft / 60);
+                const sec = timeLeft % 60;
+                document.getElementById("timer").innerText =
+                    `${min < 10 ? "0" : ""}${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+                // Refresh tampilan soal & navigasi agar terlihat jawaban sudah terhapus
+                loadQuestion();
+                updateNav();
+
+                // Jika setelah dikurangi 5 menit waktunya habis (<= 0), selesaikan ujian
+                if (timeLeft <= 0) {
+                    stopIntimidatingAlarm();
+                    isPenaltyModalOpen = false;
+                    alert("🚨 Waktu Anda habis akibat penalti pengurangan 5 menit atas pelanggaran ujian!");
+                    finishExam(true);
+                    return;
+                }
+
+                // D. Tampilkan layar merah intimidatif
+                createPenaltyOverlay();
+                document.getElementById("cheatReasonText").innerText = `Pelanggaran: ${reason}`;
+                document.getElementById("cheatCounterBadge").innerText = cheatCount;
+                document.getElementById("cheatOverlay").style.display = "flex";
+            }
+
+            // ANTI-CHEAT EVENT LISTENERS
+            document.addEventListener("contextmenu", e => {
+                e.preventDefault();
+                triggerCheatPenalty("Mencoba membuka klik kanan (Context Menu)");
+            });
+
+            document.addEventListener("keydown", e => {
+                if (
+                    e.key === "F12" ||
+                    (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j")) ||
+                    (e.ctrlKey && (e.key === "u" || e.key === "U" || e.key === "s" || e.key === "S" || e.key === "a" || e.key === "A" || e.key === "c" || e.key === "C"))
+                ) {
+                    e.preventDefault();
+                    triggerCheatPenalty("Menekan kombinasi tombol terlarang / Inspect Element / Copy");
+                }
+            });
+
+            document.addEventListener("copy", e => {
+                e.preventDefault();
+                triggerCheatPenalty("Mencoba menyalin (Copy) teks soal");
+            });
+
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden && !examFinished) {
+                    triggerCheatPenalty("Meninggalkan halaman ujian / berpindah tab atau aplikasi lain");
+                }
+            });
+
+            window.addEventListener("blur", () => {
+                if (!examFinished) {
+                    triggerCheatPenalty("Jendela ujian kehilangan fokus (membuka jendela/aplikasi lain)");
+                }
+            });
+
+            // FULLSCREEN DETECTION
+            function openFullscreen() {
+                const elem = document.documentElement;
+                if (elem.requestFullscreen) elem.requestFullscreen().catch(() => { });
+                else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+                else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+            }
+
+            document.addEventListener("fullscreenchange", function () {
+                if (!document.fullscreenElement && !examFinished) {
+                    triggerCheatPenalty("Keluar dari mode layar penuh (Fullscreen)");
+                }
+            });
 
         function startExam() {
 
