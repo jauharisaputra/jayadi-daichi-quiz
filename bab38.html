@@ -237,7 +237,7 @@
                 <li>Pastikan koneksi internet stabil sebelum memulai ujian.</li>
                 <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
                 <li>Jangan membuka tab baru atau aplikasi lain selama ujian berlangsung.</li>
-                <li>Jika keluar dari <b>Fullscreen</b>, ujian akan otomatis diselesaikan.</li>
+                <li>Keluar dari <b>Fullscreen</b>, pindah tab, atau membuka aplikasi lain lebih dari beberapa detik dihitung sebagai <b>pelanggaran</b>. Pada pelanggaran ke-3, ujian otomatis diselesaikan.</li>
                 <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
                 <li>Jawaban akan tersimpan hanya selama ujian berlangsung.</li>
             </ul>
@@ -708,7 +708,7 @@
             text: "37. 【１．ここで → ２．タバコ → ３．<ruby>吸<rt>す</rt></ruby><u>う</u>】（※<ruby>禁止<rt>きんし</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ってください）。",
             options: [
                 "ここでタバコを<ruby>吸<rt>す</rt></ruby>いなさい。",
-                "ここでタバコを<ruby>吸<rt>す</rt></ruby>ってはいけません。",
+                "ここでタバコを吸うなさい。",
                 "ここでタバコを<ruby>吸<rt>す</rt></ruby>うな。",
                 "ここでタバコを<ruby>吸<rt>す</rt></ruby>うという意味です。"
             ],
@@ -717,7 +717,7 @@
         {
             text: "38. 【１．<ruby>早<rt>はや</rt></ruby>く → ２．<ruby>荷物<rt>にもつ</rt></ruby> → ３．まとめる】（※<ruby>命令<rt>めいれい</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ってください）。",
             options: [
-                "<ruby>早<rt>はや</rt></ruby>く<ruby>荷物<rt>にもつ</rt></ruby>をまとめなさい。",
+                "<ruby>早<rt>はや</rt></ruby>く<ruby>荷物<rt>にもつ</rt></ruby>をまとめれ。",
                 "<ruby>早<rt>はや</rt></ruby>く<ruby>荷物<rt>にもつ</rt></ruby>をまとめろ。",
                 "<ruby>早<rt>はや</rt></ruby>く<ruby>荷物<rt>にもつ</rt></ruby>をまとめるな。",
                 "<ruby>早<rt>はや</rt></ruby>く<ruby>荷物<rt>にもつ</rt></ruby>をまとめてください。"
@@ -768,12 +768,7 @@
             else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
         }
 
-        document.addEventListener("fullscreenchange", function () {
-            if (!document.fullscreenElement && !examFinished) {
-                alert("⚠️ Anda keluar dari mode fullscreen!\nUjian akan diselesaikan otomatis.");
-                finishExam(true);
-            }
-        });
+        // [dihapus: anti-cheat lama (fullscreenchange) diganti ANTI-CHEAT v2]
 
         function startExam() {
 
@@ -1008,49 +1003,282 @@
         });
 
         // ?? Detect pindah tab
-        document.addEventListener("visibilitychange", () => {
-            if (document.hidden && !examFinished) {
-                document.body.innerHTML =
-                    "<h1 style='text-align:center;margin-top:50px;'>? Ujian dihentikan (tab berpindah)</h1>";
-            }
-        });
+        // [dihapus: anti-cheat lama (visibility) diganti ANTI-CHEAT v2]
 
         // ?? Detect keluar window
-        window.addEventListener("blur", () => {
-            if (!examFinished) {
-                alert("?? Keluar dari halaman terdeteksi!");
-                finishExam(true);
-            }
-        });
+        // [dihapus: anti-cheat lama (blur) diganti ANTI-CHEAT v2]
 
         // ?? Detect DevTools / Sidebar AI
-        setInterval(() => {
-            if (window.outerWidth - window.innerWidth > 200) {
-                alert("?? DevTools / AI terdeteksi!");
-                finishExam(true);
-            }
-        }, 1000);
+        // [dihapus: anti-cheat lama (devtools) diganti ANTI-CHEAT v2]
 
 
         // ?? DETEKSI AI SIDEBAR (Edge, Sider, dll)
-        setInterval(() => {
-            let suspicious = window.outerWidth - window.innerWidth;
-
-            if (suspicious > 160 && !examFinished) {
-                document.body.innerHTML =
-                    "<h1 style='text-align:center;margin-top:50px;'>? AI / Sidebar terdeteksi</h1>";
-            }
-        }, 1000);
+        // [dihapus: anti-cheat lama (sidebar) diganti ANTI-CHEAT v2]
 
 
         // ?? Auto detect popup translate
-        setInterval(() => {
-            let bodyText = document.body.innerText;
-
-            if (bodyText.includes("Translate") || bodyText.includes("Translation")) {
-                document.body.innerHTML = "<h1 style='text-align:center;'>? Translation terdeteksi</h1>";
+        // [dihapus: anti-cheat lama (translate) diganti ANTI-CHEAT v2]
+    
+        // ==============================================================
+        // ANTI-CHEAT v2 — peringatan bertahap, tidak langsung auto-submit
+        // ==============================================================
+        // Aturan:
+        // - Pindah tab / aplikasi / klik di luar jendela < 3 detik  : diabaikan
+        // - Lebih dari 3 detik                                        : 1 pelanggaran
+        // - Keluar fullscreen: diberi 10 detik untuk kembali, lewat itu 1 pelanggaran
+        // - Pelanggaran ke-3                                          : ujian otomatis selesai
+        // - Jika belum ada satu soal pun dijawab, hasil TIDAK dikirim ke sheet
+        // ---------- Perbaikan tampilan ----------
+        // Baris baru (\n) pada teks soal/bacaan biasa ditampilkan sebagai <br>
+        questions.forEach(q => {
+            ["passage", "text"].forEach(k => {
+                if (typeof q[k] === "string" && q[k].includes("\n") && !/<(div|table|ul|p)\b/i.test(q[k])) {
+                    q[k] = q[k].replace(/\n/g, "<br>");
+                }
+            });
+        });
+        // Label timer disesuaikan dengan durasi kuis sebenarnya
+        (function () {
+            const el = document.getElementById("timer");
+            if (el && typeof QUIZ_TIME !== "undefined") {
+                const m = Math.floor(QUIZ_TIME / 60), s = QUIZ_TIME % 60;
+                el.textContent = `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
             }
+        })();
+
+        const AC_MAX_STRIKES = 3;
+        const AC_GRACE_MS = 3000;
+        const AC_FS_RETURN_SEC = 10;
+
+        let acStrikes = 0;
+        let acLog = [];
+        let acAwaySince = null;
+        let acAwayReason = "";
+        let acFsSeen = false;
+        let acFsTimer = null;
+        let acTranslateFlag = false;
+
+        function acExamActive() {
+            const c = document.getElementById("examContainer");
+            return c && c.style.display === "block" && !examFinished;
+        }
+
+        function acFsSupported() {
+            return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        }
+
+        function acIsFullscreen() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+
+        function acAnsweredCount() {
+            return answers.filter(a => a !== null && a !== undefined).length;
+        }
+
+        // ---------- Tampilan peringatan (tanpa alert, supaya tidak memicu blur) ----------
+        const acOverlay = document.createElement("div");
+        acOverlay.id = "acOverlay";
+        acOverlay.style.cssText =
+            "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100000;display:none;" +
+            "align-items:center;justify-content:center;padding:20px;box-sizing:border-box;";
+        acOverlay.innerHTML = `
+            <div style="background:#fff;max-width:460px;width:100%;border-radius:16px;padding:24px;text-align:center;font-family:'Segoe UI',sans-serif;">
+                <div id="acIcon" style="font-size:44px;">⚠️</div>
+                <h2 id="acTitle" style="margin:8px 0;color:#c0392b;font-size:22px;"></h2>
+                <p id="acText" style="font-size:15px;line-height:1.6;color:#333;margin:10px 0 18px;"></p>
+                <div id="acButtons"></div>
+            </div>`;
+        document.body.appendChild(acOverlay);
+
+        function acShow(icon, title, text, buttons) {
+            document.getElementById("acIcon").textContent = icon;
+            document.getElementById("acTitle").textContent = title;
+            document.getElementById("acText").innerHTML = text;
+            const box = document.getElementById("acButtons");
+            box.innerHTML = "";
+            buttons.forEach(b => {
+                const btn = document.createElement("button");
+                btn.textContent = b.label;
+                btn.style.cssText =
+                    "margin:4px;padding:12px 22px;border:none;border-radius:10px;font-size:15px;cursor:pointer;color:#fff;background:" +
+                    (b.color || "#3498db") + ";";
+                btn.onclick = b.onClick;
+                box.appendChild(btn);
+            });
+            acOverlay.style.display = "flex";
+        }
+
+        function acHide() {
+            acOverlay.style.display = "none";
+        }
+
+        function acResumeButton() {
+            return {
+                label: "Lanjutkan Ujian",
+                onClick: () => {
+                    acHide();
+                    if (acFsSupported() && acFsSeen && !acIsFullscreen()) openFullscreen();
+                }
+            };
+        }
+
+        // ---------- Pelanggaran ----------
+        function acStrike(reason) {
+            if (!acExamActive()) return;
+            acStrikes++;
+            acLog.push(reason);
+            if (typeof captureCameraSnapshot === "function") captureCameraSnapshot(reason);
+
+            if (acStrikes >= AC_MAX_STRIKES) {
+                if (acAnsweredCount() === 0) {
+                    acAbortNoAnswer();
+                } else {
+                    acHide();
+                    finishExam(true, { auto: true });
+                }
+                return;
+            }
+
+            acShow("⚠️", `Peringatan ${acStrikes} dari ${AC_MAX_STRIKES - 1}`,
+                `Terdeteksi: <b>${reason}</b>.<br>Jawaban Anda masih tersimpan.<br>` +
+                `Jika terjadi lagi sampai <b>${AC_MAX_STRIKES} kali</b>, ujian akan otomatis diselesaikan.`,
+                [acResumeButton()]);
+        }
+
+        function acAbortNoAnswer() {
+            examFinished = true;
+            if (typeof timer !== "undefined") clearInterval(timer);
+            const v = document.getElementById("cameraFeed");
+            if (v && v.srcObject) { v.srcObject.getTracks().forEach(t => t.stop()); v.style.display = "none"; }
+            acShow("⛔", "Ujian Dihentikan",
+                "Terlalu banyak pelanggaran dan belum ada soal yang dijawab, jadi hasil <b>tidak dikirim</b>.<br>" +
+                "Silakan muat ulang halaman dan mulai lagi dengan tenang.",
+                [{ label: "Muat Ulang Halaman", onClick: () => location.reload() }]);
+        }
+
+        // ---------- Pindah tab / aplikasi / jendela (dengan toleransi 3 detik) ----------
+        function acAwayStart(reason) {
+            if (!acExamActive() || acAwaySince !== null) return;
+            acAwaySince = Date.now();
+            acAwayReason = reason;
+        }
+
+        function acAwayEnd() {
+            if (acAwaySince === null) return;
+            if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+            const duration = Date.now() - acAwaySince;
+            acAwaySince = null;
+            if (duration >= AC_GRACE_MS) {
+                acStrike(`${acAwayReason} (${Math.round(duration / 1000)} detik)`);
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) acAwayStart("Meninggalkan halaman ujian");
+            else acAwayEnd();
+        });
+        window.addEventListener("blur", () => acAwayStart("Membuka jendela atau aplikasi lain"));
+        window.addEventListener("focus", acAwayEnd);
+
+        // ---------- Fullscreen (diberi waktu 10 detik untuk kembali) ----------
+        function acOnFullscreenChange() {
+            if (acIsFullscreen()) {
+                acFsSeen = true;
+                if (acFsTimer) {
+                    clearInterval(acFsTimer);
+                    acFsTimer = null;
+                    acHide();
+                }
+                return;
+            }
+            if (!acExamActive() || !acFsSeen || acFsTimer) return;
+
+            let left = AC_FS_RETURN_SEC;
+            const render = () => acShow("🖥️", "Anda keluar dari layar penuh",
+                `Klik tombol di bawah untuk kembali dalam <b>${left} detik</b>.<br>Jika tidak, akan dihitung sebagai pelanggaran.`,
+                [{
+                    label: "Kembali ke Layar Penuh", color: "#27ae60",
+                    onClick: () => openFullscreen()
+                }]);
+            render();
+            acFsTimer = setInterval(() => {
+                left--;
+                if (acIsFullscreen() || !acExamActive()) {
+                    clearInterval(acFsTimer); acFsTimer = null; acHide(); return;
+                }
+                if (left <= 0) {
+                    clearInterval(acFsTimer); acFsTimer = null;
+                    acStrike("Keluar dari mode layar penuh lebih dari " + AC_FS_RETURN_SEC + " detik");
+                    return;
+                }
+                render();
+            }, 1000);
+        }
+        document.addEventListener("fullscreenchange", acOnFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", acOnFullscreenChange);
+
+        // ---------- Deteksi auto-translate (Google Translate / Sider) ----------
+        setInterval(() => {
+            if (!acExamActive()) return;
+            const translated =
+                document.documentElement.classList.contains("translated-ltr") ||
+                document.documentElement.classList.contains("translated-rtl") ||
+                !!document.querySelector("sider-app, #sider-app, sider-root, .sider-translate-popup");
+            if (translated && !acTranslateFlag) {
+                acTranslateFlag = true;
+                acStrike("Fitur penerjemah otomatis aktif");
+            }
+            if (!translated) acTranslateFlag = false;
         }, 1500);
+
+        // ---------- Konfirmasi sebelum klik "Selesai Ujian" ----------
+        const acOriginalFinish = finishExam;
+        finishExam = function (timeUp = false, opts = {}) {
+            if (examFinished) return;
+            const unanswered = answers.length - acAnsweredCount();
+
+            if (!timeUp && !opts.confirmed && unanswered > 0 && acExamActive()) {
+                acShow("❓", "Selesaikan ujian?",
+                    `Masih ada <b>${unanswered} soal</b> yang belum dijawab.<br>Yakin ingin mengakhiri ujian sekarang?`,
+                    [
+                        { label: "Kembali Mengerjakan", color: "#7f8c8d", onClick: () => acHide() },
+                        { label: "Ya, Selesai", color: "#e74c3c", onClick: () => { acHide(); finishExam(false, { confirmed: true }); } }
+                    ]);
+                return;
+            }
+
+            // Jangan kirim hasil kosong kecuali waktu memang habis
+            if (acAnsweredCount() === 0 && !(timeUp && timeLeft <= 0)) {
+                acAbortNoAnswer();
+                return;
+            }
+
+            if (acFsTimer) { clearInterval(acFsTimer); acFsTimer = null; }
+            acHide();
+            acOriginalFinish(timeUp);
+        };
+
+        // ---------- Catat jumlah pelanggaran ke data yang dikirim ----------
+        const acOriginalFetch = window.fetch.bind(window);
+        window.fetch = function (url, options) {
+            try {
+                if (options && typeof options.body === "string") {
+                    const data = JSON.parse(options.body);
+                    if (data && "nama" in data && "nilai" in data) {
+                        data.pelanggaran = acStrikes;
+                        data.catatan_pelanggaran = acLog.join(" | ");
+                        options = Object.assign({}, options, { body: JSON.stringify(data) });
+                    }
+                }
+            } catch (e) { /* bukan JSON, kirim apa adanya */ }
+            return acOriginalFetch(url, options);
+        };
+
+        // ---------- Matikan modul penalti lama (jika ada di file ini) ----------
+        function acNoop() { }
+        if (typeof triggerCyberPenalty === "function") triggerCyberPenalty = acNoop;
+        if (typeof triggerCheatPenalty === "function") triggerCheatPenalty = acNoop;
+
     </script>
 </body>
 
