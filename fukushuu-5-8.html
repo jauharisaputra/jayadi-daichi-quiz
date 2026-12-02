@@ -1124,6 +1124,24 @@ TAMPILKAN GAMBAR
         // - Keluar fullscreen: diberi 10 detik untuk kembali, lewat itu 1 pelanggaran
         // - Pelanggaran ke-3                                          : ujian otomatis selesai
         // - Jika belum ada satu soal pun dijawab, hasil TIDAK dikirim ke sheet
+        // ---------- Perbaikan tampilan ----------
+        // Baris baru (\n) pada teks soal/bacaan biasa ditampilkan sebagai <br>
+        questions.forEach(q => {
+            ["passage", "text"].forEach(k => {
+                if (typeof q[k] === "string" && q[k].includes("\n") && !/<(div|table|ul|p)\b/i.test(q[k])) {
+                    q[k] = q[k].replace(/\n/g, "<br>");
+                }
+            });
+        });
+        // Label timer disesuaikan dengan durasi kuis sebenarnya
+        (function () {
+            const el = document.getElementById("timer");
+            if (el && typeof QUIZ_TIME !== "undefined") {
+                const m = Math.floor(QUIZ_TIME / 60), s = QUIZ_TIME % 60;
+                el.textContent = `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+            }
+        })();
+
         const AC_MAX_STRIKES = 3;
         const AC_GRACE_MS = 3000;
         const AC_FS_RETURN_SEC = 10;
