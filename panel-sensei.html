@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel Sensei — Jayadi Nihongo Learning Center</title>
+<link rel="icon" href="logo/logo_jgec_new.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--navy:#0f172a;--ink:#1d2433;--muted:#667085;--line:#d9dee8;--soft:#f4f6fa;--brand:#ff9800;--brand-dark:#e68400;
+  --green:#167a4a;--green-bg:#e7f5ee;--red:#c1272d;--red-bg:#fbe9ec}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,Inter,'Segoe UI',system-ui,sans-serif;color:var(--ink);min-height:100vh;background-color:#f8fafc;
+  background-image:linear-gradient(rgba(15,23,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.035) 1px,transparent 1px);background-size:64px 64px}
+.stripe{height:6px;background:linear-gradient(90deg,#6f6357 0 25%,#e5972a 25% 50%,#8dc63f 50% 75%,#c1272d 75%)}
+.app{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{height:52px}
+h1{font-family:Satoshi,Inter,sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:700;color:var(--navy)}
+h1 span{color:var(--brand)}
+.topbar p{color:#475569}
+.back{background:var(--brand);color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:700;box-shadow:0 6px 18px rgba(255,152,0,.3)}
+.panel{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid #e2e8f0;border-top:4px solid var(--brand);padding:24px;margin-bottom:22px}
+.panel h2{font:700 1.15rem Inter,sans-serif;color:var(--navy);margin-bottom:6px}
+.panel .sub{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--soft);padding:6px;border-radius:14px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:10px 16px;border-radius:10px;font:600 .93rem Inter,sans-serif;color:var(--muted);cursor:pointer}
+.tab.active{background:#fff;color:var(--brand-dark);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end;margin-bottom:14px}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;font:500 .95rem Inter,sans-serif;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
+textarea{height:170px;font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+.btn{border:0;border-radius:999px;padding:12px 22px;font:700 .95rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--brand);box-shadow:0 6px 18px rgba(255,152,0,.25)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.navy{background:var(--navy);box-shadow:none}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
+.hint{font-size:.85rem;color:var(--muted);margin-top:8px}
+.msg{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:.92rem;white-space:pre-wrap;display:none;line-height:1.5}
+.msg.ok{display:block;background:var(--green-bg);color:var(--green)}
+.msg.err{display:block;background:var(--red-bg);color:var(--red)}
+.msg.wait{display:block;background:var(--soft);color:var(--muted)}
+.hidden{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{background:var(--soft);text-align:left;padding:9px 10px;color:var(--muted);font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid #eef1f6}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--soft);color:var(--muted)}
+.scroll{overflow-x:auto}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo/logo_jgec_new.png" alt="JGEC">
+      <div>
+        <h1>Panel <span>Sensei</span></h1>
+        <p>Perbarui Tugas, absensi Meet, dan nilai TO langsung ke database</p>
+      </div>
+    </div>
+    <a href="index.html" class="back">⬅ Menu Utama</a>
+  </div>
+
+  <!-- MASUK -->
+  <div class="panel" id="masuk">
+    <h2>🔐 Masuk</h2>
+    <p class="sub">Halaman ini mengubah data di database kelas. Masukkan PIN Panel Sensei.</p>
+    <div class="grid">
+      <div><label for="pin">PIN</label><input type="password" id="pin" autocomplete="current-password"></div>
+      <div><button class="btn" id="btnMasuk">Masuk</button></div>
+    </div>
+    <div class="msg" id="msgMasuk"></div>
+  </div>
+
+  <!-- ISI -->
+  <div class="panel hidden" id="isi">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="tabs">
+        <button class="tab active" data-t="tugas">📈 Tugas</button>
+        <button class="tab" data-t="absen">🗓️ Absensi Meet</button>
+        <button class="tab" data-t="to">📝 Nilai TO</button>
+        <button class="tab" data-t="log">🧾 Riwayat</button>
+      </div>
+      <button class="btn ghost" id="btnKeluar">Keluar</button>
+    </div>
+
+    <!-- TUGAS -->
+    <div data-p="tugas">
+      <h2>Perbarui nilai Tugas &amp; Nilai Bab</h2>
+      <p class="sub">Menghitung ulang Tugas rapor dan nilai per bab dari hasil kuis &amp; Fukushuu untuk kelas aktif (Numata N5 &amp; N4).
+        Ini juga berjalan sendiri setiap 2 jam.</p>
+      <button class="btn" id="btnTugas">Perbarui sekarang</button>
+      <div class="msg" id="msgTugas"></div>
+    </div>
+
+    <!-- ABSENSI -->
+    <div data-p="absen" class="hidden">
+      <h2>Absensi dari laporan Meet</h2>
+      <p class="sub">Upload PDF dari Meet Attendance Tracker (atau CSV). Hadir = O, tidak hadir = X. Isian manual seperti "Izin" tidak ditimpa.</p>
+      <div class="grid">
+        <div><label for="aKelas">Kelas</label><select id="aKelas"><option>Memuat…</option></select></div>
+        <div><label for="aTgl">Tanggal pertemuan</label><input type="date" id="aTgl"></div>
+        <div><label for="aProgres">Progres Bab (kosongkan bila tetap)</label><input type="text" id="aProgres" placeholder="mis. Bab 25"></div>
+      </div>
+      <label for="aFile">File laporan Meet</label>
+      <input type="file" id="aFile" accept=".pdf,.csv,.txt">
+      <div class="hint" id="aStat"></div>
+      <label for="aNama" style="margin-top:14px">Nama peserta (satu per baris — boleh diedit atau ditempel manual)</label>
+      <textarea id="aNama"></textarea>
+      <div style="margin-top:14px"><button class="btn" id="btnAbsen">Simpan absensi</button></div>
+      <div class="msg" id="msgAbsen"></div>
+    </div>
+
+    <!-- TO -->
+    <div data-p="to" class="hidden">
+      <h2>Nilai Try Out J.TEST F-G → Rapor N5</h2>
+      <p class="sub">Hanya pengerjaan di antara jam TO yang dihitung (latihan di luar jam itu diabaikan). Slot yang sudah berisi nilai lain tidak ditimpa.</p>
+      <div class="grid">
+        <div><label for="tKelas">Kelas</label><select id="tKelas"><option>Memuat…</option></select></div>
+        <div><label for="tSlot">Slot di rapor</label><select id="tSlot"><option>Ujian TO</option><option>Remedial 1</option><option>Remedial 2</option></select></div>
+        <div><label for="tTgl">Tanggal TO</label><input type="date" id="tTgl"></div>
+        <div><label for="tMulai">Jam mulai</label><input type="time" id="tMulai" value="18:00"></div>
+        <div><label for="tSelesai">Jam selesai</label><input type="time" id="tSelesai" value="23:59"></div>
+      </div>
+      <button class="btn" id="btnTO">Simpan nilai TO</button>
+      <div class="msg" id="msgTO"></div>
+    </div>
+
+    <!-- LOG -->
+    <div data-p="log" class="hidden">
+      <h2>Riwayat perubahan</h2>
+      <p class="sub">40 perubahan terakhir yang ditulis otomatis. Proses terakhir bisa dibatalkan (nilai dikembalikan ke semula).</p>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn navy" id="btnLog">Muat ulang</button>
+        <button class="btn ghost" id="btnBatal">↩ Batalkan proses terakhir</button>
+      </div>
+      <div class="msg" id="msgLog"></div>
+      <div class="scroll"><table id="tblLog"></table></div>
+    </div>
+  </div>
+  <footer>Jayadi Nihongo Learning Center · data tersimpan di database kelas JGEC</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
+  var KEY = 'jnlc_panel_pin';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var PIN = '', KA = [], KT = [], dimuat = {};
+
+  function pesan(el, kelas, teks) { el.className = 'msg ' + kelas; el.textContent = teks; }
+
+  function panggil(op, p) {
+    return fetch(API, { method: 'POST', body: JSON.stringify({ action: 'admin', pin: PIN, op: op, p: p || {} }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) {
+          var e = new Error((d && d.pesan) || 'Gagal.');
+          if (/PIN salah|belum dipasang|Terlalu banyak/.test(e.message) && op !== 'cek') keluar(e.message);
+          throw e;
+        }
+        return d.data;
+      });
+  }
+
+  function hariIni() {
+    var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  // ---------- masuk / keluar ----------
+  function masuk(pin, diam) {
+    PIN = pin;
+    if (!diam) pesan($('msgMasuk'), 'wait', 'Memeriksa PIN… (bisa sampai 20 detik saat server baru bangun)');
+    $('btnMasuk').disabled = true;
+    panggil('cek').then(function () {
+      try { sessionStorage.setItem(KEY, pin); } catch (e) {}
+      $('masuk').classList.add('hidden'); $('isi').classList.remove('hidden');
+      $('msgMasuk').className = 'msg';
+    }).catch(function (e) {
+      PIN = ''; pesan($('msgMasuk'), 'err', e.message);
+    }).then(function () { $('btnMasuk').disabled = false; });
+  }
+  function keluar(alasan) {
+    PIN = ''; try { sessionStorage.removeItem(KEY); } catch (e) {}
+    $('isi').classList.add('hidden'); $('masuk').classList.remove('hidden'); $('pin').value = '';
+    if (typeof alasan === 'string') pesan($('msgMasuk'), 'err', alasan); else $('msgMasuk').className = 'msg';
+  }
+  $('btnMasuk').onclick = function () { var v = $('pin').value.trim(); if (v) masuk(v); };
+  $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnMasuk').click(); };
+  $('btnKeluar').onclick = keluar;
+  try { var s = sessionStorage.getItem(KEY); if (s) masuk(s, true); } catch (e) {}
+
+  // ---------- tab ----------
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+      document.querySelectorAll('[data-p]').forEach(function (p) { p.classList.toggle('hidden', p.dataset.p !== b.dataset.t); });
+      if (b.dataset.t === 'absen' && !dimuat.absen) muatKelasAbsen();
+      if (b.dataset.t === 'to' && !dimuat.to) muatKelasTO();
+      if (b.dataset.t === 'log') muatLog();
+    };
+  });
+
+  // ---------- Tugas ----------
+  $('btnTugas').onclick = function () {
+    var b = this; b.disabled = true;
+    pesan($('msgTugas'), 'wait', 'Menghitung… biasanya sekitar 1 menit.');
+    panggil('tugas').then(function (r) {
+      pesan($('msgTugas'), 'ok', r.ditulis ? '✅ ' + r.ditulis + ' nilai diperbarui (Tugas rapor dan Nilai Bab). Rinciannya di tab Riwayat.'
+                                         : '✅ Semua nilai Tugas sudah terbaru.');
+    }).catch(function (e) { pesan($('msgTugas'), 'err', e.message); }).then(function () { b.disabled = false; });
+  };
+
+  // ---------- Absensi ----------
+  function muatKelasAbsen() {
+    dimuat.absen = true;
+    panggil('kelasAbsen').then(function (r) {
+      KA = r.kelas; $('aTgl').value = r.hariIni || hariIni();
+      $('aKelas').innerHTML = KA.map(function (k, i) {
+        return '<option value="' + i + '">' + esc(k.kelas + ' · ' + k.tab + (k.sensei ? ' — ' + k.sensei : '') + ' (' + k.n + ')') + '</option>';
+      }).join('');
+      var def = KA.findIndex(function (k) { return /jauhari/i.test(k.sensei) && k.tab === 'Online'; });
+      if (def >= 0) $('aKelas').value = def;
+      isiProgres();
+    }).catch(function (e) { dimuat.absen = false; pesan($('msgAbsen'), 'err', e.message); });
+  }
+  function isiProgres() { var k = KA[$('aKelas').value]; $('aProgres').placeholder = 'sekarang: ' + ((k && k.progres) || '-'); }
+  $('aKelas').onchange = isiProgres;
+
+  function namaDariBaris(lines) {
+    var out = [], re = /^\s*\d+\s+(.+?)\s+\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM)?/i;
+    lines.forEach(function (l) { var m = l.match(re); if (m) out.push(m[1].trim()); });
+    return out;
+  }
+  $('aFile').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    $('aStat').textContent = 'Membaca ' + f.name + '…';
+    if (/\.pdf$/i.test(f.name)) {
+      f.arrayBuffer().then(function (buf) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        return pdfjsLib.getDocument({ data: buf }).promise;
+      }).then(function (pdf) {
+        var ps = []; for (var i = 1; i <= pdf.numPages; i++) ps.push(pdf.getPage(i).then(function (p) { return p.getTextContent(); }));
+        return Promise.all(ps);
+      }).then(function (pages) {
+        var lines = [];
+        pages.forEach(function (tc) {
+          var g = {};
+          tc.items.forEach(function (it) { if (!it.str.trim()) return; var y = Math.round(it.transform[5] / 3); (g[y] = g[y] || []).push(it); });
+          Object.keys(g).sort(function (a, b) { return b - a; }).forEach(function (y) {
+            lines.push(g[y].sort(function (a, b) { return a.transform[4] - b.transform[4]; }).map(function (it) { return it.str.trim(); }).join('  '));
+          });
+        });
+        var n = namaDariBaris(lines); $('aNama').value = n.join('\n');
+        $('aStat').textContent = n.length + ' nama terbaca dari PDF. Periksa daftar di bawah.';
+        var m = lines.join(' ').match(/(\d{1,2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*-(\d{4})/);
+        if (m) {
+          var mm = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m[2]) + 1;
+          $('aTgl').value = m[3] + '-' + ('0' + mm).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+          $('aStat').textContent += ' Tanggal dari laporan: ' + $('aTgl').value + '.';
+        }
+      }).catch(function (e) { $('aStat').textContent = 'PDF tidak bisa dibaca (' + e.message + '). Tempel nama secara manual.'; });
+    } else {
+      f.text().then(function (t) {
+        var rows = t.split(/\r?\n/).filter(function (l) { return l.trim(); })
+          .map(function (l) { return l.split(/[,;\t]/).map(function (c) { return c.replace(/^"|"$/g, '').trim(); }); });
+        var h = rows[0].map(function (c) { return c.toLowerCase(); }), out = [];
+        var iN = h.findIndex(function (c) { return /full name|participant|nama|^name$/.test(c); }), iF = h.indexOf('first name'), iL = h.indexOf('last name');
+        if (iN >= 0 || iF >= 0) rows = rows.slice(1);
+        rows.forEach(function (r) { var n = iF >= 0 ? (r[iF] + ' ' + (r[iL] || '')) : r[iN >= 0 ? iN : 0]; if (n && n.trim()) out.push(n.trim()); });
+        if (iN < 0 && iF < 0) { var o2 = namaDariBaris(t.split(/\r?\n/)); if (o2.length) out = o2; }
+        $('aNama').value = out.join('\n'); $('aStat').textContent = out.length + ' nama terbaca.';
+      });
+    }
+  };
+  $('btnAbsen').onclick = function () {
+    var k = KA[$('aKelas').value]; if (!k) return;
+    var nama = $('aNama').value.split('\n').map(function (s) { return s.trim(); }).filter(String);
+    if (!nama.length) { pesan($('msgAbsen'), 'err', 'Daftar nama masih kosong.'); return; }
+    var b = this; b.disabled = true;
+    pesan($('msgAbsen'), 'wait', 'Menyimpan absensi…');
+    panggil('absen', { kelas: k.kelas, tab: k.tab, tanggal: $('aTgl').value, progres: $('aProgres').value.trim(), nama: nama })
+      .then(function (r) {
+        pesan($('msgAbsen'), 'ok', '✅ Absensi tersimpan (tab ' + r.tab + ', kolom ' + r.kolom + ').\n' +
+          'Hadir: ' + r.hadir + ' • Tidak hadir: ' + r.absen + ' • Sel ditulis: ' + r.ditulis +
+          '\nTidak ditimpa (sudah terisi): ' + (r.dilewati.join(', ') || '-') +
+          '\nTidak dikenali: ' + (r.tidakDikenal.join(', ') || '-') + '\nDiabaikan: ' + (r.diabaikan.join(', ') || '-'));
+        if ($('aProgres').value.trim()) { k.progres = $('aProgres').value.trim(); $('aProgres').value = ''; isiProgres(); }
+      }).catch(function (e) { pesan($('msgAbsen'), 'err', e.message); }).then(function () { b.disabled = false; });
+  };
+
+  // ---------- TO ----------
+  function muatKelasTO() {
+    dimuat.to = true;
+    panggil('kelasTO').then(function (r) {
+      KT = r.kelas; $('tTgl').value = r.hariIni || hariIni();
+      $('tKelas').innerHTML = KT.map(function (k, i) { return '<option value="' + i + '">' + esc(k.kelas + ' · ' + k.tab) + '</option>'; }).join('');
+      var def = KT.findIndex(function (k) { return k.kelas === 'Numata' && k.tab === 'Online'; });
+      if (def >= 0) $('tKelas').value = def;
+    }).catch(function (e) { dimuat.to = false; pesan($('msgTO'), 'err', e.message); });
+  }
+  $('btnTO').onclick = function () {
+    var k = KT[$('tKelas').value]; if (!k) return;
+    var b = this; b.disabled = true;
+    pesan($('msgTO'), 'wait', 'Mengambil hasil TO dan menyimpan ke rapor…');
+    panggil('to', { kelas: k.kelas, tab: k.tab, slot: $('tSlot').value, tanggal: $('tTgl').value, jamMulai: $('tMulai').value, jamSelesai: $('tSelesai').value })
+      .then(function (r) {
+        pesan($('msgTO'), 'ok', '✅ Nilai TO tersimpan di Raport N5 (tab ' + r.tab + ').\n' +
+          'Siswa di kelas: ' + r.siswa + ' • Ada data TO: ' + r.adaData + ' • Sel ditulis: ' + r.ditulis +
+          '\nTidak ikut / tanpa data: ' + (r.tanpaData.join(', ') || '-') +
+          '\nTidak ditimpa (slot sudah berisi nilai lain): ' + (r.dilewati.join(', ') || '-') +
+          '\nNama lain di jam ini: ' + (r.lain.join(', ') || '-'));
+      }).catch(function (e) { pesan($('msgTO'), 'err', e.message); }).then(function () { b.disabled = false; });
+  };
+
+  // ---------- Riwayat ----------
+  function muatLog(simpanPesan) {
+    if (simpanPesan !== true) pesan($('msgLog'), 'wait', 'Memuat riwayat…');
+    panggil('log').then(function (rows) {
+      if (simpanPesan !== true) $('msgLog').className = 'msg';
+      $('tblLog').innerHTML = rows.length ? '<tr><th>Waktu</th><th>Proses</th><th>Jenis</th><th>Tab</th><th>Siswa</th><th>Lama</th><th>Baru</th><th>Status</th></tr>' +
+        rows.map(function (r) {
+          return '<tr><td>' + esc(r.waktu) + '</td><td><span class="pill">' + esc(r.proses) + '</span></td><td>' + esc(r.jenis) + '</td><td>' + esc(r.tab) +
+            '</td><td>' + esc(r.siswa) + '</td><td>' + esc(r.lama) + '</td><td><b>' + esc(r.baru) + '</b></td><td>' + esc(r.status) + '</td></tr>';
+        }).join('') : '<tr><td>Belum ada perubahan yang tercatat.</td></tr>';
+    }).catch(function (e) { pesan($('msgLog'), 'err', e.message); });
+  }
+  $('btnLog').onclick = function () { muatLog(); };
+  $('btnBatal').onclick = function () {
+    if (!confirm('Kembalikan semua nilai dari proses terakhir ke nilai semula?')) return;
+    var b = this; b.disabled = true;
+    pesan($('msgLog'), 'wait', 'Membatalkan…');
+    panggil('batal').then(function (r) {
+      pesan($('msgLog'), r.batch ? 'ok' : 'err', r.batch ? '✅ Proses ' + r.batch + ' dibatalkan: ' + r.ok + ' sel dikembalikan' +
+        (r.lewat ? ', ' + r.lewat + ' dilewati karena sudah diubah lagi.' : '.') : 'Tidak ada proses yang bisa dibatalkan.');
+      setTimeout(function () { muatLog(true); }, 800);
+    }).catch(function (e) { pesan($('msgLog'), 'err', e.message); }).then(function () { b.disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>
