@@ -162,7 +162,8 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><label for="s-kode">Kode Akses</label><input id="s-kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
         <div><button class="btn" id="s-go">Lihat Rapor</button></div>
       </div>
-      <p class="hint">Masukkan NIS dan Kode Akses pribadi yang diberikan Sensei. Kode ini rahasia — jangan dibagikan ke teman.</p>
+      <p class="hint">Masukkan NIS dan Kode Akses pribadi yang diberikan Sensei. Kode ini rahasia — jangan dibagikan ke teman.
+        Kelas masih berjalan? Pantau kuis, kehadiran, dan perkiraan nilai di <a href="progres-saya.html" style="color:#e68400;font-weight:700">📈 Progres Saya</a>.</p>
     </div>
 
     <!-- MODE SENSEI -->
@@ -362,11 +363,12 @@ $('#t-level').onchange = () => { $('#t-kelas').disabled = true; $('#t-load').dis
 $('#t-load').onclick = () => busy($('#t-load'), async () => {
   const d = await api({ action: 'class', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
   META = d.meta || {};
-  const lulus = d.students.filter(s => s.lulus).length;
+  const dinilai = d.students.filter(s => s.dinilai !== false);
+  const lulus = dinilai.filter(s => s.lulus).length;
   $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th></th></tr>${
     d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${esc(s.nis)}</td><td><code>${esc(s.kodeAkses || '–')}</code></td><td class="c">${fmt(s.nilai)}</td>
-      <td class="c"><span class="pill ${s.lulus ? 'ok' : 'no'}">${s.lulus ? 'LULUS' : 'TIDAK LULUS'}</span></td>
-      <td class="c"><button class="link" data-i="${i}">Lihat</button></td></tr>`).join('')}</table>
+      <td class="c">${s.dinilai === false ? '<span class="pill">BERJALAN</span>' : `<span class="pill ${s.lulus ? 'ok' : 'no'}">${s.lulus ? 'LULUS' : 'TIDAK LULUS'}</span>`}</td>
+      <td class="c">${s.dinilai === false ? '' : `<button class="link" data-i="${i}">Lihat</button>`}</td></tr>`).join('')}</table>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn ghost" id="t-copy">📋 Salin daftar kode akses</button>
       <span class="hint" style="margin:0">Bagikan kode ke masing-masing siswa secara pribadi (jangan di grup).</span></div>`;
@@ -377,8 +379,9 @@ $('#t-load').onclick = () => busy($('#t-load'), async () => {
   };
   $('#t-list').classList.add('show');
   $('#t-list').querySelectorAll('.link').forEach(b => b.onclick = () => render([d.students[+b.dataset.i]]));
-  msg(`${d.students.length} siswa · ${lulus} lulus · ${d.students.length - lulus} tidak lulus.`, 'ok');
-  render(d.students);
+  const jalan = d.students.length - dinilai.length;
+  msg(`${d.students.length} siswa · ${lulus} lulus · ${dinilai.length - lulus} tidak lulus` + (jalan ? ` · ${jalan} masih berjalan (rapor belum terbit)` : '') + '.', 'ok');
+  if (dinilai.length) render(dinilai); else { CURRENT = []; $('#pages').innerHTML = ''; $('#toolbar').classList.remove('show'); }
 });
 
 if (location.hash === '#sensei') document.querySelector('.tab[data-mode=sensei]').click();
