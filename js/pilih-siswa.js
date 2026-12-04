@@ -1,7 +1,7 @@
 /*
  * Pilih Siswa — Jayadi Nihongo Learning Center
  * Mengganti kolom "Nama" yang diketik bebas dengan pilihan Kelas → Nama
- * dari database kelas (Absensi, tab Online). Nama resmi dan kelas ikut
+ * dari database kelas (Absensi + Raport N5/N4, semua tab cabang). Nama resmi dan kelas ikut
  * terkirim bersama nilai, sehingga server bisa mencocokkan NIS siswa.
  * Jika daftar gagal dimuat, kolom ketik lama tetap dipakai (kuis tetap jalan).
  */
@@ -75,8 +75,18 @@
     if (wrap.style.display === 'none' && input.value.trim()) return;   // siswa sudah mengetik manual
     wrap.style.display = ''; input.style.display = 'none';
     ROSTER = d.roster.slice().sort(function (a, b) { return a.nama.localeCompare(b.nama); });
-    var kelas = ROSTER.map(function (r) { return r.kelas; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; }).sort();
-    selK.innerHTML = '<option value="">— pilih kelas —</option>' + kelas.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
+    // kelompokkan kelas per cabang (tab database); Online paling atas
+    var grup = {}, urut = [], kelas = [];
+    ROSTER.forEach(function (r) {
+      var c = r.cabang || 'Lainnya';
+      if (!grup[c]) { grup[c] = []; urut.push(c); }
+      if (r.kelas && grup[c].indexOf(r.kelas) < 0) grup[c].push(r.kelas);
+    });
+    urut.sort(function (a, b) { return a === 'Online' ? -1 : b === 'Online' ? 1 : a.localeCompare(b); });
+    selK.innerHTML = '<option value="">— pilih kelas —</option>' + urut.map(function (c) {
+      grup[c].sort(); kelas = kelas.concat(grup[c]);
+      return '<optgroup label="' + esc(c) + '">' + grup[c].map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
     selK.disabled = false;
     try {
       var last = JSON.parse(localStorage.getItem(KEY) || 'null');
