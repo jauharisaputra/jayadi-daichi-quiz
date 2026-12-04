@@ -167,7 +167,14 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       var timer = setTimeout(function () { done(); rej(new Error('Server tidak merespons. Coba lagi.')); }, 40000);
       function done() { clearTimeout(timer); delete window[cb]; s.remove(); }
       window[cb] = function (d) { done(); d && d.ok ? res(d) : rej(new Error((d && d.error) || 'Gagal memuat data.')); };
-      s.onerror = function () { done(); rej(new Error('Gagal terhubung ke server.')); };
+      var q2 = new URLSearchParams(q).toString();
+      s.onerror = function () {
+        done();
+        fetch(API + '?' + q2, { redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { d && d.ok ? res(d) : rej(new Error((d && d.error) || 'Gagal memuat data.')); })
+          .catch(function () { rej(new Error("Gagal terhubung ke server rapor. Di HP, coba: (1) buka halaman ini di tab Samaran/Incognito Chrome, (2) matikan pemblokir iklan atau DNS pribadi, (3) ganti jaringan (Wi-Fi/data), lalu coba lagi.")); });
+      };
       q.callback = cb; s.src = API + '?' + new URLSearchParams(q).toString();
       document.body.appendChild(s);
     });

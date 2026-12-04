@@ -224,7 +224,15 @@ function api(params) {
     const timer = setTimeout(() => { cleanup(); reject(new Error('Server tidak merespons. Coba lagi.')); }, 30000);
     function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
     window[cb] = data => { cleanup(); data && data.ok ? resolve(data) : reject(new Error((data && data.error) || 'Gagal memuat data')); };
-    s.onerror = () => { cleanup(); reject(new Error('Gagal terhubung ke server rapor.')); };
+    s.onerror = () => {
+      cleanup();
+      // cadangan: sebagian HP/jaringan memblokir <script> dari Google; coba lewat fetch (JSON biasa)
+      const q2 = new URLSearchParams(params);
+      fetch(API_URL + '?' + q2.toString(), { redirect: 'follow' })
+        .then(r => r.json())
+        .then(data => data && data.ok ? resolve(data) : reject(new Error((data && data.error) || 'Gagal memuat data')))
+        .catch(() => reject(new Error("Gagal terhubung ke server rapor. Di HP, coba: (1) buka halaman ini di tab Samaran/Incognito Chrome, (2) matikan pemblokir iklan atau DNS pribadi, (3) ganti jaringan (Wi-Fi/data), lalu coba lagi.")));
+    };
     s.src = API_URL + '?' + q.toString();
     document.body.appendChild(s);
   });
