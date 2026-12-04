@@ -62,18 +62,18 @@
     try { localStorage.setItem(KEY, JSON.stringify({ kelas: selK.value, nama: selN.value })); } catch (e) {}
   };
 
-  // Muat daftar siswa (JSONP agar tidak terkena CORS)
+  // Muat daftar siswa (JSONP agar tidak terkena CORS).
+  // Server kadang butuh waktu saat daftar belum tersimpan di cache; selama menunggu,
+  // siswa tetap bisa memilih "Ketik nama manual". Jika daftar datang terlambat dan
+  // siswa belum mengetik apa pun, pilihan dropdown ditampilkan kembali.
   var cb = '_psRoster' + Date.now();
-  var timer = setTimeout(function () { gagal(); }, 20000);
-  function gagal() {
-    clearTimeout(timer);
-    try { delete window[cb]; } catch (e) { window[cb] = undefined; }
-    manual();
-    wrap.style.display = 'none';
-  }
+  var timer = setTimeout(function () { if (!ROSTER.length) manual(); }, 45000);
+  function gagal() { clearTimeout(timer); manual(); wrap.style.display = 'none'; }
   window[cb] = function (d) {
     clearTimeout(timer);
     if (!d || !d.ok || !d.roster || !d.roster.length) return gagal();
+    if (wrap.style.display === 'none' && input.value.trim()) return;   // siswa sudah mengetik manual
+    wrap.style.display = ''; input.style.display = 'none';
     ROSTER = d.roster.slice().sort(function (a, b) { return a.nama.localeCompare(b.nama); });
     var kelas = ROSTER.map(function (r) { return r.kelas; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; }).sort();
     selK.innerHTML = '<option value="">— pilih kelas —</option>' + kelas.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
