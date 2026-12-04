@@ -1,0 +1,109 @@
+/*
+ * Pilih Siswa — Jayadi Nihongo Learning Center
+ * Mengganti kolom "Nama" yang diketik bebas dengan pilihan Kelas → Nama
+ * dari database kelas (Absensi, tab Online). Nama resmi dan kelas ikut
+ * terkirim bersama nilai, sehingga server bisa mencocokkan NIS siswa.
+ * Jika daftar gagal dimuat, kolom ketik lama tetap dipakai (kuis tetap jalan).
+ */
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
+  var KEY = 'jnlc_siswa_terpilih';
+  var input = document.getElementById('studentName');
+  if (!input || input.dataset.pilihSiswa) return;
+  input.dataset.pilihSiswa = '1';
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.ps-wrap{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto;text-align:left}' +
+    '.ps-wrap label{font-size:13px;font-weight:700;color:#475569;margin-bottom:-4px}' +
+    '.ps-wrap select{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:15px;background:#fff;color:#0f172a}' +
+    '.ps-wrap select:focus{outline:none;border-color:#ff9800}' +
+    '.ps-note{font-size:12px;color:#64748b}' +
+    '.ps-note a{color:#e68400;cursor:pointer;text-decoration:underline}';
+  document.head.appendChild(css);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'ps-wrap';
+  wrap.innerHTML =
+    '<label for="psKelas">Kelas</label>' +
+    '<select id="psKelas" disabled><option>Memuat daftar kelas…</option></select>' +
+    '<label for="psNama">Nama</label>' +
+    '<select id="psNama" disabled><option>— pilih kelas dulu —</option></select>' +
+    '<div class="ps-note">Nama tidak ada di daftar? <a id="psManual">Ketik nama manual</a></div>';
+  input.parentNode.insertBefore(wrap, input);
+  input.style.display = 'none';
+
+  var selK = wrap.querySelector('#psKelas'), selN = wrap.querySelector('#psNama');
+  var ROSTER = [], kelasTerpilih = '';
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  function manual() {
+    wrap.style.display = 'none';
+    input.style.display = '';
+    input.value = '';
+    kelasTerpilih = '';
+    input.focus();
+  }
+  wrap.querySelector('#psManual').onclick = manual;
+
+  function isiNama() {
+    var k = selK.value;
+    var list = ROSTER.filter(function (r) { return r.kelas === k; });
+    selN.innerHTML = '<option value="">— pilih nama —</option>' +
+      list.map(function (r) { return '<option>' + esc(r.nama) + '</option>'; }).join('');
+    selN.disabled = !list.length;
+    input.value = '';
+  }
+  selK.onchange = isiNama;
+  selN.onchange = function () {
+    input.value = selN.value;
+    kelasTerpilih = selN.value ? selK.value : '';
+    try { localStorage.setItem(KEY, JSON.stringify({ kelas: selK.value, nama: selN.value })); } catch (e) {}
+  };
+
+  // Muat daftar siswa (JSONP agar tidak terkena CORS)
+  var cb = '_psRoster' + Date.now();
+  var timer = setTimeout(function () { gagal(); }, 20000);
+  function gagal() {
+    clearTimeout(timer);
+    try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+    manual();
+    wrap.style.display = 'none';
+  }
+  window[cb] = function (d) {
+    clearTimeout(timer);
+    if (!d || !d.ok || !d.roster || !d.roster.length) return gagal();
+    ROSTER = d.roster.slice().sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+    var kelas = ROSTER.map(function (r) { return r.kelas; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; }).sort();
+    selK.innerHTML = '<option value="">— pilih kelas —</option>' + kelas.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
+    selK.disabled = false;
+    try {
+      var last = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (last && kelas.indexOf(last.kelas) >= 0) {
+        selK.value = last.kelas; isiNama();
+        if (ROSTER.some(function (r) { return r.kelas === last.kelas && r.nama === last.nama; })) { selN.value = last.nama; selN.onchange(); }
+      }
+    } catch (e) {}
+  };
+  var s = document.createElement('script');
+  s.src = API + '?action=roster&callback=' + cb;
+  s.onerror = gagal;
+  document.body.appendChild(s);
+
+  // Sertakan kelas yang dipilih saat nilai dikirim
+  var origFetch = window.fetch;
+  window.fetch = function (url, opt) {
+    try {
+      if (kelasTerpilih && opt && typeof opt.body === 'string' && opt.body.charAt(0) === '{') {
+        var b = JSON.parse(opt.body);
+        if (b && 'nama' in b && !b.kelas) {
+          b.kelas = kelasTerpilih;
+          b.sumber = 'pilih';
+          opt = Object.assign({}, opt, { body: JSON.stringify(b) });
+        }
+      }
+    } catch (e) {}
+    return origFetch.call(this, url, opt);
+  };
+})();
