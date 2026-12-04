@@ -88,6 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
         <button class="tab" data-t="absen">🗓️ Absensi Meet</button>
         <button class="tab" data-t="to">📝 Nilai TO</button>
         <button class="tab" data-t="log">🧾 Riwayat</button>
+        <button class="tab" data-t="akses">🔑 Akses Rapor</button>
       </div>
       <button class="btn ghost" id="btnKeluar">Keluar</button>
     </div>
@@ -145,6 +146,35 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
       <div class="msg" id="msgLog"></div>
       <div class="scroll"><table id="tblLog"></table></div>
     </div>
+    <!-- AKSES RAPOR -->
+    <div data-p="akses" class="hidden">
+      <h2>Kode akses siswa &amp; PIN sensei</h2>
+      <p class="sub">Data dari sheet rahasia "Akses Rapor JNLC". Bagikan kode/PIN secara pribadi, jangan di grup.
+        Kode siswa baru dibuat otomatis saat sensei membuka kelasnya di halaman Rapor.</p>
+      <div class="tabs" style="margin-bottom:14px">
+        <button class="tab active" data-ak="siswa">👩‍🎓 Kode Siswa</button>
+        <button class="tab" data-ak="pin">🔐 PIN Sensei</button>
+      </div>
+      <div id="akSiswa">
+        <div class="grid">
+          <div><label for="kLevel">Level</label><select id="kLevel"><option value="">Semua</option><option>N5</option><option>N4</option></select></div>
+          <div><label for="kKelas">Kelas</label><select id="kKelas"><option value="">Semua kelas</option></select></div>
+          <div><label for="kCari">Cari nama / NIS</label><input type="text" id="kCari" placeholder="ketik untuk mencari"></div>
+          <div><button class="btn navy" id="btnSalinKode">📋 Salin daftar ini</button></div>
+        </div>
+        <div class="hint" id="kInfo"></div>
+        <div class="scroll" style="max-height:520px;overflow-y:auto;margin-top:10px"><table id="tblKode"></table></div>
+      </div>
+      <div id="akPin" class="hidden">
+        <div class="grid">
+          <div><label for="pCari">Cari nama sensei</label><input type="text" id="pCari" placeholder="ketik untuk mencari"></div>
+          <div><a class="btn ghost" id="lnkAkses" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">📄 Buka sheet akses</a></div>
+        </div>
+        <div class="hint">Peran "Admin" bisa membuka semua kelas di halaman Rapor. Beberapa variasi nama satu sensei boleh digabung dalam satu baris di sheet, dipisah titik koma (;).</div>
+        <div class="scroll" style="margin-top:10px"><table id="tblPin"></table></div>
+      </div>
+      <div class="msg" id="msgAkses"></div>
+    </div>
   </div>
   <footer>Jayadi Nihongo Learning Center · data tersimpan di database kelas JGEC</footer>
 </div>
@@ -201,13 +231,14 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
   try { var s = sessionStorage.getItem(KEY); if (s) masuk(s, true); } catch (e) {}
 
   // ---------- tab ----------
-  document.querySelectorAll('.tab').forEach(function (b) {
+  document.querySelectorAll('.tab[data-t]').forEach(function (b) {
     b.onclick = function () {
-      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+      document.querySelectorAll('.tab[data-t]').forEach(function (x) { x.classList.toggle('active', x === b); });
       document.querySelectorAll('[data-p]').forEach(function (p) { p.classList.toggle('hidden', p.dataset.p !== b.dataset.t); });
       if (b.dataset.t === 'absen' && !dimuat.absen) muatKelasAbsen();
       if (b.dataset.t === 'to' && !dimuat.to) muatKelasTO();
       if (b.dataset.t === 'log') muatLog();
+      if (b.dataset.t === 'akses' && !AK) muatAkses();
     };
   });
 
@@ -321,6 +352,60 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
           '\nTidak ditimpa (slot sudah berisi nilai lain): ' + (r.dilewati.join(', ') || '-') +
           '\nNama lain di jam ini: ' + (r.lain.join(', ') || '-'));
       }).catch(function (e) { pesan($('msgTO'), 'err', e.message); }).then(function () { b.disabled = false; });
+  };
+
+  // ---------- Akses Rapor ----------
+  var AK = null;
+  function muatAkses() {
+    pesan($('msgAkses'), 'wait', 'Memuat data akses…');
+    panggil('akses').then(function (d) {
+      AK = d; $('msgAkses').className = 'msg';
+      $('lnkAkses').href = d.url;
+      var kelas = []; d.siswa.forEach(function (s) { if (s.kelas && kelas.indexOf(s.kelas) < 0) kelas.push(s.kelas); });
+      kelas.sort();
+      $('kKelas').innerHTML = '<option value="">Semua kelas</option>' + kelas.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
+      var def = d.siswa.filter(function (s) { return /jauhari/i.test(s.sensei); })[0];
+      if (def) $('kKelas').value = def.kelas;
+      tampilKode(); tampilPin();
+    }).catch(function (e) { pesan($('msgAkses'), 'err', e.message); });
+  }
+  function kodeTerpilih() {
+    var lv = $('kLevel').value, kl = $('kKelas').value, q = $('kCari').value.trim().toLowerCase();
+    return (AK ? AK.siswa : []).filter(function (s) {
+      return (!lv || s.level === lv) && (!kl || s.kelas === kl) && (!q || (s.nama + ' ' + s.nis).toLowerCase().indexOf(q) >= 0);
+    });
+  }
+  function tampilKode() {
+    var L = kodeTerpilih(), maks = 300;
+    $('kInfo').textContent = L.length + ' siswa' + (L.length > maks ? ' (ditampilkan ' + maks + ' pertama; persempit dengan kelas atau pencarian)' : '');
+    $('tblKode').innerHTML = '<tr><th>#</th><th>Level</th><th>Kelas</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th>Sensei</th></tr>' +
+      L.slice(0, maks).map(function (s, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(s.level) + '</td><td>' + esc(s.kelas) + '</td><td>' + esc(s.nama) + '</td><td>' + esc(s.nis) +
+          '</td><td><b style="font-family:ui-monospace,Consolas,monospace">' + esc(s.kode) + '</b></td><td>' + esc(s.sensei) + '</td></tr>';
+      }).join('');
+  }
+  function tampilPin() {
+    var q = $('pCari').value.trim().toLowerCase();
+    var L = (AK ? AK.sensei : []).filter(function (p) { return !q || p.nama.toLowerCase().indexOf(q) >= 0; });
+    $('tblPin').innerHTML = '<tr><th>#</th><th>Nama Sensei</th><th>PIN</th><th>Peran</th></tr>' + L.map(function (p, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.nama) + '</td><td><b style="font-family:ui-monospace,Consolas,monospace">' + esc(p.pin) +
+        '</b></td><td><span class="pill">' + esc(p.peran) + '</span></td></tr>';
+    }).join('');
+  }
+  ['kLevel', 'kKelas'].forEach(function (id) { $(id).onchange = tampilKode; });
+  $('kCari').oninput = tampilKode; $('pCari').oninput = tampilPin;
+  document.querySelectorAll('.tab[data-ak]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.tab[data-ak]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      $('akSiswa').classList.toggle('hidden', b.dataset.ak !== 'siswa'); $('akPin').classList.toggle('hidden', b.dataset.ak !== 'pin');
+    };
+  });
+  $('btnSalinKode').onclick = function () {
+    var teks = kodeTerpilih().map(function (s) { return s.nama + ' — NIS ' + s.nis + ' — Kode Akses: ' + s.kode; }).join('\n');
+    if (!teks) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).then(function () {
+      pesan($('msgAkses'), 'ok', 'Daftar kode disalin. Kirim ke tiap siswa secara pribadi.');
+    }).catch(function () { window.prompt('Salin daftar berikut:', teks); });
   };
 
   // ---------- Riwayat ----------
