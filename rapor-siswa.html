@@ -53,6 +53,9 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .list td.c{text-align:center}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700}
 .pill.ok{background:var(--green-bg);color:var(--green)} .pill.no{background:var(--red-bg);color:var(--red)}
+.mini{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:4px 10px;font-weight:700;font-size:.76rem;cursor:pointer;white-space:nowrap;margin:2px}
+.mini.wa{background:#25D366;border-color:#25D366;color:#fff} .mini.ok{background:#e8f7ee;border-color:#9bd8b3;color:#1d7a43}
+@media print{.mini{display:none}}
 .link{background:none;border:0;color:var(--navy-2);font-weight:600;cursor:pointer;font-size:.88rem}
 
 /* ---------- HALAMAN RAPOR (A4) ---------- */
@@ -365,9 +368,10 @@ $('#t-load').onclick = () => busy($('#t-load'), async () => {
   META = d.meta || {};
   const dinilai = d.students.filter(s => s.dinilai !== false);
   const lulus = dinilai.filter(s => s.lulus).length;
-  $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th></th></tr>${
+  $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th class="c">Bagikan</th><th></th></tr>${
     d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${esc(s.nis)}</td><td><code>${esc(s.kodeAkses || '–')}</code></td><td class="c">${fmt(s.nilai)}</td>
       <td class="c">${s.dinilai === false ? '<span class="pill">BERJALAN</span>' : `<span class="pill ${s.lulus ? 'ok' : 'no'}">${s.lulus ? 'LULUS' : 'TIDAK LULUS'}</span>`}</td>
+      <td class="c">${s.kodeAkses ? `<button class="mini" data-bagi="salin" data-i="${i}">📋 Salin</button><button class="mini wa" data-bagi="wa" data-i="${i}">WhatsApp</button>` : ''}</td>
       <td class="c">${s.dinilai === false ? '' : `<button class="link" data-i="${i}">Lihat</button>`}</td></tr>`).join('')}</table>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn ghost" id="t-copy">📋 Salin daftar kode akses</button>
@@ -377,6 +381,14 @@ $('#t-load').onclick = () => busy($('#t-load'), async () => {
     try { await navigator.clipboard.writeText(teks); msg('Daftar kode akses disalin.', 'ok'); }
     catch (e) { prompt('Salin daftar berikut:', teks); }
   };
+  const WEB = 'https://jauharisaputra.github.io/jayadi-daichi-quiz/';
+  const pesanSiswa = s => `Halo ${s.nama}, berikut akses Rapor & Progres belajar Anda di Jayadi Nihongo Learning Center:\n\nNIS: ${s.nis}\nKode Akses: ${s.kodeAkses}\n\n📈 Progres Saya (nilai bab, Fukushuu, kehadiran):\n${WEB}progres-saya.html\n\n📄 Rapor (setelah kelas selesai dinilai):\n${WEB}rapor-siswa.html\n\nKode ini rahasia, mohon jangan dibagikan ke orang lain. 🙏`;
+  $('#t-list').querySelectorAll('[data-bagi]').forEach(b => b.onclick = async () => {
+    const teks = pesanSiswa(d.students[+b.dataset.i]);
+    if (b.dataset.bagi === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener'); return; }
+    try { await navigator.clipboard.writeText(teks); const a = b.textContent; b.textContent = '✅ Tersalin'; b.classList.add('ok'); setTimeout(() => { b.textContent = a; b.classList.remove('ok'); }, 1800); }
+    catch (e) { prompt('Salin pesan berikut:', teks); }
+  });
   $('#t-list').classList.add('show');
   $('#t-list').querySelectorAll('.link').forEach(b => b.onclick = () => render([d.students[+b.dataset.i]]));
   const jalan = d.students.length - dinilai.length;
