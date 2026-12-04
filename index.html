@@ -7,315 +7,507 @@
     <meta name="description" content="Jayadi Nihongo Learning Center — belajar bahasa Jepang N5–N4: materi Daichi, kuis per bab, choukai, dan try out CBT J.TEST & JFT Basic.">
     <title>Jayadi Nihongo Learning Center</title>
 
-    <style>
-        :root {
-            --primary: #2c5aa0;
-            --primary-dark: #1e3d72;
-            --success: #28a745;
-            --danger: #e74c3c;
-            --warning: #e67e22;
-            --purple: #8e44ad;
-            --teal: #16a085;
-            --pink: #e84393;
-            --dark: #34495e;
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="icon" href="logo/logo_jgec_new.png">
 
-            --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: rgba(255, 255, 255, 0.96);
-            --shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
-        }
+<style>
+:root {
+--brand: #ff9800;
+--brand-dark: #e68400;
+--navy: #0f172a;
+--ink: #212529;
+--slate: #475569;
+--line: #e2e8f0;
+--bg: #f8fafc;
+--card-bg: #ffffff;
+--shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+/* warna logo JGEC */
+--j-red: #c1272d;
+--j-orange: #e5972a;
+--j-brown: #6f6357;
+--j-green: #8dc63f;
 
-        html {
-            scroll-behavior: smooth;
-        }
+/* warna tombol per kategori (diselaraskan dengan logo) */
+--primary: #1e293b;
+--primary-dark: #0f172a;
+--success: #5f9e1f;
+--danger: #c1272d;
+--warning: #e68400;
+--purple: #6f6357;
+--teal: #2f8f6b;
+--pink: #e5972a;
+--dark: #334155;
+}
 
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg);
-            min-height: 100vh;
-            color: #333;
-        }
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
 
-        a {
-            text-decoration: none;
-        }
+html {
+scroll-behavior: smooth;
+}
 
-        /* ---------- HERO ---------- */
-        .hero {
-            text-align: center;
-            padding: 70px 20px 40px;
-            color: white;
-        }
+body {
+font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+background-color: var(--bg);
+background-image:
+linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+background-size: 64px 64px;
+min-height: 100vh;
+color: var(--ink);
+}
 
-        .hero h1 {
-            font-size: clamp(2.2rem, 6vw, 4.2rem);
-            margin-bottom: 15px;
-            font-weight: 800;
-            line-height: 1.15;
-        }
+h1, h2, h3, .brand-font {
+font-family: 'Satoshi', 'Nunito', system-ui, sans-serif;
+}
 
-        .hero p {
-            font-size: 1.2rem;
-            opacity: 0.95;
-        }
+a {
+text-decoration: none;
+}
 
-        /* ---------- STATISTIK ---------- */
-        .stats-grid {
-            max-width: 1100px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            padding: 20px;
-        }
+/* ---------- NAVBAR ---------- */
+.topnav {
+position: sticky;
+top: 0;
+z-index: 50;
+background: rgba(255, 255, 255, 0.96);
+backdrop-filter: blur(8px);
+box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
 
-        .stat-card {
-            background: var(--card-bg);
-            padding: 28px 20px;
-            border-radius: 20px;
-            text-align: center;
-            box-shadow: var(--shadow);
-            font-weight: 600;
-            color: #444;
-        }
+.topnav-inner {
+max-width: 1300px;
+margin: auto;
+padding: 10px 22px;
+display: flex;
+align-items: center;
+gap: 24px;
+}
 
-        .stat-number {
-            display: block;
-            font-size: 2.3rem;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 6px;
-        }
+.topnav-logo img {
+height: 40px;
+display: block;
+}
 
-        /* ---------- MENU ---------- */
-        .main-section {
-            max-width: 1300px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+.topnav-links {
+display: flex;
+gap: 22px;
+margin: 0 auto;
+flex-wrap: wrap;
+justify-content: center;
+}
 
-        .section-title {
-            text-align: center;
-            color: white;
-            font-size: clamp(1.8rem, 4vw, 2.4rem);
-            margin-bottom: 40px;
-            font-weight: 800;
-        }
+.topnav-links a {
+font-family: 'Satoshi', sans-serif;
+color: var(--navy);
+font-size: 1.02rem;
+padding: 6px 2px;
+border-bottom: 2px solid transparent;
+transition: border-color .2s, color .2s;
+}
 
-        .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 30px;
-            align-items: start;
-        }
+.topnav-links a:hover {
+color: var(--brand-dark);
+border-color: var(--brand);
+}
 
-        .menu-card {
-            background: var(--card-bg);
-            border-radius: 25px;
-            padding: 30px;
-            box-shadow: var(--shadow);
-            transition: transform 0.3s;
-        }
+.pill {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+background: var(--brand);
+color: #fff;
+font-family: 'Satoshi', sans-serif;
+font-weight: 700;
+padding: 11px 24px;
+border-radius: 999px;
+box-shadow: 0 6px 18px rgba(255, 152, 0, 0.35);
+transition: transform .2s, background .2s;
+white-space: nowrap;
+}
 
-        .menu-card:hover {
-            transform: translateY(-6px);
-        }
+.pill:hover {
+background: var(--brand-dark);
+transform: translateY(-2px);
+}
 
-        .menu-icon {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            margin: 0 auto 20px;
-        }
+.pill .arrow {
+display: inline-grid;
+place-items: center;
+width: 30px;
+height: 30px;
+border-radius: 50%;
+background: #fff;
+color: var(--brand-dark);
+font-size: .95rem;
+}
 
-        .menu-title {
-            text-align: center;
-            font-size: 1.6rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            color: var(--primary-dark);
-        }
+/* ---------- HERO ---------- */
+.hero {
+text-align: center;
+padding: 56px 20px 26px;
+}
 
-        .menu-desc {
-            text-align: center;
-            color: #666;
-            margin-bottom: 25px;
-        }
+.hero-logo {
+height: 96px;
+margin-bottom: 18px;
+}
 
-        .submenu {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+.hero h1 {
+font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+margin-bottom: 16px;
+font-weight: 700;
+line-height: 1.15;
+color: var(--navy);
+}
 
-        .submenu a {
-            display: block;
-            color: white;
-            padding: 13px;
-            border-radius: 12px;
-            font-weight: 600;
-            text-align: center;
-            transition: transform 0.2s, filter 0.2s;
-        }
+.hl {
+color: var(--brand);
+position: relative;
+white-space: nowrap;
+}
 
-        .submenu a:hover {
-            transform: scale(1.03);
-            filter: brightness(1.08);
-        }
+.hl::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+bottom: -6px;
+height: 5px;
+border-radius: 4px;
+background: var(--brand);
+}
 
-        .btn-primary { background: var(--primary); }
-        .btn-success { background: var(--success); }
-        .btn-danger  { background: var(--danger); }
-        .btn-warning { background: var(--warning); }
-        .btn-purple  { background: var(--purple); }
-        .btn-teal    { background: var(--teal); }
+.hero p {
+font-size: 1.1rem;
+color: var(--slate);
+max-width: 640px;
+margin: 0 auto 26px;
+line-height: 1.7;
+}
 
-        details {
-            background: #f7f7f7;
-            border-radius: 12px;
-            overflow: hidden;
-        }
+/* ---------- STATISTIK ---------- */
+.stats-grid {
+max-width: 1100px;
+margin: auto;
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 20px;
+padding: 20px;
+}
 
-        summary {
-            padding: 15px;
-            cursor: pointer;
-            font-weight: bold;
-            background: #ececec;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+.stat-card {
+background: var(--card-bg);
+padding: 26px 20px;
+border-radius: 20px;
+text-align: center;
+box-shadow: var(--shadow);
+border: 1px solid var(--line);
+font-weight: 600;
+color: var(--slate);
+}
 
-        summary::-webkit-details-marker {
-            display: none;
-        }
+.stat-number {
+display: block;
+font-family: 'Satoshi', sans-serif;
+font-size: 2.6rem;
+font-weight: 700;
+color: var(--brand);
+margin-bottom: 6px;
+}
 
-        summary::after {
-            content: "▾";
-            transition: transform 0.2s;
-        }
+/* ---------- MENU ---------- */
+.main-section {
+max-width: 1300px;
+margin: 40px auto;
+padding: 20px;
+}
 
-        details[open] summary::after {
-            transform: rotate(180deg);
-        }
+.section-title {
+text-align: center;
+color: var(--navy);
+font-size: clamp(1.8rem, 4vw, 2.5rem);
+margin-bottom: 40px;
+font-weight: 700;
+}
 
-        .details-content {
-            padding: 15px;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-            gap: 10px;
-        }
+.menu-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+gap: 28px;
+align-items: start;
+}
 
-        /* ---------- PENGEMBANG ---------- */
-        .developer-section {
-            padding: 40px 20px;
-        }
+.menu-card {
+background: var(--card-bg);
+border-radius: 22px;
+padding: 30px;
+box-shadow: var(--shadow);
+border: 1px solid var(--line);
+border-top: 4px solid var(--brand);
+transition: transform 0.3s, box-shadow 0.3s;
+}
 
-        .developer-card {
-            max-width: 1100px;
-            margin: auto;
-            background: var(--card-bg);
-            border-radius: 25px;
-            padding: 40px;
-            display: flex;
-            align-items: center;
-            gap: 40px;
-            box-shadow: var(--shadow);
-        }
+.menu-card:hover {
+transform: translateY(-6px);
+box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+}
 
-        .developer-card img {
-            width: 180px;
-            height: 180px;
-            border-radius: 20px;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
+.menu-icon {
+width: 76px;
+height: 76px;
+border-radius: 22px;
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 2rem;
+margin: 0 auto 18px;
+box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
+}
 
-        .developer-content h2 {
-            color: var(--primary);
-            margin-bottom: 15px;
-        }
+.menu-title {
+text-align: center;
+font-size: 1.55rem;
+font-weight: 700;
+margin-bottom: 8px;
+color: var(--navy);
+}
 
-        .developer-content p {
-            margin-bottom: 15px;
-            line-height: 1.7;
-            color: #444;
-        }
+.menu-desc {
+text-align: center;
+color: var(--slate);
+margin-bottom: 24px;
+}
 
-        .developer-btn {
-            display: inline-block;
-            background: var(--primary);
-            color: white;
-            padding: 12px 22px;
-            border-radius: 12px;
-            font-weight: bold;
-        }
+.submenu {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
 
-        .developer-btn:hover {
-            background: var(--primary-dark);
-        }
+.submenu a {
+display: block;
+color: white;
+padding: 13px;
+border-radius: 999px;
+font-weight: 700;
+text-align: center;
+transition: transform 0.2s, filter 0.2s;
+}
 
-        /* ---------- FOOTER ---------- */
-        .footer {
-            text-align: center;
-            padding: 40px 20px 50px;
-            color: white;
-            opacity: 0.95;
-            line-height: 1.7;
-        }
+.submenu a:hover {
+transform: translateY(-2px);
+filter: brightness(1.08);
+}
 
-        /* ---------- HP ---------- */
-        @media (max-width: 768px) {
-            .hero {
-                padding: 45px 15px 25px;
-            }
+.btn-primary { background: var(--primary); }
+.btn-success { background: var(--success); }
+.btn-danger { background: var(--danger); }
+.btn-warning { background: var(--warning); }
+.btn-purple { background: var(--purple); }
+.btn-teal { background: var(--teal); }
 
-            .main-section {
-                padding: 10px;
-            }
+details {
+background: #fff;
+border: 1px solid var(--line);
+border-radius: 16px;
+overflow: hidden;
+}
 
-            .menu-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
+summary {
+padding: 14px 18px;
+cursor: pointer;
+font-weight: 700;
+color: var(--navy);
+background: #fff8f0;
+list-style: none;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
 
-            .menu-card {
-                padding: 22px;
-            }
+summary::-webkit-details-marker {
+display: none;
+}
 
-            .developer-card {
-                flex-direction: column;
-                text-align: center;
-                padding: 28px 22px;
-                gap: 20px;
-            }
+summary::after {
+content: "▾";
+color: var(--brand);
+transition: transform 0.2s;
+}
 
-            .developer-card img {
-                width: 140px;
-                height: 140px;
-            }
-        }
-    </style>
+details[open] summary::after {
+transform: rotate(180deg);
+}
+
+.details-content {
+padding: 15px;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+gap: 10px;
+}
+
+.details-content a {
+border-radius: 12px;
+}
+
+/* ---------- PENGEMBANG ---------- */
+.developer-section {
+padding: 40px 20px;
+}
+
+.developer-card {
+max-width: 1100px;
+margin: auto;
+background: var(--card-bg);
+border-radius: 25px;
+padding: 40px;
+display: flex;
+align-items: center;
+gap: 40px;
+box-shadow: var(--shadow);
+border: 1px solid var(--line);
+}
+
+.developer-card img {
+width: 180px;
+height: 180px;
+border-radius: 20px;
+object-fit: cover;
+flex-shrink: 0;
+}
+
+.developer-content h2 {
+color: var(--navy);
+margin-bottom: 15px;
+}
+
+.developer-content p {
+margin-bottom: 15px;
+line-height: 1.7;
+color: var(--slate);
+}
+
+.developer-btn {
+display: inline-block;
+background: var(--brand);
+color: white;
+padding: 12px 24px;
+border-radius: 999px;
+font-weight: bold;
+}
+
+.developer-btn:hover {
+background: var(--brand-dark);
+}
+
+/* ---------- FOOTER ---------- */
+.footer {
+max-width: 1300px;
+margin: 30px auto 24px;
+text-align: center;
+padding: 36px 20px;
+color: #cbd5e1;
+background: var(--navy);
+border-radius: 20px;
+line-height: 1.8;
+}
+
+.footer strong {
+color: #fff;
+}
+
+.footer::before {
+content: "";
+display: block;
+width: 70px;
+height: 4px;
+border-radius: 4px;
+margin: 0 auto 16px;
+background: linear-gradient(90deg, var(--j-red), var(--j-orange), var(--j-green));
+}
+
+/* ---------- HP ---------- */
+@media (max-width: 900px) {
+.topnav-links {
+display: none;
+}
+.topnav-inner {
+justify-content: space-between;
+}
+}
+
+@media (max-width: 768px) {
+.hero {
+padding: 34px 15px 18px;
+}
+
+.hero-logo {
+height: 70px;
+}
+
+.main-section {
+padding: 10px;
+}
+
+.menu-grid {
+grid-template-columns: 1fr;
+gap: 20px;
+}
+
+.menu-card {
+padding: 22px;
+}
+
+.developer-card {
+flex-direction: column;
+text-align: center;
+padding: 28px 22px;
+gap: 20px;
+}
+
+.developer-card img {
+width: 140px;
+height: 140px;
+}
+
+.footer {
+margin: 20px 12px;
+}
+}
+</style>
 </head>
 
 <body>
 
-    <!-- HERO -->
-    <header class="hero">
-        <h1>Jayadi Nihongo Learning Center</h1>
-        <p>JLPT • J-Test • Kaiwa • Choukai • CBT Practice</p>
-    </header>
+    <!-- NAVBAR -->
+<nav class="topnav">
+    <div class="topnav-inner">
+        <a href="index.html" class="topnav-logo"><img src="logo/logo_jgec_new.png" alt="JGEC - Jayadi Global Education Center"></a>
+        <div class="topnav-links">
+            <a href="#menu">Menu Belajar</a>
+            <a href="rapor-siswa.html">Rapor</a>
+            <a href="#pengembang">Pengembang</a>
+            <a href="https://jgec.jp/" target="_blank" rel="noopener">JGEC.jp ↗</a>
+        </div>
+        <a href="rapor-siswa.html" class="pill">Rapor Saya</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+    <img class="hero-logo" src="logo/logo_jgec_new.png" alt="JGEC - Jayadi Global Education Center">
+    <h1>Jayadi Nihongo <span class="hl">Learning</span> Center</h1>
+    <p>Belajar bahasa Jepang N5–N4: materi Daichi, kuis per bab, choukai, dan try out CBT J.TEST &amp; JFT Basic.</p>
+    <a href="#menu" class="pill">Mulai Belajar <span class="arrow">↗</span></a>
+</header>
 
     <!-- STATISTIK -->
     <section class="stats-grid">
@@ -338,7 +530,7 @@
     </section>
 
     <!-- MENU -->
-    <main class="main-section">
+    <main class="main-section" id="menu">
         <h2 class="section-title">📚 Menu Pembelajaran</h2>
 
         <div class="menu-grid">
@@ -656,7 +848,7 @@
     </main>
 
     <!-- PENGEMBANG -->
-    <section class="developer-section">
+    <section class="developer-section" id="pengembang">
         <div class="developer-card">
             <img src="img/foto%20profil.png" alt="Foto Jauhari Saputra" loading="lazy">
             <div class="developer-content">
