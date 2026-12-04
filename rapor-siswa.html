@@ -5,32 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rapor Siswa — Jayadi Nihongo Learning Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;600;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{
   --navy:#16305c; --navy-2:#24467f; --ink:#1d2433; --muted:#667085; --line:#d9dee8; --soft:#f4f6fa;
-  --red:#c8102e; --green:#167a4a; --green-bg:#e7f5ee; --red-bg:#fbe9ec; --gold:#b8892d;
+  --red:#c1272d; --green:#167a4a; --green-bg:#e7f5ee; --red-bg:#fbe9ec; --gold:#e68400; --brand:#ff9800; --brand-dark:#e68400;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh}
+body{font-family:Nunito,Inter,'Segoe UI',system-ui,sans-serif;color:var(--ink);min-height:100vh;background-color:#f8fafc;background-image:linear-gradient(rgba(15,23,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.035) 1px,transparent 1px);background-size:64px 64px}
 a{color:inherit}
 
 /* ---------- PANEL KONTROL ---------- */
 .app{max-width:1100px;margin:0 auto;padding:28px 16px 60px}
-.topbar{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:22px;gap:12px;flex-wrap:wrap}
-.topbar h1{font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:800}
-.topbar p{opacity:.9}
-.back{background:rgba(255,255,255,.18);color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px;font-weight:600}
-.panel{background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 10px 35px rgba(0,0,0,.15);padding:24px;margin-bottom:22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;color:#0f172a;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.topbar .brand{display:flex;align-items:center;gap:16px}
+.topbar .brand img{height:52px}
+.topbar h1{font-family:Satoshi,Inter,sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:700}
+.topbar h1 span{color:var(--brand)}
+.topbar p{color:#475569}
+.back{background:var(--brand);color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:700;box-shadow:0 6px 18px rgba(255,152,0,.3)}
+.panel{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid #e2e8f0;border-top:4px solid var(--brand);padding:24px;margin-bottom:22px}
 .tabs{display:flex;gap:8px;margin-bottom:18px;background:var(--soft);padding:6px;border-radius:14px;width:max-content;max-width:100%}
 .tab{border:0;background:transparent;padding:10px 18px;border-radius:10px;font:600 .95rem Inter,sans-serif;color:var(--muted);cursor:pointer}
-.tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tab.active{background:#fff;color:var(--brand-dark);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
 label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
 input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:500 .95rem Inter,sans-serif;background:#fff}
 input:focus,select:focus{outline:none;border-color:var(--navy-2)}
-.btn{border:0;border-radius:12px;padding:12px 18px;font:700 .95rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--navy);transition:filter .2s,transform .2s;white-space:nowrap}
+.btn{border:0;border-radius:999px;padding:12px 22px;font:700 .95rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--brand);transition:filter .2s,transform .2s;white-space:nowrap}
 .btn:hover{filter:brightness(1.12)}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.red{background:var(--red)} .btn.green{background:var(--green)} .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
@@ -40,7 +44,7 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .msg.ok{display:block;background:var(--green-bg);color:#0f5a36}
 .toolbar{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
 .toolbar.show{display:flex}
-.toolbar .count{color:#fff;font-weight:600;margin-right:auto}
+.toolbar .count{color:#0f172a;font-weight:700;margin-right:auto}
 .list{display:none;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .list.show{display:block}
 .list table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -54,10 +58,10 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 /* ---------- HALAMAN RAPOR (A4) ---------- */
 #pages{display:flex;flex-direction:column;align-items:center;gap:26px}
 .page{width:210mm;min-height:297mm;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:11mm 15mm 8mm;position:relative;overflow:hidden;display:flex;flex-direction:column}
-.page::before{content:"";position:absolute;inset:0 0 auto 0;height:5mm;background:linear-gradient(90deg,var(--navy) 0 72%,var(--red) 72% 100%)}
+.page::before{content:"";position:absolute;inset:0 0 auto 0;height:4mm;background:linear-gradient(90deg,#6f6357 0 25%,#e5972a 25% 50%,#8dc63f 50% 75%,#c1272d 75% 100%)}
 .wm{position:absolute;right:-18mm;bottom:28mm;font:700 150px 'Noto Serif JP',serif;color:rgba(22,48,92,.035);pointer-events:none;line-height:1}
 .head{display:flex;align-items:center;gap:5mm;padding-top:3mm;padding-bottom:4mm;border-bottom:1.4px solid var(--navy)}
-.head img{height:15mm;width:auto;max-width:34mm;object-fit:contain}
+.head img{height:14mm;width:auto;max-width:38mm;object-fit:contain}
 .head .org{flex:1}
 .org .n1{white-space:nowrap;font:800 12.5pt Inter,sans-serif;color:var(--navy);letter-spacing:.4px}
 .org .n2{font:600 8.5pt Inter,sans-serif;color:var(--red);letter-spacing:1.6px;text-transform:uppercase;margin-top:.6mm}
@@ -133,9 +137,12 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
 <body>
 <div class="app">
   <div class="topbar">
-    <div>
-      <h1>🧾 Rapor Siswa</h1>
-      <p>Nilai Hasil Belajar N5 &amp; N4 — siap cetak dan ekspor PDF</p>
+    <div class="brand">
+      <img src="logo/logo_jgec_new.png" alt="JGEC">
+      <div>
+        <h1>Rapor <span>Siswa</span></h1>
+        <p>Nilai Hasil Belajar N5 &amp; N4 — siap cetak dan ekspor PDF</p>
+      </div>
     </div>
     <a href="index.html" class="back">⬅ Menu Utama</a>
   </div>
@@ -176,7 +183,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
 
   <div class="toolbar" id="toolbar">
     <span class="count" id="count"></span>
-    <label style="display:flex;align-items:center;gap:6px;color:#fff;margin:0;font-weight:600"><input type="checkbox" id="opt-ttd" checked style="width:auto"> Tampilkan tanda tangan</label>
+    <label style="display:flex;align-items:center;gap:6px;color:#0f172a;margin:0;font-weight:600"><input type="checkbox" id="opt-ttd" checked style="width:auto"> Tampilkan tanda tangan</label>
     <button class="btn ghost" id="b-print">🖨️ Cetak / Simpan PDF</button>
     <button class="btn red" id="b-pdf">⬇️ Unduh PDF</button>
   </div>
@@ -187,7 +194,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
 <script>
 /* ===== KONFIGURASI ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';   // URL Web App Apps Script (…/exec)
-const LOGO = 'logo/logo_jgec.jpg';
+const LOGO = 'logo/logo_jgec_new.png';
 const TTD = { sensei: { 'jauhari saputra': 'logo/ttd_jauhari.jpg' }, kepala: 'logo/ttd_desy.jpg' };
 const ORG = {
   n1: 'JAYADI GLOBAL EDUCATION CENTER',
