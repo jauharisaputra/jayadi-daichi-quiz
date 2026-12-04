@@ -39,6 +39,9 @@ textarea{height:170px;font-family:ui-monospace,Consolas,monospace;font-size:.88r
 .btn{border:0;border-radius:999px;padding:12px 22px;font:700 .95rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--brand);box-shadow:0 6px 18px rgba(255,152,0,.25)}
 .btn:disabled{opacity:.5;cursor:wait}
 .btn.navy{background:var(--navy);box-shadow:none}
+.mini{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:5px 10px;font:700 .78rem Inter,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;margin:2px 2px}
+.mini.wa{background:#25D366;border-color:#25D366;color:#fff}
+.mini.ok{background:#e8f7ee;border-color:#9bd8b3;color:#1d7a43}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
 .hint{font-size:.85rem;color:var(--muted);margin-top:8px}
 .msg{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:.92rem;white-space:pre-wrap;display:none;line-height:1.5}
@@ -149,7 +152,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
     <!-- AKSES RAPOR -->
     <div data-p="akses" class="hidden">
       <h2>Kode akses siswa &amp; PIN sensei</h2>
-      <p class="sub">Data dari sheet rahasia "Akses Rapor JNLC". Bagikan kode/PIN secara pribadi, jangan di grup.
+      <p class="sub">Data dari sheet rahasia "Akses Rapor JNLC". Bagikan kode/PIN secara pribadi, jangan di grup. Tombol <b>📋 Salin</b> menyalin pesan siap kirim; tombol <b>WhatsApp</b> membuka WhatsApp, lalu pilih kontak penerimanya.
         Kode siswa baru dibuat otomatis saat sensei membuka kelasnya di halaman Rapor.</p>
       <div class="tabs" style="margin-bottom:14px">
         <button class="tab active" data-ak="siswa">👩‍🎓 Kode Siswa</button>
@@ -378,20 +381,60 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
   function tampilKode() {
     var L = kodeTerpilih(), maks = 300;
     $('kInfo').textContent = L.length + ' siswa' + (L.length > maks ? ' (ditampilkan ' + maks + ' pertama; persempit dengan kelas atau pencarian)' : '');
-    $('tblKode').innerHTML = '<tr><th>#</th><th>Level</th><th>Kelas</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th>Sensei</th></tr>' +
+    TAMPIL.s = L.slice(0, maks);
+    $('tblKode').innerHTML = '<tr><th>#</th><th>Level</th><th>Kelas</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th>Sensei</th><th>Bagikan</th></tr>' +
       L.slice(0, maks).map(function (s, i) {
         return '<tr><td>' + (i + 1) + '</td><td>' + esc(s.level) + '</td><td>' + esc(s.kelas) + '</td><td>' + esc(s.nama) + '</td><td>' + esc(s.nis) +
-          '</td><td><b style="font-family:ui-monospace,Consolas,monospace">' + esc(s.kode) + '</b></td><td>' + esc(s.sensei) + '</td></tr>';
+          '</td><td><b style="font-family:ui-monospace,Consolas,monospace">' + esc(s.kode) + '</b></td><td>' + esc(s.sensei) + '</td><td>' + tombolBagi('s', i) + '</td></tr>';
       }).join('');
   }
   function tampilPin() {
     var q = $('pCari').value.trim().toLowerCase();
     var L = (AK ? AK.sensei : []).filter(function (p) { return !q || p.nama.toLowerCase().indexOf(q) >= 0; });
-    $('tblPin').innerHTML = '<tr><th>#</th><th>Nama Sensei</th><th>PIN</th><th>Peran</th></tr>' + L.map(function (p, i) {
+    TAMPIL.p = L;
+    $('tblPin').innerHTML = '<tr><th>#</th><th>Nama Sensei</th><th>PIN</th><th>Peran</th><th>Bagikan</th></tr>' + L.map(function (p, i) {
       return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.nama) + '</td><td><b style="font-family:ui-monospace,Consolas,monospace">' + esc(p.pin) +
-        '</b></td><td><span class="pill">' + esc(p.peran) + '</span></td></tr>';
+        '</b></td><td><span class="pill">' + esc(p.peran) + '</span></td><td>' + tombolBagi('p', i) + '</td></tr>';
     }).join('');
   }
+  var TAMPIL = { s: [], p: [] };
+  var WEB = 'https://jauharisaputra.github.io/jayadi-daichi-quiz/';
+  function tombolBagi(jenis, i) {
+    return '<button type="button" class="mini" data-bagi="salin" data-j="' + jenis + '" data-i="' + i + '">📋 Salin</button>' +
+      '<button type="button" class="mini wa" data-bagi="wa" data-j="' + jenis + '" data-i="' + i + '">WhatsApp</button>';
+  }
+  function pesanSiswa(s) {
+    return 'Halo ' + s.nama + ', berikut akses Rapor & Progres belajar Anda di Jayadi Nihongo Learning Center:\n\n' +
+      'NIS: ' + s.nis + '\nKode Akses: ' + s.kode + '\n\n' +
+      '📈 Progres Saya (nilai bab, Fukushuu, kehadiran):\n' + WEB + 'progres-saya.html\n\n' +
+      '📄 Rapor (setelah kelas selesai dinilai):\n' + WEB + 'rapor-siswa.html\n\n' +
+      'Kode ini rahasia, mohon jangan dibagikan ke orang lain. 🙏';
+  }
+  function pesanSensei(p) {
+    var nama = String(p.nama).split(';')[0].trim();
+    return 'Halo ' + nama + ' Sensei, berikut PIN Rapor JNLC Anda:\n\n' +
+      'PIN: ' + p.pin + '\n\n' +
+      'Cara pakai: buka ' + WEB + 'rapor-siswa.html#sensei , pilih level (N5/N4), masukkan PIN, lalu pilih kelas. ' +
+      'Di sana Sensei bisa mencetak rapor kelas dan melihat kode akses siswa.\n\n' +
+      'PIN ini rahasia, mohon tidak dibagikan. 🙏';
+  }
+  function teksBagi(j, i) {
+    var x = TAMPIL[j][i]; if (!x) return '';
+    return j === 's' ? pesanSiswa(x) : pesanSensei(x);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-bagi]'); if (!b) return;
+    var teks = teksBagi(b.dataset.j, Number(b.dataset.i)); if (!teks) return;
+    if (b.dataset.bagi === 'wa') {
+      window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener');
+      return;
+    }
+    var asli = b.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).then(function () {
+      b.textContent = '✅ Tersalin'; b.classList.add('ok');
+      setTimeout(function () { b.textContent = asli; b.classList.remove('ok'); }, 1800);
+    }).catch(function () { window.prompt('Salin pesan berikut:', teks); });
+  });
   ['kLevel', 'kKelas'].forEach(function (id) { $(id).onchange = tampilKode; });
   $('kCari').oninput = tampilKode; $('pCari').oninput = tampilPin;
   document.querySelectorAll('.tab[data-ak]').forEach(function (b) {
