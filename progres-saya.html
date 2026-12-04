@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progres Saya — Jayadi Nihongo Learning Center</title>
+<link rel="icon" href="logo/logo_jgec_new.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f172a;--ink:#1d2433;--muted:#667085;--line:#e2e8f0;--soft:#f4f6fa;--brand:#ff9800;--brand-dark:#e68400;
+  --ok:#167a4a;--ok-bg:#e7f5ee;--mid:#b45309;--mid-bg:#fff4e0;--bad:#c1272d;--bad-bg:#fbe9ec}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,Inter,'Segoe UI',system-ui,sans-serif;color:var(--ink);min-height:100vh;background-color:#f8fafc;
+  background-image:linear-gradient(rgba(15,23,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.035) 1px,transparent 1px);background-size:64px 64px}
+a{color:inherit}
+.stripe{height:6px;background:linear-gradient(90deg,#6f6357 0 25%,#e5972a 25% 50%,#8dc63f 50% 75%,#c1272d 75%)}
+.app{max-width:1000px;margin:0 auto;padding:28px 16px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{height:52px}
+h1{font-family:Satoshi,Inter,sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:700;color:var(--navy)}
+h1 span{color:var(--brand)}
+.topbar p{color:#475569}
+.back{background:var(--brand);color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:700;box-shadow:0 6px 18px rgba(255,152,0,.3)}
+.panel{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--line);border-top:4px solid var(--brand);padding:24px;margin-bottom:22px}
+.panel h2{font:700 1.1rem Inter,sans-serif;color:var(--navy);margin-bottom:4px}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:500 .95rem Inter,sans-serif}
+input:focus{outline:none;border-color:var(--brand)}
+.btn{border:0;border-radius:999px;padding:12px 22px;font:700 .95rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--brand);box-shadow:0 6px 18px rgba(255,152,0,.25);text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
+.hint{font-size:.85rem;color:var(--muted);margin-top:10px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.92rem;display:none}
+.msg.err{display:block;background:var(--bad-bg);color:var(--bad)}
+.msg.wait{display:block;background:var(--soft);color:var(--muted)}
+.hidden{display:none}
+.who{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.who .nm{font:800 1.35rem Inter,sans-serif;color:var(--navy)}
+.who .meta{color:var(--muted);font-size:.92rem;margin-top:4px}
+.chip{display:inline-block;padding:4px 12px;border-radius:999px;font:700 .8rem Inter,sans-serif;background:var(--navy);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:18px}
+.stat{background:var(--soft);border-radius:16px;padding:16px;text-align:center}
+.stat .v{font:800 1.9rem Satoshi,Inter,sans-serif;color:var(--navy)}
+.stat .l{font-size:.82rem;color:var(--muted);margin-top:2px}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tile{border-radius:14px;padding:10px 8px;text-align:center;text-decoration:none;border:1.5px solid var(--line);background:#fff;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile .t{font:700 .8rem Inter,sans-serif;color:var(--muted)}
+.tile .s{font:800 1.15rem Inter,sans-serif;margin-top:2px}
+.tile.ok{background:var(--ok-bg);border-color:#b7e3cb}.tile.ok .s{color:var(--ok)}
+.tile.mid{background:var(--mid-bg);border-color:#f6d7a6}.tile.mid .s{color:var(--mid)}
+.tile.bad{background:var(--bad-bg);border-color:#f3c1c8}.tile.bad .s{color:var(--bad)}
+.tile.none .s{color:#94a3b8;font-size:.82rem;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:10px 0 14px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.att{display:flex;gap:8px;flex-wrap:wrap}
+.att span{padding:6px 10px;border-radius:10px;font:700 .78rem Inter,sans-serif;background:var(--soft)}
+.att .O{background:var(--ok-bg);color:var(--ok)}.att .X{background:var(--bad-bg);color:var(--bad)}.att .I{background:var(--mid-bg);color:var(--mid)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{background:var(--soft);text-align:left;padding:9px 12px;color:var(--muted);font-weight:600}
+td{padding:9px 12px;border-bottom:1px solid #eef1f6}
+td.n{text-align:right;font-weight:700}
+.lvtabs{display:flex;gap:8px;margin-bottom:14px}
+.lvtabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:700 .88rem Inter,sans-serif;cursor:pointer;color:var(--muted)}
+.lvtabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+footer{text-align:center;color:var(--muted);font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo/logo_jgec_new.png" alt="JGEC">
+      <div><h1>Progres <span>Saya</span></h1><p>Pantau kuis, Fukushuu, kehadiran, dan perkiraan nilai rapor</p></div>
+    </div>
+    <a href="index.html" class="back">⬅ Menu Utama</a>
+  </div>
+
+  <div class="panel" id="masuk">
+    <h2>🔐 Masuk</h2>
+    <p class="sub">Gunakan NIS dan Kode Akses pribadi yang sama dengan halaman Rapor.</p>
+    <div class="grid">
+      <div><label for="nis">NIS</label><input id="nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
+      <div><label for="kode">Kode Akses</label><input id="kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
+      <div><button class="btn" id="go">Lihat Progres</button></div>
+    </div>
+    <p class="hint">Belum punya Kode Akses? Tanyakan ke Sensei kelas Anda. Kode ini rahasia — jangan dibagikan.</p>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="hasil" class="hidden">
+    <div class="panel">
+      <div class="who">
+        <div><div class="nm" id="nm"></div><div class="meta" id="meta"></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn ghost" id="lnkRapor" href="rapor-siswa.html">🧾 Lihat Rapor</a>
+          <button class="btn ghost" id="keluar">Keluar</button>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <p class="hint" id="catatanNilai"></p>
+    </div>
+
+    <div class="panel">
+      <div class="lvtabs" id="lvtabs"></div>
+      <h2>📚 Kuis per Bab</h2>
+      <p class="sub">Nilai terbaik setiap bab. Klik petak untuk mengerjakan atau mengulang kuis.</p>
+      <div class="legend"><span><b style="background:#b7e3cb"></b>≥ 80</span><span><b style="background:#f6d7a6"></b>70–79</span><span><b style="background:#f3c1c8"></b>&lt; 70</span><span><b style="background:#e2e8f0"></b>Belum dikerjakan</span></div>
+      <div class="tiles" id="tilesBab"></div>
+      <h2 style="margin-top:22px">🔁 Fukushuu</h2>
+      <p class="sub">Review gabungan beberapa bab.</p>
+      <div class="tiles" id="tilesFuk"></div>
+    </div>
+
+    <div class="panel">
+      <h2>🗓️ Kehadiran</h2>
+      <p class="sub" id="absSub"></p>
+      <div class="att" id="att"></div>
+    </div>
+
+    <div class="panel" id="panelRapor">
+      <h2>🧾 Nilai Rapor Saat Ini</h2>
+      <p class="sub" id="raporSub"></p>
+      <div class="scroll"><table id="tblRapor"></table></div>
+    </div>
+    <footer id="dibuat"></footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (v) { return v === null || v === undefined || v === '' ? '–' : String(Math.round(v * 10) / 10).replace('.', ','); };
+  var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var tgl = function (s) { var d = new Date(s); return isNaN(d) ? s : d.getDate() + ' ' + BULAN[d.getMonth()]; };
+  var DATA = null, LV = null;
+
+  function demo() {
+    var bab = function (lo, hi, skip, n) { var o = []; for (var b = lo; b <= hi; b++) if (skip.indexOf(b) < 0) o.push({ bab: b, nilai: o.length < n ? [95, 88, 76, 64, 100, 82][o.length % 6] : null }); return o; };
+    return { ok: true, siswa: { nama: 'Siswa Contoh', nis: 'CONTOH-0001' }, kini: 'N4', dibuat: new Date().toISOString(),
+      levels: [
+        { level: 'N5', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', sistem: 'BARU', dinilai: true, adaRapor: true,
+          rapor: { bunpou: 90, kanji: 95, dokkai: 100, choukai: 82, kaiwa: 85, to: 91, hadir: 100, aktif: 85, sikap: 93, tugas: 90.1, nilai: 91, lulus: true },
+          bab: bab(1, 22, [18], 21), fukushuu: ['1-4', '5-8', '9-12', '13-16', '17-20', '21-22'].map(function (f) { return { item: f, nilai: 85 }; }) },
+        { level: 'N4', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', sistem: 'BARU', dinilai: false, adaRapor: false,
+          rapor: { hadir: 100, aktif: 80, sikap: 90, tugas: 7.5 },
+          bab: bab(23, 42, [], 2), fukushuu: ['23-26', '27-30', '31-34', '35-38', '39-42'].map(function (f) { return { item: f, nilai: null }; }) }],
+      absensi: { kelas: 'Kelas Contoh', hadir: 10, alpa: 1, izin: 1, sakit: 0, lain: 0, total: 12, persen: 83.3, progresBab: 'Bab 24',
+        riwayat: [{ tgl: '2026-11-25', st: 'O' }, { tgl: '2026-11-26', st: 'O' }, { tgl: '2026-11-27', st: 'Izin' }, { tgl: '2026-11-30', st: 'O' }, { tgl: '2026-12-01', st: 'X' }, { tgl: '2026-12-03', st: 'O' }, { tgl: '2026-12-04', st: 'O' }] } };
+  }
+
+  function api(q) {
+    if (new URLSearchParams(location.search).has('demo')) return Promise.resolve(demo());
+    return new Promise(function (res, rej) {
+      var cb = '_pg' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script');
+      var timer = setTimeout(function () { done(); rej(new Error('Server tidak merespons. Coba lagi.')); }, 40000);
+      function done() { clearTimeout(timer); delete window[cb]; s.remove(); }
+      window[cb] = function (d) { done(); d && d.ok ? res(d) : rej(new Error((d && d.error) || 'Gagal memuat data.')); };
+      s.onerror = function () { done(); rej(new Error('Gagal terhubung ke server.')); };
+      q.callback = cb; s.src = API + '?' + new URLSearchParams(q).toString();
+      document.body.appendChild(s);
+    });
+  }
+
+  function kelasNilai(v) { return v === null || v === undefined ? 'none' : v >= 80 ? 'ok' : v >= 70 ? 'mid' : 'bad'; }
+  function halamanBab(b) { return 'bab' + b + '.html'; }
+  function halamanFuk(lv, f) { return lv === 'N5' ? 'fukushuu-' + f + '.html' : 'fukushuubab' + f + '.html'; }
+
+  function tampil(lv) {
+    LV = lv;
+    var L = DATA.levels.filter(function (x) { return x.level === lv; })[0];
+    $('lvtabs').innerHTML = DATA.levels.length > 1 ? DATA.levels.map(function (x) {
+      return '<button class="' + (x.level === lv ? 'on' : '') + '" data-lv="' + x.level + '">' + x.level + (x.level === DATA.kini ? ' · sekarang' : '') + '</button>';
+    }).join('') : '';
+    $('lvtabs').querySelectorAll('button').forEach(function (b) { b.onclick = function () { tampil(b.dataset.lv); }; });
+    $('meta').innerHTML = 'NIS ' + esc(DATA.siswa.nis) + ' · Kelas <b>' + esc(L.kelas) + '</b> · Sensei ' + esc(L.sensei || '-') + ' &nbsp;<span class="chip">' + esc(L.level) + '</span>';
+
+    var items = L.bab.concat(L.fukushuu);
+    var selesai = items.filter(function (x) { return x.nilai !== null; }).length;
+    var tugasHitung = items.length ? items.reduce(function (s, x) { return s + (x.nilai || 0); }, 0) / items.length : null;
+    var tugas = L.rapor.tugas !== null && L.rapor.tugas !== undefined ? L.rapor.tugas : tugasHitung;
+    var w = L.sistem === 'LAMA' ? { to: 40, sikap: 30, tugas: 30 } : { to: 50, sikap: 30, tugas: 20 };
+    var nilai = L.rapor.nilai, perk = false;
+    if ((nilai === null || nilai === undefined) && L.rapor.sikap != null && tugas != null) {
+      perk = true;
+      nilai = L.rapor.to != null ? (L.rapor.to * w.to + L.rapor.sikap * w.sikap + tugas * w.tugas) / 100 : null;
+    }
+    var abs = DATA.absensi;
+    var stat = function (v, l, pct) { return '<div class="stat"><div class="v">' + v + '</div><div class="l">' + l + '</div>' + (pct != null ? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' : '') + '</div>'; };
+    $('stats').innerHTML =
+      stat(selesai + '/' + items.length, 'Kuis & Fukushuu selesai', selesai / items.length * 100) +
+      stat(fmt(tugas), 'Nilai Tugas' + (L.rapor.tugas == null ? ' (sementara)' : ''), tugas) +
+      stat(abs && abs.persen != null && lv === DATA.kini ? fmt(abs.persen) + '%' : (L.rapor.hadir != null ? fmt(L.rapor.hadir) : '–'), 'Kehadiran', abs && lv === DATA.kini ? abs.persen : L.rapor.hadir) +
+      stat(nilai != null ? fmt(nilai) : '–', perk ? 'Perkiraan nilai rapor' : 'Nilai rapor', nilai);
+    $('catatanNilai').textContent = L.dinilai ? (L.rapor.lulus ? '✅ Rapor ' + lv + ' sudah terbit — dinyatakan LULUS.' : 'Rapor ' + lv + ' sudah terbit.') :
+      (nilai == null ? 'Perkiraan nilai rapor muncul setelah ada nilai Try Out (TO). ' : 'Perkiraan dihitung dari nilai yang sudah ada; bisa berubah sampai rapor terbit. ') +
+      'Tugas = rata-rata nilai terbaik semua kuis bab & Fukushuu (yang belum dikerjakan dihitung 0).';
+    $('lnkRapor').style.display = L.adaRapor ? '' : 'none';
+
+    $('tilesBab').innerHTML = L.bab.map(function (x) {
+      return '<a class="tile ' + kelasNilai(x.nilai) + '" href="' + halamanBab(x.bab) + '"><div class="t">Bab ' + x.bab + '</div><div class="s">' + (x.nilai === null ? 'Belum' : fmt(x.nilai)) + '</div></a>';
+    }).join('');
+    $('tilesFuk').innerHTML = L.fukushuu.map(function (x) {
+      return '<a class="tile ' + kelasNilai(x.nilai) + '" href="' + halamanFuk(lv, x.item) + '"><div class="t">Bab ' + esc(x.item) + '</div><div class="s">' + (x.nilai === null ? 'Belum' : fmt(x.nilai)) + '</div></a>';
+    }).join('');
+
+    if (abs) {
+      $('absSub').innerHTML = 'Kelas ' + esc(abs.kelas) + ' · Hadir <b>' + abs.hadir + '</b> · Tidak hadir <b>' + abs.alpa + '</b> · Izin ' + abs.izin + ' · Sakit ' + abs.sakit +
+        ' dari ' + abs.total + ' pertemuan' + (abs.progresBab ? ' · Progres kelas: <b>' + esc(abs.progresBab) + '</b>' : '') + '. Pertemuan terakhir:';
+      $('att').innerHTML = abs.riwayat.slice().reverse().map(function (r) {
+        var u = String(r.st).toUpperCase(), k = u === 'O' || u === 'H' ? 'O' : (u === 'X' || u === 'A' ? 'X' : 'I');
+        return '<span class="' + k + '">' + tgl(r.tgl) + ' · ' + esc(r.st) + '</span>';
+      }).join('') || '<span>Belum ada catatan.</span>';
+    } else { $('absSub').textContent = 'Data kehadiran belum ditemukan.'; $('att').innerHTML = ''; }
+
+    var R = L.rapor, row = function (a, b) { return '<tr><td>' + a + '</td><td class="n">' + fmt(b) + '</td></tr>'; };
+    $('raporSub').textContent = L.dinilai ? 'Nilai pada rapor ' + lv + ' yang sudah terbit.' : 'Nilai yang sudah diisi Sensei sejauh ini (kolom kosong = belum dinilai).';
+    $('tblRapor').innerHTML = '<tr><th>Komponen</th><th style="text-align:right">Nilai</th></tr>' +
+      row('Kehadiran', R.hadir) + row('Keaktifan', R.aktif) + row('Sikap (total)', R.sikap) + row('Tugas', R.tugas) +
+      row('Tata Bahasa & Kosakata', R.bunpou) + row('Kanji', R.kanji) + row('Pemahaman Bacaan', R.dokkai) + row('Mendengarkan', R.choukai) +
+      row('Percakapan', R.kaiwa) + row('Nilai TO tertinggi', R.to) + row('<b>Nilai Akhir</b>', R.nilai);
+    $('dibuat').textContent = 'Data per ' + new Date(DATA.dibuat).toLocaleString('id-ID') + ' · nilai Tugas diperbarui otomatis setiap 2 jam.';
+  }
+
+  function masuk() {
+    var nis = $('nis').value.trim(), kode = $('kode').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!nis || !kode) { $('msg').className = 'msg err'; $('msg').textContent = 'Isi NIS dan Kode Akses terlebih dahulu.'; return; }
+    $('go').disabled = true; $('msg').className = 'msg wait'; $('msg').textContent = 'Memuat progres… (bisa sampai 20 detik)';
+    api({ action: 'progres', nis: nis, kode: kode }).then(function (d) {
+      DATA = d;
+      try { localStorage.setItem('jnlc_rapor_nis', nis); sessionStorage.setItem('jnlc_progres', JSON.stringify({ nis: nis, kode: kode })); } catch (e) {}
+      $('nm').textContent = d.siswa.nama;
+      $('masuk').classList.add('hidden'); $('hasil').classList.remove('hidden'); $('msg').className = 'msg';
+      tampil(d.kini);
+    }).catch(function (e) { $('msg').className = 'msg err'; $('msg').textContent = e.message; })
+      .then(function () { $('go').disabled = false; });
+  }
+  $('go').onclick = masuk;
+  ['nis', 'kode'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') masuk(); }); });
+  $('keluar').onclick = function () {
+    try { sessionStorage.removeItem('jnlc_progres'); } catch (e) {}
+    DATA = null; $('kode').value = ''; $('hasil').classList.add('hidden'); $('masuk').classList.remove('hidden');
+  };
+  try {
+    var last = localStorage.getItem('jnlc_rapor_nis'); if (last) $('nis').value = last;
+    var ses = JSON.parse(sessionStorage.getItem('jnlc_progres') || 'null');
+    if (ses) { $('nis').value = ses.nis; $('kode').value = ses.kode; masuk(); }
+  } catch (e) {}
+  if (new URLSearchParams(location.search).has('demo')) { $('nis').value = 'CONTOH-0001'; $('kode').value = 'CONTOH01'; masuk(); }
+})();
+</script>
+</body>
+</html>
