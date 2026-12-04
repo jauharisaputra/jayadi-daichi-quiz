@@ -158,12 +158,11 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
       <div class="grid">
         <div><label for="s-level">Level</label>
           <select id="s-level"><option value="N5">N5 (Daichi 1)</option><option value="N4">N4 (Daichi 2)</option></select></div>
-        <div><label for="s-kelas">Kelas</label><select id="s-kelas" disabled><option>Memuat…</option></select></div>
-        <div><label for="s-nama">Nama Siswa</label><select id="s-nama" disabled><option>— pilih kelas —</option></select></div>
-        <div><label for="s-nis">NIS</label><select id="s-nis" disabled><option>—</option></select></div>
-        <div><button class="btn" id="s-go" disabled>Lihat Rapor</button></div>
+        <div><label for="s-nis">NIS</label><input id="s-nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
+        <div><label for="s-kode">Kode Akses</label><input id="s-kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
+        <div><button class="btn" id="s-go">Lihat Rapor</button></div>
       </div>
-      <p class="hint">Pilih level, kelas, lalu nama. NIS terisi otomatis sesuai nama.</p>
+      <p class="hint">Masukkan NIS dan Kode Akses pribadi yang diberikan Sensei. Kode ini rahasia — jangan dibagikan ke teman.</p>
     </div>
 
     <!-- MODE SENSEI -->
@@ -339,37 +338,15 @@ async function busy(btn, fn) {
   const t = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Memuat…'; msg('');
   try { await fn(); } catch (e) { msg(e.message); } finally { btn.disabled = false; btn.textContent = t; }
 }
-let ROSTER = [];
-const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
-async function loadRoster() {
-  const k = $('#s-kelas'), nm = $('#s-nama'), ni = $('#s-nis');
-  [k, nm, ni].forEach(x => x.disabled = true); $('#s-go').disabled = true;
-  k.innerHTML = '<option>Memuat…</option>'; nm.innerHTML = '<option>— pilih kelas —</option>'; ni.innerHTML = '<option>—</option>';
-  try {
-    const d = await api({ action: 'roster', level: $('#s-level').value });
-    ROSTER = d.roster.slice().sort((a, b) => a.nama.localeCompare(b.nama));
-    const kelas = [...new Set(ROSTER.map(r => r.kelas))].sort();
-    k.innerHTML = '<option value="">— pilih kelas —</option>' + kelas.map(x => opt(x, x)).join('');
-    k.disabled = false; msg('');
-  } catch (e) { k.innerHTML = '<option>Gagal memuat</option>'; msg(e.message); }
-}
-$('#s-level').onchange = loadRoster;
-$('#s-kelas').onchange = () => {
-  const list = ROSTER.filter(r => r.kelas === $('#s-kelas').value);
-  $('#s-nama').innerHTML = '<option value="">— pilih nama —</option>' + list.map((r, i) => opt(r.nis + '|' + r.nama, r.nama)).join('');
-  $('#s-nis').innerHTML = '<option value="">— pilih NIS —</option>' + list.map(r => opt(r.nis + '|' + r.nama, r.nis || '(tanpa NIS)')).join('');
-  $('#s-nama').disabled = $('#s-nis').disabled = !list.length; $('#s-go').disabled = true;
-};
-const syncPick = src => { const v = src.value; $('#s-nama').value = v; $('#s-nis').value = v; $('#s-go').disabled = !v; };
-$('#s-nama').onchange = () => syncPick($('#s-nama'));
-$('#s-nis').onchange = () => syncPick($('#s-nis'));
+try { const last = localStorage.getItem('jnlc_rapor_nis'); if (last) $('#s-nis').value = last; } catch (e) {}
 $('#s-go').onclick = () => busy($('#s-go'), async () => {
-  const v = $('#s-nama').value; if (!v) throw new Error('Pilih nama siswa terlebih dahulu.');
-  const [nis, ...rest] = v.split('|');
-  const d = await api({ action: 'student', level: $('#s-level').value, nis, nama: rest.join('|') });
+  const nis = $('#s-nis').value.trim(), kode = $('#s-kode').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!nis || !kode) throw new Error('Isi NIS dan Kode Akses terlebih dahulu.');
+  const d = await api({ action: 'student', level: $('#s-level').value, nis, kode });
+  try { localStorage.setItem('jnlc_rapor_nis', nis); } catch (e) {}
   META = d.meta || {}; render(d.students);
 });
-loadRoster();
+['#s-nis', '#s-kode'].forEach(s => $(s).addEventListener('keydown', e => e.key === 'Enter' && $('#s-go').click()));
 
 let PIN = '';
 $('#t-login').onclick = () => busy($('#t-login'), async () => {
@@ -378,7 +355,7 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   const sel = $('#t-kelas');
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)</option>`).join('');
   sel.disabled = false; $('#t-load').disabled = false;
-  msg(`Berhasil masuk. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
+  msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
 });
 $('#t-pin').addEventListener('keydown', e => e.key === 'Enter' && $('#t-login').click());
 $('#t-level').onchange = () => { $('#t-kelas').disabled = true; $('#t-load').disabled = true; $('#t-kelas').innerHTML = '<option>— masuk dulu —</option>'; $('#t-list').classList.remove('show'); };
@@ -386,10 +363,18 @@ $('#t-load').onclick = () => busy($('#t-load'), async () => {
   const d = await api({ action: 'class', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
   META = d.meta || {};
   const lulus = d.students.filter(s => s.lulus).length;
-  $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th class="c">Nilai</th><th class="c">Status</th><th></th></tr>${
-    d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td class="c">${fmt(s.nilai)}</td>
+  $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th></th></tr>${
+    d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${esc(s.nis)}</td><td><code>${esc(s.kodeAkses || '–')}</code></td><td class="c">${fmt(s.nilai)}</td>
       <td class="c"><span class="pill ${s.lulus ? 'ok' : 'no'}">${s.lulus ? 'LULUS' : 'TIDAK LULUS'}</span></td>
-      <td class="c"><button class="link" data-i="${i}">Lihat</button></td></tr>`).join('')}</table>`;
+      <td class="c"><button class="link" data-i="${i}">Lihat</button></td></tr>`).join('')}</table>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost" id="t-copy">📋 Salin daftar kode akses</button>
+      <span class="hint" style="margin:0">Bagikan kode ke masing-masing siswa secara pribadi (jangan di grup).</span></div>`;
+  $('#t-copy').onclick = async () => {
+    const teks = d.students.map(s => `${s.nama} — NIS ${s.nis} — Kode Akses: ${s.kodeAkses || '-'}`).join('\n');
+    try { await navigator.clipboard.writeText(teks); msg('Daftar kode akses disalin.', 'ok'); }
+    catch (e) { prompt('Salin daftar berikut:', teks); }
+  };
   $('#t-list').classList.add('show');
   $('#t-list').querySelectorAll('.link').forEach(b => b.onclick = () => render([d.students[+b.dataset.i]]));
   msg(`${d.students.length} siswa · ${lulus} lulus · ${d.students.length - lulus} tidak lulus.`, 'ok');
@@ -435,9 +420,8 @@ function demo(p) {
       catatan: 'Contoh catatan: belum mengikuti TO dan sebagian besar tugas belum dikerjakan, sehingga belum memenuhi syarat kelulusan.', latihan: { kuisSelesai: 3, kuisTotal: 22, fukushuuSelesai: 0, fukushuuTotal: 6, rataRata: 50 } }
   ].map(s => ({ ...base, ...s }));
   const meta = { kepalaSekolah: 'Desie Triaryani', kota: 'Jakarta' };
-  if (p.action === 'roster') return { ok: true, roster: S.map(s => ({ kelas: s.kelas, nama: s.nama, nis: s.nis })) };
-  if (p.action === 'classes') return { ok: true, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
-  if (p.action === 'class') return { ok: true, meta, students: S };
+  if (p.action === 'classes') return { ok: true, user: { nama: 'Sensei Contoh' }, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
+  if (p.action === 'class') return { ok: true, meta, students: S.map((s, i) => ({ ...s, kodeAkses: 'CONTOH0' + (i + 1) })) };
   return { ok: true, meta, students: S.filter(s => s.nis === p.nis).slice(0, 1) };
 }
 </script>
