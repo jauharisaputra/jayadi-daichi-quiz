@@ -93,6 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
         <button class="tab" data-t="log">🧾 Riwayat</button>
         <button class="tab" data-t="akses">🔑 Akses Rapor</button>
         <button class="tab" data-t="tautkan">🔗 Tautkan Nama</button>
+        <button class="tab" data-t="pantau">📊 Pantauan</button>
       </div>
       <button class="btn ghost" id="btnKeluar">Keluar</button>
     </div>
@@ -126,9 +127,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
 
     <!-- TO -->
     <div data-p="to" class="hidden">
-      <h2>Nilai Try Out J.TEST F-G → Rapor N5</h2>
-      <p class="sub">Hanya pengerjaan di antara jam TO yang dihitung (latihan di luar jam itu diabaikan). Slot yang sudah berisi nilai lain tidak ditimpa.</p>
+      <h2 id="tJudul">Nilai Try Out J.TEST F-G → Rapor N5</h2>
+      <p class="sub">Hanya pengerjaan di antara jam TO yang dihitung (latihan di luar jam itu diabaikan). Slot yang sudah berisi nilai lain tidak ditimpa.
+        N5: J.TEST F-G (Tata Bahasa+Kijutsu /95, Kanji /30, Bacaan /50, Choukai /175). N4: J.TEST D-E (Tata Bahasa+Kijutsu /190, Kanji /80, Bacaan /80, Choukai /350).
+        Total = rata-rata 4 bagian dibulatkan ke atas.</p>
       <div class="grid">
+        <div><label for="tLevel">Level</label><select id="tLevel"><option value="N5">N5 — J.TEST F-G</option><option value="N4">N4 — J.TEST D-E</option></select></div>
         <div><label for="tKelas">Kelas</label><select id="tKelas"><option>Memuat…</option></select></div>
         <div><label for="tSlot">Slot di rapor</label><select id="tSlot"><option>Ujian TO</option><option>Remedial 1</option><option>Remedial 2</option></select></div>
         <div><label for="tTgl">Tanggal TO</label><input type="date" id="tTgl"></div>
@@ -151,6 +155,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
       <div class="scroll"><table id="tblLog"></table></div>
     </div>
     <!-- AKSES RAPOR -->
+    <div data-p="pantau" class="hidden">
+      <h2>Pantauan kelas</h2>
+      <p class="sub">Daftar per kelas: siapa yang belum mengerjakan kuis sampai bab terakhir, yang nilainya masih di bawah 70, dan yang sering absen —
+        lengkap dengan tombol <b>WhatsApp</b> untuk mengirim pengingat ke tiap siswa.</p>
+      <p class="sub">Pantauan dibuka di halaman <b>Rapor → Sensei</b> memakai <b>PIN Sensei</b> (PIN rapor), supaya setiap sensei bisa memantau kelasnya sendiri.
+        Masuk, pilih kelas, lalu klik <b>📊 Pantauan Kelas</b>. PIN Admin Anda bisa membuka semua kelas.</p>
+      <a class="btn" href="rapor-siswa.html#sensei" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">📊 Buka Pantauan Kelas</a>
+    </div>
+
     <div data-p="tautkan" class="hidden">
       <h2>Tautkan hasil kuis ke siswa</h2>
       <p class="sub">Hasil kuis di bawah ini belum tertaut ke siswa mana pun karena nama yang diketik tidak cocok dengan database,
@@ -353,20 +366,25 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
   // ---------- TO ----------
   function muatKelasTO() {
     dimuat.to = true;
-    panggil('kelasTO').then(function (r) {
-      KT = r.kelas; $('tTgl').value = r.hariIni || hariIni();
+    var lv = $('tLevel').value;
+    $('tKelas').innerHTML = '<option>Memuat…</option>';
+    $('tJudul').textContent = 'Nilai Try Out ' + (lv === 'N4' ? 'J.TEST D-E → Rapor N4' : 'J.TEST F-G → Rapor N5');
+    panggil('kelasTO', { level: lv }).then(function (r) {
+      KT = r.kelas; $('tTgl').value = $('tTgl').value || r.hariIni || hariIni();
+      if (r.slot) $('tSlot').innerHTML = r.slot.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
       $('tKelas').innerHTML = KT.map(function (k, i) { return '<option value="' + i + '">' + esc(k.kelas + ' · ' + k.tab) + '</option>'; }).join('');
       var def = KT.findIndex(function (k) { return k.kelas === 'Numata' && k.tab === 'Online'; });
       if (def >= 0) $('tKelas').value = def;
     }).catch(function (e) { dimuat.to = false; pesan($('msgTO'), 'err', e.message); });
   }
+  $('tLevel').onchange = muatKelasTO;
   $('btnTO').onclick = function () {
     var k = KT[$('tKelas').value]; if (!k) return;
     var b = this; b.disabled = true;
     pesan($('msgTO'), 'wait', 'Mengambil hasil TO dan menyimpan ke rapor…');
-    panggil('to', { kelas: k.kelas, tab: k.tab, slot: $('tSlot').value, tanggal: $('tTgl').value, jamMulai: $('tMulai').value, jamSelesai: $('tSelesai').value })
+    panggil('to', { level: $('tLevel').value, kelas: k.kelas, tab: k.tab, slot: $('tSlot').value, tanggal: $('tTgl').value, jamMulai: $('tMulai').value, jamSelesai: $('tSelesai').value })
       .then(function (r) {
-        pesan($('msgTO'), 'ok', '✅ Nilai TO tersimpan di Raport N5 (tab ' + r.tab + ').\n' +
+        pesan($('msgTO'), 'ok', '✅ Nilai TO tersimpan di Raport ' + (r.level || $('tLevel').value) + ' (tab ' + r.tab + ').\n' +
           'Siswa di kelas: ' + r.siswa + ' • Ada data TO: ' + r.adaData + ' • Sel ditulis: ' + r.ditulis +
           '\nTidak ikut / tanpa data: ' + (r.tanpaData.join(', ') || '-') +
           '\nTidak ditimpa (slot sudah berisi nilai lain): ' + (r.dilewati.join(', ') || '-') +

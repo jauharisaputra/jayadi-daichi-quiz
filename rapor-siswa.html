@@ -57,6 +57,12 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .mini.wa{background:#25D366;border-color:#25D366;color:#fff} .mini.ok{background:#e8f7ee;border-color:#9bd8b3;color:#1d7a43}
 @media print{.mini{display:none}}
 .nisbox{margin-top:14px;border:1.5px solid #fcd34d;background:#fffbeb;border-radius:14px;padding:12px 14px}
+.pantau{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.pantau h4{margin:0 0 4px;font-size:1rem}.pantau table{width:100%;border-collapse:collapse;font-size:.84rem}
+.pantau th{text-align:left;color:#64748b;font-weight:600;padding:7px 8px;background:#f8fafc}.pantau td{padding:7px 8px;border-bottom:1px solid #eef1f6;vertical-align:top}
+.ptab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ptab button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-weight:700;font-size:.8rem;cursor:pointer}.ptab button.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.tg{display:inline-block;border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;margin:1px}.tg.k{background:#fef3c7;color:#92400e}.tg.r{background:#fee2e2;color:#b91c1c}.tg.a{background:#e0e7ff;color:#3730a3}.tg.ok{background:#dcfce7;color:#166534}
+@media print{.pantau{display:none}}
 .nisbox table{width:100%;border-collapse:collapse;font-size:.86rem}.nisbox th{text-align:left;color:#92400e;font-weight:700;padding:6px 8px;border-bottom:1px solid #fde68a}.nisbox td{padding:6px 8px;border-bottom:1px solid #fef3c7}
 .nisbox h4{margin:0 0 6px;font-size:.95rem;color:#92400e}
 .nisin{display:flex;gap:6px;align-items:center}
@@ -184,8 +190,10 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><button class="btn" id="t-login">Masuk</button></div>
         <div><label for="t-kelas">Kelas</label><select id="t-kelas" disabled><option>— masuk dulu —</option></select></div>
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
+        <div><button class="btn ghost" id="t-pantau-btn" disabled>📊 Pantauan Kelas</button></div>
       </div>
       <div class="nisbox" id="t-nis" style="display:none"></div>
+      <div class="pantau" id="t-pantau" style="display:none"></div>
       <div class="list" id="t-list"></div>
     </div>
     <div class="msg" id="msg"></div>
@@ -244,6 +252,63 @@ function api(params) {
     document.body.appendChild(s);
   });
 }
+
+/* ===== PANTAUAN KELAS: siapa yang perlu diingatkan ===== */
+const WEB_JNLC = 'https://jauharisaputra.github.io/jayadi-daichi-quiz/';
+let PT = null, PT_FILTER = 'perlu';
+const perlu = s => s.tanda.belumKuis || s.tanda.rendah || s.tanda.absen;
+function pesanPengingat(s) {
+  const baris = [];
+  if (s.belum.length) baris.push('📚 Kuis yang belum dikerjakan: ' + s.belum.slice(0, 5).map(b => 'Bab ' + b).join(', ') + (s.belum.length > 5 ? ' (+' + (s.belum.length - 5) + ' lagi)' : '') +
+    '\n' + s.belum.slice(0, 3).map(b => '   ' + WEB_JNLC + 'bab' + b + '.html').join('\n'));
+  if (s.rendah.length) baris.push('🔁 Nilai masih di bawah 70 (boleh diulang): ' + s.rendah.slice(0, 5).join(', '));
+  if (s.tanda.absen) baris.push('🗓️ Kehadiran kamu ' + (s.hadir === null ? '-' : s.hadir + '%') + (s.alpaBeruntun >= 2 ? ' dan sudah ' + s.alpaBeruntun + ' kali berturut-turut tidak hadir' : '') + '. Usahakan hadir di pertemuan berikutnya ya.');
+  return 'Halo ' + s.nama + ', ini pengingat dari Sensei (Jayadi Nihongo Learning Center) 🙏\n\n' + (baris.length ? baris.join('\n\n') : 'Terima kasih sudah rajin belajar, pertahankan ya!') +
+    '\n\n📈 Pantau perkembanganmu di Progres Saya:\n' + WEB_JNLC + 'progres-saya.html\n\n頑張ってください！ Semangat!';
+}
+function tampilPantau() {
+  const box = $('#t-pantau'), d = PT; if (!d) return;
+  const n = d.siswa.length, c = k => d.siswa.filter(s => s.tanda[k]).length, np = d.siswa.filter(perlu).length;
+  const L = d.siswa.filter(s => PT_FILTER === 'semua' ? true : PT_FILTER === 'perlu' ? perlu(s) : s.tanda[PT_FILTER]);
+  const babInfo = d.babAkhir ? 'Bab terakhir kelas: <b>' + d.babAkhir + '</b> ' + (d.sumberBab === 'absensi' ? '(dari Progres Bab di Absensi)' : '(perkiraan: bab yang sudah dicapai separuh kelas)') : 'Bab terakhir kelas belum diketahui';
+  box.innerHTML = `<h4>📊 Pantauan ${esc(d.kelas)} · ${esc(d.level)} <span class="hint" style="font-weight:400">(${esc(d.tab)})</span></h4>
+    <div class="hint" style="margin:0">${babInfo}. Kehadiran dari sheet Absensi; nilai dari kuis & Fukushuu (skor terbaik).</div>
+    <div class="ptab">
+      <button data-pf="perlu" class="${PT_FILTER === 'perlu' ? 'on' : ''}">Perlu diingatkan (${np})</button>
+      <button data-pf="belumKuis" class="${PT_FILTER === 'belumKuis' ? 'on' : ''}">Belum kuis bab terakhir (${c('belumKuis')})</button>
+      <button data-pf="rendah" class="${PT_FILTER === 'rendah' ? 'on' : ''}">Nilai &lt; 70 (${c('rendah')})</button>
+      <button data-pf="absen" class="${PT_FILTER === 'absen' ? 'on' : ''}">Sering absen (${c('absen')})</button>
+      <button data-pf="semua" class="${PT_FILTER === 'semua' ? 'on' : ''}">Semua (${n})</button>
+    </div>
+    ${L.length ? `<table><tr><th>Nama</th><th>Kuis sampai bab ${d.babAkhir || '-'}</th><th>Nilai</th><th>Kehadiran</th><th>Perlu</th><th>Ingatkan</th></tr>${L.map(s => {
+      const i = d.siswa.indexOf(s);
+      const tg = [s.tanda.belumKuis ? '<span class="tg k">belum kuis</span>' : '', s.tanda.rendah ? '<span class="tg r">nilai rendah</span>' : '', s.tanda.absen ? '<span class="tg a">absen</span>' : ''].join('') || '<span class="tg ok">aman</span>';
+      return `<tr><td><b>${esc(s.nama)}</b><div class="hint" style="margin:0">${esc(s.nis || 'tanpa NIS')}</div></td>
+        <td>${s.kuisSelesai}/${s.kuisTarget}${s.belum.length ? '<div class="hint" style="margin:0">belum: ' + esc(s.belum.slice(0, 6).join(', ')) + (s.belum.length > 6 ? '…' : '') + '</div>' : ''}</td>
+        <td>${s.rata === null ? '–' : 'rata ' + fmt(s.rata)}${s.rendah.length ? '<div class="hint" style="margin:0">&lt;70: ' + esc(s.rendah.slice(0, 4).join(', ')) + '</div>' : ''}</td>
+        <td>${s.hadir === null ? '–' : fmt(s.hadir) + '%'}${s.alpaBeruntun >= 2 ? '<div class="hint" style="margin:0">' + s.alpaBeruntun + '× alpa berturut</div>' : ''}</td>
+        <td>${tg}</td>
+        <td style="white-space:nowrap"><button type="button" class="mini" data-pt="salin" data-i="${i}">📋 Salin</button><button type="button" class="mini wa" data-pt="wa" data-i="${i}">WhatsApp</button></td></tr>`;
+    }).join('')}</table>` : '<div class="hint">Tidak ada siswa di kategori ini. 🎉</div>'}`;
+  box.style.display = '';
+}
+$('#t-pantau-btn').onclick = () => busy($('#t-pantau-btn'), async () => {
+  msg('Menyusun pantauan kelas… (bisa 20–40 detik)', 'ok');
+  PT = await api({ action: 'pantau', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
+  PT_FILTER = PT.siswa.some(perlu) ? 'perlu' : 'semua';
+  tampilPantau();
+  msg(`Pantauan ${PT.kelas}: ${PT.siswa.filter(perlu).length} dari ${PT.siswa.length} siswa perlu diingatkan.`, 'ok');
+  $('#t-pantau').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.addEventListener('click', async e => {
+  const f = e.target.closest && e.target.closest('[data-pf]');
+  if (f) { PT_FILTER = f.dataset.pf; tampilPantau(); return; }
+  const b = e.target.closest && e.target.closest('[data-pt]'); if (!b || !PT) return;
+  const teks = pesanPengingat(PT.siswa[+b.dataset.i]);
+  if (b.dataset.pt === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener'); return; }
+  try { await navigator.clipboard.writeText(teks); const a = b.textContent; b.textContent = '✅ Tersalin'; b.classList.add('ok'); setTimeout(() => { b.textContent = a; b.classList.remove('ok'); }, 1800); }
+  catch (err) { prompt('Salin pesan berikut:', teks); }
+});
 
 /* ===== ISI NIS YANG MASIH KOSONG (sensei kelas tsb.) ===== */
 const nisInput = (tab, row, nama) => `<span class="nisin" data-tab="${esc(tab)}" data-row="${row}" data-nama="${esc(nama)}"><input type="text" placeholder="isi NIS" aria-label="NIS ${esc(nama)}"><button type="button" class="mini">Simpan</button></span>`;
@@ -399,12 +464,12 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   const d = await api({ action: 'classes', level: $('#t-level').value, pin: PIN });
   const sel = $('#t-kelas');
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)</option>`).join('');
-  sel.disabled = false; $('#t-load').disabled = false;
+  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false;
   msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
   muatTanpaNis();
 });
 $('#t-pin').addEventListener('keydown', e => e.key === 'Enter' && $('#t-login').click());
-$('#t-level').onchange = () => { $('#t-nis').style.display = 'none'; $('#t-kelas').disabled = true; $('#t-load').disabled = true; $('#t-kelas').innerHTML = '<option>— masuk dulu —</option>'; $('#t-list').classList.remove('show'); };
+$('#t-level').onchange = () => { $('#t-nis').style.display = 'none'; $('#t-pantau').style.display = 'none'; $('#t-pantau-btn').disabled = true; $('#t-kelas').disabled = true; $('#t-load').disabled = true; $('#t-kelas').innerHTML = '<option>— masuk dulu —</option>'; $('#t-list').classList.remove('show'); };
 $('#t-load').onclick = () => busy($('#t-load'), async () => {
   const d = await api({ action: 'class', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
   META = d.meta || {};
@@ -479,6 +544,10 @@ function demo(p) {
   const meta = { kepalaSekolah: 'Desie Triaryani', kota: 'Jakarta' };
   if (p.action === 'classes') return { ok: true, user: { nama: 'Sensei Contoh' }, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
   if (p.action === 'tanpaNis') return { ok: true, siswa: [{ level: p.level, tab: 'Online', row: 99, nama: 'Siswa Contoh Empat', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', cabang: 'Online', dinilai: false }] };
+  if (p.action === 'pantau') return { ok: true, level: p.level, kelas: 'Kelas Contoh', tab: 'Online', sensei: 'Sensei Contoh', babAkhir: 8, sumberBab: 'absensi', progresBab: 'Bab 8', siswa: [
+    { nama: 'Siswa Contoh Satu', nis: 'CONTOH-0001', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 92, rata: 88.5, rendah: [], hadir: 100, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], tanda: { belumKuis: false, rendah: false, absen: false } },
+    { nama: 'Siswa Contoh Dua', nis: 'CONTOH-0002', dinilai: false, kuisSelesai: 5, kuisTarget: 8, belum: [6, 7, 8], nilaiAkhir: null, rata: 72, rendah: ['Bab 4'], hadir: 66.7, totalPertemuan: 12, alpaBeruntun: 2, terakhir: [], tanda: { belumKuis: true, rendah: false, absen: true } },
+    { nama: 'Siswa Contoh Tiga', nis: 'CONTOH-0003', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 55, rata: 61, rendah: ['Bab 3', 'Bab 8'], hadir: 91.7, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], tanda: { belumKuis: false, rendah: true, absen: false } }] };
   if (p.action === 'isiNis') return { ok: true, nis: String(p.nis).toUpperCase(), kode: 'CONTOH04', nama: p.nama, kelas: 'Kelas Contoh' };
   if (p.action === 'class') return { ok: true, meta, students: S.map((s, i) => ({ ...s, kodeAkses: 'CONTOH0' + (i + 1) })) };
   return { ok: true, meta, students: S.filter(s => s.nis === p.nis).slice(0, 1) };
