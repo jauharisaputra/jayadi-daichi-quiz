@@ -4,13 +4,18 @@
  * dari database kelas (Absensi + Raport N5/N4, semua tab cabang). Nama resmi dan kelas ikut
  * terkirim bersama nilai, sehingga server bisa mencocokkan NIS siswa.
  * Jika daftar gagal dimuat, kolom ketik lama tetap dipakai (kuis tetap jalan).
+ * Bekerja dengan kolom nama #studentName, #nama, atau #nama-siswa; kolom kelas #kelas / #studentClass / #className
+ * (bila ada) ikut terisi otomatis.
  */
 (function () {
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
   var KEY = 'jnlc_siswa_terpilih';
-  var input = document.getElementById('studentName');
-  if (!input || input.dataset.pilihSiswa) return;
+  var API_ID = 'AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg';
+  var input = document.getElementById('studentName') || document.getElementById('nama') || document.getElementById('nama-siswa');
+  var inKelas = document.getElementById('kelas') || document.getElementById('studentClass') || document.getElementById('className');
+  if (inKelas && inKelas.tagName !== 'INPUT') inKelas = null;
+  if (!input || input.tagName !== 'INPUT' || input.dataset.pilihSiswa) return;
   input.dataset.pilihSiswa = '1';
 
   var css = document.createElement('style');
@@ -33,6 +38,13 @@
     '<div class="ps-note">Nama tidak ada di daftar? <a id="psManual">Ketik nama manual</a></div>';
   input.parentNode.insertBefore(wrap, input);
   input.style.display = 'none';
+  if (inKelas) inKelas.style.display = 'none';
+  // isi nilai + picu event agar kode halaman (onchange/oninput) ikut tahu
+  function setVal(el, v) {
+    if (!el) return;
+    el.value = v;
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  }
 
   var selK = wrap.querySelector('#psKelas'), selN = wrap.querySelector('#psNama');
   var ROSTER = [], kelasTerpilih = '';
@@ -41,7 +53,8 @@
   function manual() {
     wrap.style.display = 'none';
     input.style.display = '';
-    input.value = '';
+    setVal(input, '');
+    if (inKelas) { inKelas.style.display = ''; setVal(inKelas, ''); }
     kelasTerpilih = '';
     input.focus();
   }
@@ -53,12 +66,14 @@
     selN.innerHTML = '<option value="">— pilih nama —</option>' +
       list.map(function (r) { return '<option>' + esc(r.nama) + '</option>'; }).join('');
     selN.disabled = !list.length;
-    input.value = '';
+    setVal(input, '');
+    if (inKelas) setVal(inKelas, '');
   }
   selK.onchange = isiNama;
   selN.onchange = function () {
-    input.value = selN.value;
+    setVal(input, selN.value);
     kelasTerpilih = selN.value ? selK.value : '';
+    if (inKelas) setVal(inKelas, kelasTerpilih);
     try { localStorage.setItem(KEY, JSON.stringify({ kelas: selK.value, nama: selN.value })); } catch (e) {}
   };
 
@@ -74,6 +89,7 @@
     if (!d || !d.ok || !d.roster || !d.roster.length) return gagal();
     if (wrap.style.display === 'none' && input.value.trim()) return;   // siswa sudah mengetik manual
     wrap.style.display = ''; input.style.display = 'none';
+    if (inKelas) inKelas.style.display = 'none';
     ROSTER = d.roster.slice().sort(function (a, b) { return a.nama.localeCompare(b.nama); });
     // kelompokkan kelas per cabang (tab database); Online paling atas
     var grup = {}, urut = [], kelas = [];
@@ -101,11 +117,11 @@
   s.onerror = gagal;
   document.body.appendChild(s);
 
-  // Sertakan kelas yang dipilih saat nilai dikirim
+  // Sertakan kelas yang dipilih saat nilai dikirim (hanya ke server penyimpan nilai JNLC)
   var origFetch = window.fetch;
   window.fetch = function (url, opt) {
     try {
-      if (kelasTerpilih && opt && typeof opt.body === 'string' && opt.body.charAt(0) === '{') {
+      if (kelasTerpilih && String(url).indexOf(API_ID) >= 0 && opt && typeof opt.body === 'string' && opt.body.charAt(0) === '{') {
         var b = JSON.parse(opt.body);
         if (b && 'nama' in b && !b.kelas) {
           b.kelas = kelasTerpilih;
