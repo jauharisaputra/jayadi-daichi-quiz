@@ -56,6 +56,12 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .mini{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:4px 10px;font-weight:700;font-size:.76rem;cursor:pointer;white-space:nowrap;margin:2px}
 .mini.wa{background:#25D366;border-color:#25D366;color:#fff} .mini.ok{background:#e8f7ee;border-color:#9bd8b3;color:#1d7a43}
 @media print{.mini{display:none}}
+.nisbox{margin-top:14px;border:1.5px solid #fcd34d;background:#fffbeb;border-radius:14px;padding:12px 14px}
+.nisbox table{width:100%;border-collapse:collapse;font-size:.86rem}.nisbox th{text-align:left;color:#92400e;font-weight:700;padding:6px 8px;border-bottom:1px solid #fde68a}.nisbox td{padding:6px 8px;border-bottom:1px solid #fef3c7}
+.nisbox h4{margin:0 0 6px;font-size:.95rem;color:#92400e}
+.nisin{display:flex;gap:6px;align-items:center}
+.nisin input{padding:6px 9px;font-size:.85rem;min-width:150px;width:auto}
+@media print{.nisbox,.nisin button{display:none}}
 .link{background:none;border:0;color:var(--navy-2);font-weight:600;cursor:pointer;font-size:.88rem}
 
 /* ---------- HALAMAN RAPOR (A4) ---------- */
@@ -179,6 +185,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><label for="t-kelas">Kelas</label><select id="t-kelas" disabled><option>— masuk dulu —</option></select></div>
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
       </div>
+      <div class="nisbox" id="t-nis" style="display:none"></div>
       <div class="list" id="t-list"></div>
     </div>
     <div class="msg" id="msg"></div>
@@ -237,6 +244,32 @@ function api(params) {
     document.body.appendChild(s);
   });
 }
+
+/* ===== ISI NIS YANG MASIH KOSONG (sensei kelas tsb.) ===== */
+const nisInput = (tab, row, nama) => `<span class="nisin" data-tab="${esc(tab)}" data-row="${row}" data-nama="${esc(nama)}"><input type="text" placeholder="isi NIS" aria-label="NIS ${esc(nama)}"><button type="button" class="mini">Simpan</button></span>`;
+async function muatTanpaNis() {
+  const box = $('#t-nis');
+  try {
+    const d = await api({ action: 'tanpaNis', level: $('#t-level').value, pin: PIN });
+    if (!d.siswa.length) { box.style.display = 'none'; return; }
+    box.innerHTML = `<h4>⚠️ ${d.siswa.length} siswa di kelas Anda belum punya NIS (${esc($('#t-level').value)})</h4>
+      <div class="hint" style="margin:0 0 8px">Tanpa NIS, siswa tidak bisa membuka Rapor/Progres Saya dan tidak mendapat Kode Akses. Ketik NIS-nya lalu Simpan — NIS langsung tertulis di Raport dan Kode Akses dibuat otomatis.</div>
+      <table><tr><th>Kelas</th><th>Cabang</th><th>Nama</th><th>NIS</th></tr>${d.siswa.map(s => `<tr><td>${esc(s.kelas)}</td><td>${esc(s.tab)}</td><td>${esc(s.nama)}</td><td>${nisInput(s.tab, s.row, s.nama)}</td></tr>`).join('')}</table>`;
+    box.style.display = '';
+  } catch (e) { box.style.display = 'none'; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('.nisin button'); if (!b) return;
+  const w = b.closest('.nisin'), inp = w.querySelector('input'), nis = inp.value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!nis) { inp.focus(); return; }
+  b.disabled = true; const asli = b.textContent; b.textContent = '…';
+  try {
+    const d = await api({ action: 'isiNis', level: $('#t-level').value, pin: PIN, tab: w.dataset.tab, row: w.dataset.row, nama: w.dataset.nama, nis });
+    w.outerHTML = `<span>${esc(d.nis)} <span class="pill ok">tersimpan</span></span>`;
+    msg(`NIS ${d.nis} tersimpan untuk ${d.nama}. Kode Akses: ${d.kode || '-'} — muat ulang kelas untuk tombol Salin/WhatsApp.`, 'ok');
+  } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('.nisin')) e.target.closest('.nisin').querySelector('button').click(); });
 
 /* ===== RENDER RAPOR ===== */
 let CURRENT = [], META = {};
@@ -368,16 +401,17 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)</option>`).join('');
   sel.disabled = false; $('#t-load').disabled = false;
   msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
+  muatTanpaNis();
 });
 $('#t-pin').addEventListener('keydown', e => e.key === 'Enter' && $('#t-login').click());
-$('#t-level').onchange = () => { $('#t-kelas').disabled = true; $('#t-load').disabled = true; $('#t-kelas').innerHTML = '<option>— masuk dulu —</option>'; $('#t-list').classList.remove('show'); };
+$('#t-level').onchange = () => { $('#t-nis').style.display = 'none'; $('#t-kelas').disabled = true; $('#t-load').disabled = true; $('#t-kelas').innerHTML = '<option>— masuk dulu —</option>'; $('#t-list').classList.remove('show'); };
 $('#t-load').onclick = () => busy($('#t-load'), async () => {
   const d = await api({ action: 'class', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
   META = d.meta || {};
   const dinilai = d.students.filter(s => s.dinilai !== false);
   const lulus = dinilai.filter(s => s.lulus).length;
   $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th class="c">Bagikan</th><th></th></tr>${
-    d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${esc(s.nis)}</td><td><code>${esc(s.kodeAkses || '–')}</code></td><td class="c">${fmt(s.nilai)}</td>
+    d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${s.nis ? esc(s.nis) : nisInput(s.tab, s.row, s.nama)}</td><td><code>${esc(s.kodeAkses || '–')}</code></td><td class="c">${fmt(s.nilai)}</td>
       <td class="c">${s.dinilai === false ? '<span class="pill">BERJALAN</span>' : `<span class="pill ${s.lulus ? 'ok' : 'no'}">${s.lulus ? 'LULUS' : 'TIDAK LULUS'}</span>`}</td>
       <td class="c">${s.kodeAkses ? `<button class="mini" data-bagi="salin" data-i="${i}">📋 Salin</button><button class="mini wa" data-bagi="wa" data-i="${i}">WhatsApp</button>` : ''}</td>
       <td class="c">${s.dinilai === false ? '' : `<button class="link" data-i="${i}">Lihat</button>`}</td></tr>`).join('')}</table>
@@ -444,6 +478,8 @@ function demo(p) {
   ].map(s => ({ ...base, ...s }));
   const meta = { kepalaSekolah: 'Desie Triaryani', kota: 'Jakarta' };
   if (p.action === 'classes') return { ok: true, user: { nama: 'Sensei Contoh' }, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
+  if (p.action === 'tanpaNis') return { ok: true, siswa: [{ level: p.level, tab: 'Online', row: 99, nama: 'Siswa Contoh Empat', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', cabang: 'Online', dinilai: false }] };
+  if (p.action === 'isiNis') return { ok: true, nis: String(p.nis).toUpperCase(), kode: 'CONTOH04', nama: p.nama, kelas: 'Kelas Contoh' };
   if (p.action === 'class') return { ok: true, meta, students: S.map((s, i) => ({ ...s, kodeAkses: 'CONTOH0' + (i + 1) })) };
   return { ok: true, meta, students: S.filter(s => s.nis === p.nis).slice(0, 1) };
 }
