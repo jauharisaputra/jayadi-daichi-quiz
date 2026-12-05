@@ -125,51 +125,31 @@
                 <div class="col-md-8">
                     <select id="sheetSelector" class="form-select form-select-lg">
                         <option value="" selected disabled>-- Pilih Data Hasil Belajar --</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1swdb62IDZ7dQUbIrrZagczKhqWY3PGTQZgVDWyfKamY/export?format=csv&gid=0">
-                            Latihan Bab (Bab 1–42)</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1ilhdLY2J6klydl7wxEM2mRuF2DgO7oulyjeVmIXBfMI/export?format=csv&gid=0">
-                            HIRAGANA & KATAKANA</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1swdb62IDZ7dQUbIrrZagczKhqWY3PGTQZgVDWyfKamY/export?format=csv&gid=0">
-                            Fukushuu</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1kocP7VrPjkXlOEFBDQl5YzPEmtu-khC5-o--1VxuM-M/export?format=csv&gid=0">
-                            Mini Choukai Bab 1-4</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1swdb62IDZ7dQUbIrrZagczKhqWY3PGTQZgVDWyfKamY/export?format=csv&gid=0">
-                            Mini Choukai Bab 5-8</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1-Wpbkdao8MJ5tlu7WHnNpw7Pzbk2SaQ4pZZFYtfnscs/export?format=csv&gid=0">
-                            Choukai J.TEST F-G (N5)</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1irkTx1DtOwjnFL1Cs0hsoO8dDE8T_ib1XwXAy75tC9g/export?format=csv&gid=0">
-                            Choukai J.TEST D-E (N4)</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1PkhYtONe63gf2T0V-v1hMLM7icbUKsqBy7Zmx__IsoI/export?format=csv&gid=0">
-                            Try Out JFT Basic A2</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/14HggRM34c7iZL24cXSkJv6nfRSVnIeCooHdyAcKshSs/export?format=csv&gid=0">
-                            Try Out J.TEST F-G</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1oFDrIx-Pvyhm7sv4BaxTPmeZjLqqximN_AF0VqAMo6M/export?format=csv&gid=0">
-                            Try Out J.TEST D-E</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/1tocnBnTnjsLbd2M5A0phcDxT_E1FoXHAr7nmD2kdp1A/export?format=csv&gid=0">
-                            Absensi</option>
-                        <option
-                            value="https://docs.google.com/spreadsheets/d/125EpXiukrnbkNVeOZLmXo078wJQyb96_RBgSY1c-dZk/export?format=csv&gid=774980990">
-                            Rapor</option>
+                        <option value="latihan">Latihan Bab &amp; Fukushuu (Bab 1–42, termasuk Mini Choukai 5-8)</option>
+                        <option value="kana">HIRAGANA &amp; KATAKANA</option>
+                        <option value="choukai14">Mini Choukai Bab 1-4</option>
+                        <option value="choukaiFG">Choukai J.TEST F-G (N5)</option>
+                        <option value="choukaiDE">Choukai J.TEST D-E (N4)</option>
+                        <option value="jft">Try Out JFT Basic A2</option>
+                        <option value="toFG">Try Out J.TEST F-G</option>
+                        <option value="toDE">Try Out J.TEST D-E</option>
+                        <option value="absensi">Absensi (per cabang)</option>
+                        <option value="raporN5">Raport N5 (per cabang)</option>
+                        <option value="raporN4">Raport N4 (per cabang)</option>
                     </select>
                 </div>
                 <div class="col-md-4">
                     <button class="btn btn-primary btn-lg w-100" onclick="loadSelectedData()">Tampilkan Data</button>
                 </div>
             </div>
+            <div class="row mt-3" id="tabRow" style="display:none">
+                <div class="col-md-8">
+                    <label for="tabSelector" class="form-label mb-1">Tab / cabang</label>
+                    <select id="tabSelector" class="form-select" onchange="loadSelectedData(this.value)"></select>
+                </div>
+            </div>
             <div class="alert alert-info mt-3 mb-0" role="alert" style="font-size: 0.9rem;">
-                <strong>Informasi:</strong> Data diambil langsung dari Google Sheets. Data <strong>Latihan Bab, Fukushuu, dan Mini Choukai 5-8</strong>
-                bersifat pribadi dan hanya bisa dibuka dengan <strong>PIN Panel Sensei</strong>.
+                <strong>Informasi:</strong> Semua data siswa bersifat pribadi dan hanya bisa dibuka dengan <strong>PIN Panel Sensei</strong>. Data diambil langsung dari database (Google Sheets) lewat server JNLC.
             </div>
         </div>
 
@@ -232,12 +212,13 @@
         let currentData = null;
         let currentHeaders = null;
 
-        function loadSelectedData() {
+        function loadSelectedData(tab) {
             const select = document.getElementById('sheetSelector');
-            const url = select.value;
+            const kunci = select.value;
+            if (typeof tab !== 'string') { tab = ''; document.getElementById('tabRow').style.display = 'none'; }
             const reportTitleName = select.options[select.selectedIndex].text;
 
-            if (!url) {
+            if (!kunci) {
                 alert('Silakan pilih salah satu data dari menu dropdown terlebih dahulu!');
                 return;
             }
@@ -263,9 +244,6 @@
                 myChart = null;
             }
 
-            // TAMBAHKAN CACHE BUSTER AGAR TIDAK LOAD TERLALU LAMA (MEMAKSA FETCH BARU DARI GOOGLE)
-            const noCacheUrl = url + '&t=' + new Date().getTime();
-
             const papaOpts = {
                 download: true,
                 header: true,
@@ -285,46 +263,66 @@
                 },
                 error: function (err) {
                     $('#table-head').html('<tr><td>Gagal memuat data.</td></tr>');
-                    alert('Gagal memuat data. Pastikan file Google Sheet Anda sudah di-share (dibagikan) ke publik.');
+                    alert('Gagal memuat data.');
                 }
             };
-            if (url.indexOf(SHEET_LATIHAN) >= 0) muatLatihan(papaOpts);   // data pribadi: lewat PIN Panel Sensei
-            else Papa.parse(noCacheUrl, papaOpts);
+            muatData(kunci, tab, papaOpts);   // semua data pribadi: lewat PIN Panel Sensei
         }
 
-        // Data latihan (sheet Hasil Fukushuu) tidak lagi dibagikan publik; diambil lewat Apps Script dengan PIN Panel Sensei.
-        const SHEET_LATIHAN = '1swdb62IDZ7dQUbIrrZagczKhqWY3PGTQZgVDWyfKamY';
+        // Data siswa tidak dibagikan publik; diambil lewat Apps Script JNLC dengan PIN Panel Sensei.
         const API_JNLC = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
-        function muatLatihan(opts) {
+        function muatData(kunci, tab, opts) {
             let pin = '';
             try { pin = sessionStorage.getItem('jnlc_panel_pin') || ''; } catch (e) {}
-            if (!pin) pin = (prompt('Data latihan siswa hanya untuk Sensei. Masukkan PIN Panel Sensei:') || '').trim();
+            if (!pin) pin = (prompt('Data siswa hanya untuk Sensei. Masukkan PIN Panel Sensei:') || '').trim();
             if (!pin) { $('#table-head').html('<tr><td>PIN Panel Sensei diperlukan untuk data ini.</td></tr>'); return; }
-            fetch(API_JNLC, { method: 'POST', body: JSON.stringify({ action: 'admin', pin: pin, op: 'dataLatihan' }) })
+            const body = kunci === 'latihan'
+                ? { action: 'admin', pin: pin, op: 'dataLatihan' }
+                : { action: 'admin', pin: pin, op: 'dataSheet', p: { kunci: kunci, tab: tab || '' } };
+            fetch(API_JNLC, { method: 'POST', body: JSON.stringify(body) })
                 .then(function (r) { return r.json(); })
                 .then(function (d) {
-                    if (!d || !d.ok) { try { sessionStorage.removeItem('jnlc_panel_pin'); } catch (e) {} throw new Error((d && d.pesan) || 'Gagal memuat data.'); }
+                    if (!d || !d.ok) {
+                        if (/PIN/i.test((d && d.pesan) || '')) { try { sessionStorage.removeItem('jnlc_panel_pin'); } catch (e) {} }
+                        throw new Error((d && d.pesan) || 'Gagal memuat data.');
+                    }
                     try { sessionStorage.setItem('jnlc_panel_pin', pin); } catch (e) {}
-                    const h = d.data.header;
+                    const tabs = d.data.tabs || [];
+                    if (tabs.length) {
+                        const sel = document.getElementById('tabSelector');
+                        sel.innerHTML = tabs.map(function (t) { return '<option>' + escHtml(t) + '</option>'; }).join('');
+                        sel.value = d.data.tab;
+                        document.getElementById('tabRow').style.display = '';
+                        const sumber = document.getElementById('sheetSelector');
+                        document.getElementById('report-title').innerText = 'Laporan Analisis: ' + sumber.options[sumber.selectedIndex].text + ' — ' + d.data.tab;
+                    }
+                    // header kosong/duplikat diberi nama unik agar kolom tidak hilang
+                    const seen = {};
+                    const h = d.data.header.map(function (k, i) {
+                        let n = String(k || '').trim() || ('Kolom ' + (i + 1));
+                        if (seen[n]) n = n + ' (' + (i + 1) + ')';
+                        seen[n] = true; return n;
+                    });
                     const data = d.data.rows.filter(function (r) { return r.some(function (x) { return String(x).trim(); }); })
-                        .map(function (r) { const o = {}; h.forEach(function (k, i) { if (k) o[k] = r[i]; }); return o; });
+                        .map(function (r) { const o = {}; h.forEach(function (k, i) { o[k] = r[i]; }); return o; });
                     opts.complete({ data: data });
                 })
-                .catch(function (e) { $('#table-head').html('<tr><td>' + e.message + '</td></tr>'); alert(e.message); });
+                .catch(function (e) { $('#table-head').html('<tr><td>' + escHtml(e.message) + '</td></tr>'); alert(e.message); });
         }
+        function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
         function displayData(data, headers) {
             $('#table-head').empty();
             $('#table-body').empty();
 
             let trHead = '<tr>';
-            headers.forEach(h => { trHead += `<th>${h}</th>`; });
+            headers.forEach(h => { trHead += `<th>${escHtml(h)}</th>`; });
             trHead += '</tr>';
             $('#table-head').append(trHead);
 
             data.forEach(row => {
                 let trBody = '<tr>';
-                headers.forEach(h => { trBody += `<td>${row[h] || '-'}</td>`; });
+                headers.forEach(h => { trBody += `<td>${escHtml(row[h] || '-')}</td>`; });
                 trBody += '</tr>';
                 $('#table-body').append(trBody);
             });
