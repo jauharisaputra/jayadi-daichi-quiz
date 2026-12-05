@@ -174,9 +174,9 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
         <div><button class="btn ghost" id="tnMuat">↻ Muat ulang</button></div>
       </div>
       <div class="hint" id="tnInfo"></div>
+      <div class="msg" id="msgTn"></div>
       <div class="scroll" style="max-height:620px;overflow-y:auto;margin-top:10px"><table id="tblTn"></table></div>
       <datalist id="dlRoster"></datalist>
-      <div class="msg" id="msgTn"></div>
     </div>
 
     <div data-p="akses" class="hidden">
@@ -431,17 +431,21 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
     } else {
       var cari = document.querySelector('[data-tn-cari="' + i + '"]').value.trim();
       var nis = cari ? (cari.split(' · ').pop() || '').trim() : document.querySelector('[data-tn-sel="' + i + '"]').value;
-      if (cari && !TN.roster.some(function (r) { return r[0] === nis; })) { pesan($('msgTn'), 'err', 'Pilih siswa dari daftar saran yang muncul saat mengetik.'); return; }
-      if (!nis) { pesan($('msgTn'), 'err', 'Pilih dulu siswa yang benar untuk "' + g.nama + '".'); return; }
+      var tandai = function (teks, el) {
+        el.style.outline = '2px solid #dc2626'; el.focus();
+        var asli = b.textContent; b.textContent = teks;
+        setTimeout(function () { b.textContent = asli; el.style.outline = ''; }, 2200);
+      };
+      if (cari && !TN.roster.some(function (r) { return r[0] === nis; })) { tandai('⚠️ Pilih dari daftar', document.querySelector('[data-tn-cari="' + i + '"]')); return; }
+      if (!nis) { tandai('⚠️ Pilih siswa dulu', document.querySelector('[data-tn-sel="' + i + '"]')); return; }
       p.nis = nis;
     }
-    b.disabled = true;
-    pesan($('msgTn'), 'wait', 'Menyimpan…');
+    b.disabled = true; b.textContent = '⏳ Menyimpan…';
     panggil('tautkan', p).then(function (r) {
       g.selesai = true; tampilTautkan();
       pesan($('msgTn'), 'ok', r.abaikan ? ('"' + g.nama + '" diabaikan (' + r.baris + ' hasil).')
         : (r.baris + ' hasil "' + g.nama + '" ditautkan ke ' + r.siswa + ' (' + r.kelas + '). Nilai Tugas ikut diperbarui pada pembaruan otomatis berikutnya.'));
-    }).catch(function (e2) { b.disabled = false; pesan($('msgTn'), 'err', e2.message); });
+    }).catch(function (e2) { b.disabled = false; b.textContent = b.dataset.tn === 'abaikan' ? 'Abaikan' : '🔗 Tautkan'; pesan($('msgTn'), 'err', e2.message); $('msgTn').scrollIntoView({ block: 'nearest' }); });
   });
 
   // ---------- Akses Rapor ----------
