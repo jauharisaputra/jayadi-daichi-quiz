@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halaman tidak ditemukan — Jayadi Nihongo Learning Center</title>
+<base href="/jayadi-daichi-quiz/">
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.card{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(15,23,42,.08);border-top:5px solid #ff9800;max-width:520px;width:100%;padding:30px 28px;text-align:center}
+h1{font-size:1.4rem;margin:12px 0 6px}p{color:#475569;line-height:1.55;margin:8px 0}
+.btn{display:inline-block;margin:8px 4px 0;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;background:#ff9800;color:#fff}
+.btn.g{background:#fff;color:#0f172a;border:1.5px solid #e2e8f0}
+img{height:44px}.small{font-size:.85rem;color:#94a3b8;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="logo/logo_jgec_new.png" alt="JGEC">
+  <h1 id="judul">Halaman tidak ditemukan</h1>
+  <p id="isi">Alamat yang Anda buka tidak ada. Silakan pilih kuis dari Menu Utama.</p>
+  <a class="btn" href="index.html">⬅ Menu Utama</a>
+  <a class="btn g" id="arsip" href="#" style="display:none">Buka versi arsip</a>
+  <div class="small">Jayadi Nihongo Learning Center</div>
+</div>
+<script>
+  // Halaman versi lama yang dipindah ke folder arsip/ (lihat arsip/ di repo)
+  var ARSIP = ["choukai.html", "choukai2.html", "choukai3.html", "choukai4.html", "choukai5.html", "choukai6.html", "choukai7.html", "choukai8.html", "choukai9.html", "choukai10.html", "choukai11.html", "choukai12.html", "choukai13.html", "choukai15_backup.html", "choukai177.html", "kuis_bab38.html", "percobaan.html", "to-n4.html", "to-n4a.html", "to-n4b.html", "to-n4c.html", "to-n4d.html", "to-n4e.html", "ton4-v2.html", "ton4bam.html", "ton4f.html", "ton4h.html", "ton4h_backup.html", "ton4v1.html", "ton4v2.html", "rapor1.html", "rapor2.html", "rapor3.html", "rapor4.html", "rapor5.html", "fukushuu-1-4 copy.html"];
+  var nama = decodeURIComponent(location.pathname.split('/').pop() || '');
+  if (ARSIP.indexOf(nama) >= 0) {
+    document.getElementById('judul').textContent = 'Halaman ini versi lama';
+    document.getElementById('isi').innerHTML = '<b>' + nama.replace(/[<>&]/g, '') + '</b> sudah tidak dipakai dan dipindah ke arsip. ' +
+      'Untuk kuis, Try Out, dan Choukai yang berlaku, buka <b>Menu Utama</b>. Sensei yang memerlukan versi lama bisa membuka salinannya di arsip.';
+    var a = document.getElementById('arsip'); a.href = 'arsip/' + encodeURIComponent(nama); a.style.display = 'inline-block';
+  }
+</script>
+</body>
+</html>
