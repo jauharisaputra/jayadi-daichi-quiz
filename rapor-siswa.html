@@ -262,6 +262,7 @@ function pesanPengingat(s) {
   if (s.belum.length) baris.push('📚 Kuis yang belum dikerjakan: ' + s.belum.slice(0, 5).map(b => 'Bab ' + b).join(', ') + (s.belum.length > 5 ? ' (+' + (s.belum.length - 5) + ' lagi)' : '') +
     '\n' + s.belum.slice(0, 3).map(b => '   ' + WEB_JNLC + 'bab' + b + '.html').join('\n'));
   if (s.rendah.length) baris.push('🔁 Nilai masih di bawah 70 (boleh diulang): ' + s.rendah.slice(0, 5).join(', '));
+  if (s.jft) baris.push('🎌 Try Out JFT Basic A2: skor terbaik ' + s.jft.terbaik + '/250' + (s.jft.lulus ? ' — sudah lulus (≥ 200). Mantap!' : ' — batas lulus 200, ayo coba lagi!'));
   if (s.tanda.absen) baris.push('🗓️ Kehadiran kamu ' + (s.hadir === null ? '-' : s.hadir + '%') + (s.alpaBeruntun >= 2 ? ' dan sudah ' + s.alpaBeruntun + ' kali berturut-turut tidak hadir' : '') + '. Usahakan hadir di pertemuan berikutnya ya.');
   return 'Halo ' + s.nama + ', ini pengingat dari Sensei (Jayadi Nihongo Learning Center) 🙏\n\n' + (baris.length ? baris.join('\n\n') : 'Terima kasih sudah rajin belajar, pertahankan ya!') +
     '\n\n📈 Pantau perkembanganmu di Progres Saya:\n' + WEB_JNLC + 'progres-saya.html\n\n頑張ってください！ Semangat!';
@@ -272,7 +273,7 @@ function tampilPantau() {
   const L = d.siswa.filter(s => PT_FILTER === 'semua' ? true : PT_FILTER === 'perlu' ? perlu(s) : s.tanda[PT_FILTER]);
   const babInfo = d.babAkhir ? 'Bab terakhir kelas: <b>' + d.babAkhir + '</b> ' + (d.sumberBab === 'absensi' ? '(dari Progres Bab di Absensi)' : '(perkiraan: bab yang sudah dicapai separuh kelas)') : 'Bab terakhir kelas belum diketahui';
   box.innerHTML = `<h4>📊 Pantauan ${esc(d.kelas)} · ${esc(d.level)} <span class="hint" style="font-weight:400">(${esc(d.tab)})</span></h4>
-    <div class="hint" style="margin:0">${babInfo}. Kehadiran dari sheet Absensi; nilai dari kuis & Fukushuu (skor terbaik).</div>
+    <div class="hint" style="margin:0">${babInfo}. Kehadiran dari sheet Absensi; nilai dari kuis & Fukushuu (skor terbaik); JFT = skor terbaik Try Out JFT Basic A2 (hanya pantauan, tidak masuk rapor).</div>
     <div class="ptab">
       <button data-pf="perlu" class="${PT_FILTER === 'perlu' ? 'on' : ''}">Perlu diingatkan (${np})</button>
       <button data-pf="belumKuis" class="${PT_FILTER === 'belumKuis' ? 'on' : ''}">Belum kuis bab terakhir (${c('belumKuis')})</button>
@@ -280,20 +281,21 @@ function tampilPantau() {
       <button data-pf="absen" class="${PT_FILTER === 'absen' ? 'on' : ''}">Sering absen (${c('absen')})</button>
       <button data-pf="semua" class="${PT_FILTER === 'semua' ? 'on' : ''}">Semua (${n})</button>
     </div>
-    ${L.length ? `<table><tr><th>Nama</th><th>Kuis sampai bab ${d.babAkhir || '-'}</th><th>Nilai</th><th>Kehadiran</th><th>Perlu</th><th>Ingatkan</th></tr>${L.map(s => {
+    ${L.length ? `<table><tr><th>Nama</th><th>Kuis sampai bab ${d.babAkhir || '-'}</th><th>Nilai</th><th>Kehadiran</th><th>JFT</th><th>Perlu</th><th>Ingatkan</th></tr>${L.map(s => {
       const i = d.siswa.indexOf(s);
       const tg = [s.tanda.belumKuis ? '<span class="tg k">belum kuis</span>' : '', s.tanda.rendah ? '<span class="tg r">nilai rendah</span>' : '', s.tanda.absen ? '<span class="tg a">absen</span>' : ''].join('') || '<span class="tg ok">aman</span>';
       return `<tr><td><b>${esc(s.nama)}</b><div class="hint" style="margin:0">${esc(s.nis || 'tanpa NIS')}</div></td>
         <td>${s.kuisSelesai}/${s.kuisTarget}${s.belum.length ? '<div class="hint" style="margin:0">belum: ' + esc(s.belum.slice(0, 6).join(', ')) + (s.belum.length > 6 ? '…' : '') + '</div>' : ''}</td>
         <td>${s.rata === null ? '–' : 'rata ' + fmt(s.rata)}${s.rendah.length ? '<div class="hint" style="margin:0">&lt;70: ' + esc(s.rendah.slice(0, 4).join(', ')) + '</div>' : ''}</td>
         <td>${s.hadir === null ? '–' : fmt(s.hadir) + '%'}${s.alpaBeruntun >= 2 ? '<div class="hint" style="margin:0">' + s.alpaBeruntun + '× alpa berturut</div>' : ''}</td>
+        <td>${s.jft ? '<b>' + s.jft.terbaik + '</b>/250 ' + (s.jft.lulus ? '✅' : '') + '<div class="hint" style="margin:0">' + s.jft.kali + '× · ' + esc(s.jft.terakhir || '') + '</div>' : '–'}</td>
         <td>${tg}</td>
         <td style="white-space:nowrap"><button type="button" class="mini" data-pt="salin" data-i="${i}">📋 Salin</button><button type="button" class="mini wa" data-pt="wa" data-i="${i}">WhatsApp</button></td></tr>`;
     }).join('')}</table>` : '<div class="hint">Tidak ada siswa di kategori ini. 🎉</div>'}`;
   box.style.display = '';
 }
 $('#t-pantau-btn').onclick = () => busy($('#t-pantau-btn'), async () => {
-  msg('Menyusun pantauan kelas… (bisa 20–40 detik)', 'ok');
+  msg('Menyusun pantauan kelas… (beberapa detik)', 'ok');
   PT = await api({ action: 'pantau', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
   PT_FILTER = PT.siswa.some(perlu) ? 'perlu' : 'semua';
   tampilPantau();
@@ -545,8 +547,8 @@ function demo(p) {
   if (p.action === 'classes') return { ok: true, user: { nama: 'Sensei Contoh' }, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
   if (p.action === 'tanpaNis') return { ok: true, siswa: [{ level: p.level, tab: 'Online', row: 99, nama: 'Siswa Contoh Empat', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', cabang: 'Online', dinilai: false }] };
   if (p.action === 'pantau') return { ok: true, level: p.level, kelas: 'Kelas Contoh', tab: 'Online', sensei: 'Sensei Contoh', babAkhir: 8, sumberBab: 'absensi', progresBab: 'Bab 8', siswa: [
-    { nama: 'Siswa Contoh Satu', nis: 'CONTOH-0001', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 92, rata: 88.5, rendah: [], hadir: 100, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], tanda: { belumKuis: false, rendah: false, absen: false } },
-    { nama: 'Siswa Contoh Dua', nis: 'CONTOH-0002', dinilai: false, kuisSelesai: 5, kuisTarget: 8, belum: [6, 7, 8], nilaiAkhir: null, rata: 72, rendah: ['Bab 4'], hadir: 66.7, totalPertemuan: 12, alpaBeruntun: 2, terakhir: [], tanda: { belumKuis: true, rendah: false, absen: true } },
+    { nama: 'Siswa Contoh Satu', nis: 'CONTOH-0001', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 92, rata: 88.5, rendah: [], hadir: 100, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], jft: { terbaik: 215, kali: 2, terakhir: '2026-11-28', lulus: true }, tanda: { belumKuis: false, rendah: false, absen: false } },
+    { nama: 'Siswa Contoh Dua', nis: 'CONTOH-0002', dinilai: false, kuisSelesai: 5, kuisTarget: 8, belum: [6, 7, 8], nilaiAkhir: null, rata: 72, rendah: ['Bab 4'], hadir: 66.7, totalPertemuan: 12, alpaBeruntun: 2, terakhir: [], jft: { terbaik: 170, kali: 1, terakhir: '2026-11-20', lulus: false }, tanda: { belumKuis: true, rendah: true, absen: true } },
     { nama: 'Siswa Contoh Tiga', nis: 'CONTOH-0003', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 55, rata: 61, rendah: ['Bab 3', 'Bab 8'], hadir: 91.7, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], tanda: { belumKuis: false, rendah: true, absen: false } }] };
   if (p.action === 'isiNis') return { ok: true, nis: String(p.nis).toUpperCase(), kode: 'CONTOH04', nama: p.nama, kelas: 'Kelas Contoh' };
   if (p.action === 'class') return { ok: true, meta, students: S.map((s, i) => ({ ...s, kodeAkses: 'CONTOH0' + (i + 1) })) };
