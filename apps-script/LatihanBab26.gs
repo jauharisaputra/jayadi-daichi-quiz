@@ -116,7 +116,8 @@ function normalizeBab26_(answer) {
 }
 
 function getKeyBab26_() {
-  const raw = PropertiesService.getScriptProperties().getProperty('BAB26_KEYS');
+  const stored = PropertiesService.getScriptProperties().getProperty('BAB26_KEYS');
+  const raw = stored && stored.includes('§') ? stored.replace(/§/g, '\n').replace(/~/g, '\t') : stored;
   if (!raw) throw new Error('Missing keys');
   const rows = raw.trim().split(/\r?\n/).filter(line => /^\d+\t/.test(line));
   const key = rows.map((line, i) => {
