@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Tugas Harian Bab 26 | Jayadi Nihongo</title>
+  <link rel="icon" href="logo/logo_jgec_new.png">
+  <style>
+    :root{color-scheme:light;--ink:#172d2d;--muted:#4c6260;--line:#d6e3df;--green:#125a50;--light:#e5f2ee;--paper:#fafbf7}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans CJK JP",sans-serif}
+    header{border-bottom:1px solid var(--line);background:#fff}
+    header nav,main{width:min(980px,calc(100% - 32px));margin:auto}
+    header nav{padding:14px 0}
+    a{color:var(--green);text-underline-offset:3px}
+    main{padding:32px 0 60px}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(30px,5vw,48px);line-height:1.13;letter-spacing:-.035em}
+    h2{font-size:24px;line-height:1.25}
+    h3{font-size:17px}
+    p+p{margin-top:8px}
+    .hero{background:#164b44;color:white;padding:clamp(20px,5vw,44px);border-radius:20px;display:grid;gap:12px}
+    .hero p{color:#dfefea}
+    .hero .topics{line-height:1.8;overflow-wrap:anywhere}
+    .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,28px);margin-top:18px}
+    .panel > * + *{margin-top:13px}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    label{display:block;font-weight:600}
+    input,textarea{display:block;width:100%;border:1px solid #aabdb9;padding:10px 12px;border-radius:9px;font:inherit;color:inherit;background:#fff}
+    textarea{resize:vertical;min-height:76px}
+    input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #207a6d;outline-offset:2px}
+    button{font:inherit;font-weight:700;color:white;background:var(--green);border:1px solid var(--green);border-radius:9px;padding:10px 14px;cursor:pointer}
+    button.secondary{color:var(--green);background:white}
+    button:disabled{opacity:.58;cursor:default}
+    .hint{color:var(--muted);font-size:.93rem}
+    .status{margin:12px 0}
+    .status:empty{display:none}
+    .status.error{color:#9a312b}
+    .toolbar{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin-top:16px}
+    .toolbar-row,.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+    .timer{font-variant-numeric:tabular-nums;font-weight:800;background:var(--light);padding:4px 10px;border-radius:7px}
+    .timer.urgent{background:#fae9e6;color:#992e28}
+    progress{width:100%;height:10px;accent-color:var(--green);display:block;margin-top:7px}
+    #bagian{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+    #bagian button[aria-current="step"]{color:white;background:var(--green)}
+    .section+.section{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+    .section>p{margin-top:5px}
+    .question{margin-top:14px;padding-top:12px;border-top:1px solid #ecf2ef}
+    .question label{display:grid;grid-template-columns:2.3rem 1fr;gap:4px;align-items:baseline}
+    .question input,.question textarea{margin-top:6px}
+    .question .number{color:var(--green)}
+    .question input{max-width:420px}
+    .actions{margin-top:16px}
+    .actions button:last-child{margin-left:auto}
+    #hasil h2{scroll-margin-top:20px}
+    [hidden]{display:none!important}
+    @media(max-width:530px){.fields{grid-template-columns:1fr}main{padding-top:16px}.question label{grid-template-columns:1.8rem 1fr}}
+  </style>
+</head>
+<body>
+  <header><nav><a href="index.html">← Menu Utama</a></nav></header>
+  <main>
+    <section class="hero">
+      <h1>Tugas Harian Bab 26</h1>
+      <p>Daichi N4 · 73 soal isian · 90 menit</p>
+      <p class="topics" lang="ja">～とき　／　～なければなりません　／　どう＋動詞　／　よかったら～</p>
+    </section>
+
+    <form class="panel" id="mulai" data-api="">
+      <h2>Sebelum mengerjakan</h2>
+      <p>Tulis jawaban dengan hiragana atau kanji. Gunakan bahasa Indonesia jika soal meminta terjemahan ke bahasa Indonesia.</p>
+      <p>Waktu mulai saat tombol ditekan dan terus berjalan saat halaman ditutup. Kirim jawaban sebelum waktu habis. Setiap NIS memiliki satu percobaan.</p>
+      <p class="hint">Nilai tugas 80–100 dihitung dari jumlah jawaban benar. Terjemahan atau kalimat yang perlu diperiksa Sensei akan menunda nilai final.</p>
+      <div class="fields">
+        <label>NIS <input name="nis" autocomplete="username" maxlength="64" required></label>
+        <label>Kode Akses <input name="kode" type="password" autocomplete="current-password" maxlength="32" required></label>
+      </div>
+      <p class="hint">Gunakan NIS dan Kode Akses dari Rapor Saya (N4).</p>
+      <button id="start" type="submit" disabled>Mulai atau lanjutkan</button>
+      <noscript><p>Aktifkan JavaScript untuk mengerjakan tugas.</p></noscript>
+    </form>
+
+    <section id="latihan" hidden>
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <span id="progressText"></span>
+          <span class="timer" id="timer" role="timer" aria-label="Sisa waktu"></span>
+        </div>
+        <progress id="progress" max="73" value="0" aria-label="Jumlah jawaban terisi"></progress>
+      </div>
+      <nav id="bagian" aria-label="Bagian soal"></nav>
+      <div id="soal" class="panel"></div>
+      <div class="actions">
+        <button type="button" class="secondary" id="prev">Bagian sebelumnya</button>
+        <button type="button" class="secondary" id="next">Bagian berikutnya</button>
+        <button type="button" id="submit">Kirim jawaban</button>
+      </div>
+    </section>
+    <p class="status" id="pesan" role="status"></p>
+
+    <section class="panel" id="hasil" hidden>
+      <h2 id="resultTitle" tabindex="-1"></h2>
+      <p id="resultText"></p>
+      <button type="button" class="secondary" id="refresh" hidden>Perbarui nilai</button>
+      <a href="index.html">Kembali ke Menu Utama</a>
+    </section>
+  </main>
+  <script>
+    'use strict';
+
+    const get = id => document.getElementById(id);
+    const startForm = get('mulai');
+    const endpoint = startForm.dataset.api;
+    const storageKey = 'jnlc-tugas-harian-bab26-v1';
+    const labels = ['I', 'II', 'III', 'IV', 'V'];
+    let groups;
+    let session;
+    let answers = Array(73).fill('');
+    let section = 0;
+    let deadline = 0;
+    let ticker;
+    let submitting = false;
+
+    function message(text, error = false) {
+      get('pesan').textContent = text;
+      get('pesan').classList.toggle('error', error);
+    }
+
+    function savedSession() {
+      try { return JSON.parse(sessionStorage.getItem(storageKey)); }
+      catch (_) { return null; }
+    }
+
+    function save() {
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ token: session, answers })); }
+      catch (_) { /* Latihan tetap berjalan jika penyimpanan browser dibatasi. */ }
+    }
+
+    async function api(data) {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!response.ok) throw new Error('Koneksi terputus. Coba lagi.');
+      const result = await response.json();
+      if (!result.ok) throw new Error(result.message || 'Permintaan gagal.');
+      return result;
+    }
+
+    function updateProgress() {
+      const answered = answers.filter(value => value.trim()).length;
+      get('progress').value = answered;
+      get('progressText').textContent = answered + ' dari 73 terisi';
+      get('submit').disabled = answered === 0 || submitting;
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function showSection(index, focus = false) {
+      section = index;
+      const group = groups[index];
+      const title = element('h2', labels[index] + ' · ' + group.title);
+      title.tabIndex = -1;
+      get('soal').replaceChildren(title);
+      group.sections.forEach(subsection => {
+        const block = element('section', undefined, 'section');
+        block.append(element('h3', subsection.title));
+        subsection.help.forEach(text => block.append(element('p', text, 'hint')));
+        subsection.questions.forEach(question => {
+          const item = element('div', undefined, 'question');
+          const label = element('label');
+          const field = element(question.type === 'short' ? 'input' : 'textarea');
+          const prompt = element('span', question.prompt);
+          if (/^[\u3000-\u9fff～〔（]/u.test(question.prompt)) prompt.lang = 'ja';
+          label.append(element('span', String(question.id) + '.', 'number'), prompt);
+          label.htmlFor = field.id = 'jawaban-' + question.id;
+          field.maxLength = 500;
+          field.value = answers[question.id - 1];
+          field.spellcheck = false;
+          field.addEventListener('input', () => {
+            answers[question.id - 1] = field.value;
+            updateProgress();
+            save();
+          });
+          item.append(label, field);
+          block.append(item);
+        });
+        get('soal').append(block);
+      });
+      [...get('bagian').children].forEach((button, i) => {
+        if (i === index) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+      get('prev').hidden = index === 0;
+      get('next').hidden = index === groups.length - 1;
+      if (focus) {
+        get('bagian').scrollIntoView({ block: 'center' });
+        title.focus({ preventScroll: true });
+      }
+    }
+
+    function showResult(result) {
+      clearInterval(ticker);
+      startForm.hidden = true;
+      get('latihan').hidden = true;
+      get('hasil').hidden = false;
+      answers.fill('');
+      save();
+      const submitted = result.status === 'submitted';
+      get('refresh').hidden = !submitted;
+      get('resultTitle').textContent = submitted ? 'Jawaban tersimpan' : 'Waktu habis';
+      get('resultText').textContent = !submitted
+        ? 'Sesi 90 menit berakhir sebelum server menerima kiriman.'
+        : result.pending
+          ? result.correct + ' jawaban terverifikasi benar. ' + result.pending + ' jawaban menunggu pemeriksaan Sensei.'
+          : 'Benar ' + result.correct + ' dari 73. Ketepatan ' + format(result.accuracy) + '%. Nilai tugas harian ' + format(result.score) + '.';
+      get('resultTitle').focus();
+    }
+
+    function format(number) {
+      return Number(number).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+
+    function tick() {
+      const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+      get('timer').textContent = minutes + ':' + String(seconds % 60).padStart(2, '0');
+      get('timer').classList.toggle('urgent', seconds <= 300);
+      if (seconds === 0 && !submitting) showResult({ status: 'expired' });
+    }
+
+    function display(result) {
+      session = result.token;
+      message('');
+      if (result.status !== 'active') {
+        showResult(result);
+        return;
+      }
+      deadline = performance.now() + Math.max(0, result.deadline - result.serverNow);
+      startForm.hidden = true;
+      get('hasil').hidden = true;
+      get('latihan').hidden = false;
+      save();
+      showSection(section);
+      updateProgress();
+      clearInterval(ticker);
+      ticker = setInterval(tick, 250);
+      tick();
+    }
+
+    async function resume(existing) {
+      const result = await api({ action: 'status', token: existing.token });
+      if (Array.isArray(existing.answers) && existing.answers.length === answers.length) answers = existing.answers;
+      display(result);
+    }
+
+    startForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      get('start').disabled = true;
+      message('Memverifikasi identitas…');
+      try {
+        const credentials = new FormData(startForm);
+          const result = await api({ action: 'start', nis: credentials.get('nis'), kode: credentials.get('kode') });
+        const existing = savedSession();
+        answers = existing && existing.token === result.token &&
+          Array.isArray(existing.answers) && existing.answers.length === 73
+          ? existing.answers : Array(73).fill('');
+        startForm.elements.kode.value = '';
+        display(result);
+      } catch (error) {
+        message(error.message, true);
+      } finally {
+        get('start').disabled = false;
+      }
+    });
+
+    get('prev').onclick = () => showSection(section - 1, true);
+    get('next').onclick = () => showSection(section + 1, true);
+    get('submit').onclick = async () => {
+      const remaining = answers.filter(value => !value.trim()).length;
+      const warning = remaining ? remaining + ' jawaban masih kosong. ' : '';
+      if (!window.confirm(warning + 'Kirim jawaban akhir?')) return;
+      if (performance.now() >= deadline) {
+        tick();
+        return;
+      }
+      submitting = true;
+      updateProgress();
+      message('Mengirim jawaban…');
+      try { display(await api({ action: 'submit', token: session, answers })); }
+      catch (error) {
+        message(error.message + ' Coba kirim ulang untuk memeriksa status.', true);
+      } finally {
+        submitting = false;
+        updateProgress();
+      }
+    };
+
+    get('refresh').onclick = async () => {
+      get('refresh').disabled = true;
+      try { display(await api({ action: 'status', token: session })); }
+      catch (error) { message(error.message, true); }
+      finally { get('refresh').disabled = false; }
+    };
+
+    async function boot() {
+      try {
+        const response = await fetch('latihan-bab26-soal.json');
+        if (!response.ok) throw new Error('Soal belum bisa dimuat. Muat ulang halaman.');
+        groups = await response.json();
+        groups.forEach((group, index) => {
+          const button = element('button', 'Bagian ' + labels[index], 'secondary');
+          button.type = 'button';
+          button.onclick = () => showSection(index, true);
+          get('bagian').append(button);
+        });
+        if (!endpoint) {
+          message('Tugas Harian Bab 26 belum dibuka.');
+          return;
+        }
+        get('start').disabled = false;
+        const existing = savedSession();
+        if (existing && existing.token) {
+          get('start').disabled = true;
+          try { await resume(existing); }
+          finally { get('start').disabled = false; }
+        }
+      } catch (error) {
+        message(error.message, true);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
