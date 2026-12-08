@@ -53,8 +53,8 @@ function doPost(e) {
     const grades = markBab26_(answers, getKeyBab26_());
     const range = columnBab26_(GRADES_BAB26 + 1) + rowNumber + ':' +
       columnBab26_(GRADES_BAB26 + COUNT_BAB26) + rowNumber;
-    const accuracy = '=IF(COUNT(' + range + ')<73,"",ROUND(100*SUM(' + range + ')/73,2))';
-    const score = '=IF(COUNT(' + range + ')<73,"",ROUND(80+20*SUM(' + range + ')/73,2))';
+    const accuracy = '=IF(COUNTIF(' + range + ',0)+COUNTIF(' + range + ',1)<73,"",ROUND(100*COUNTIF(' + range + ',1)/73,2))';
+    const score = '=IF(COUNTIF(' + range + ',0)+COUNTIF(' + range + ',1)<73,"",ROUND(80+20*COUNTIF(' + range + ',1)/73,2))';
     sheet.getRange(rowNumber, 7, 1, 3 + COUNT_BAB26 * 2).setValues([[
       new Date(received), accuracy, score, ...answers.map(safeBab26_), ...grades
     ]]);
@@ -185,26 +185,23 @@ function sheetBab26_() {
 function setupBab26() {
   getKeyBab26_();
   const properties = PropertiesService.getScriptProperties();
-  if (properties.getProperty('BAB26_SHEET_ID')) return sheetBab26_().getParent().getUrl();
-  const spreadsheet = SpreadsheetApp.create('JNLC · Nilai Tugas Harian Bab 26', 1000, GRADES_BAB26 + COUNT_BAB26);
+  const savedId = properties.getProperty('BAB26_SHEET_ID');
+  const spreadsheet = savedId ? SpreadsheetApp.openById(savedId)
+    : SpreadsheetApp.create('JNLC · Nilai Tugas Harian Bab 26', 1000, GRADES_BAB26 + COUNT_BAB26);
+  properties.setProperty('BAB26_SHEET_ID', spreadsheet.getId());
+  spreadsheet.setSpreadsheetLocale('en_US');
   spreadsheet.setSpreadsheetTimeZone('Asia/Jakarta');
-  const sheet = spreadsheet.getSheets()[0].setName('Tugas Harian Bab 26');
+  const sheet = spreadsheet.getSheetByName('Tugas Harian Bab 26') || spreadsheet.getSheets()[0].setName('Tugas Harian Bab 26');
   const numbers = Array.from({ length: COUNT_BAB26 }, (_, i) => i + 1);
   const headers = ['NIS', 'Nama', 'Kelas', 'Token sesi', 'Mulai', 'Batas waktu', 'Submit',
     'Ketepatan (%)', 'Nilai tugas', ...numbers.map(i => 'Jawaban ' + i), ...numbers.map(i => 'Periksa ' + i)];
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#def1ed');
   sheet.getRange('E:G').setNumberFormat('dd/MM/yyyy HH:mm:ss');
   sheet.getRange('H:I').setNumberFormat('0.00');
-  const reviewCell = columnBab26_(GRADES_BAB26 + 1) + '2';
-  const validMark = '=OR(' + reviewCell + '="Periksa",AND(ISNUMBER(' + reviewCell +
-    '),OR(' + reviewCell + '=0,' + reviewCell + '=1)))';
-  const validation = SpreadsheetApp.newDataValidation().requireFormulaSatisfied(validMark)
-    .setAllowInvalid(false).setHelpText('Masukkan 1 jika benar atau 0 jika salah.').build();
-  sheet.getRange(2, GRADES_BAB26 + 1, sheet.getMaxRows() - 1, COUNT_BAB26).setDataValidation(validation);
   sheet.setFrozenRows(1);
   sheet.setFrozenColumns(3);
   sheet.hideColumns(4);
-  properties.setProperty('BAB26_SHEET_ID', spreadsheet.getId());
+  SpreadsheetApp.flush();
   console.log(spreadsheet.getUrl());
   return spreadsheet.getUrl();
 }
