@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lapor Hasil JFT — Jayadi Nihongo Learning Center</title>
+  <link rel="icon" href="logo/logo_jgec_new.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #0f172a;
+      --slate: #475569;
+      --line: #e2e8f0;
+      --orange: #ff9800;
+      --orange-dark: #865100;
+      --green: #176744;
+      --red: #9b252b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--navy);
+      font: 1rem/1.5 Nunito, "Segoe UI", system-ui, sans-serif;
+      background: #f8fafc;
+      background-image: linear-gradient(rgba(15, 23, 42, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, .035) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #b76a00; outline-offset: 3px; }
+    .topnav {
+      background: #fff;
+      border-top: 5px solid var(--orange);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, .08);
+    }
+    .nav-content, main { width: min(100% - 32px, 800px); margin-inline: auto; }
+    .nav-content {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-content img { display: block; width: auto; height: 40px; }
+    .nav-content a:last-child {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--navy);
+      font-weight: 800;
+      text-decoration: none;
+    }
+    main { padding: clamp(25px, 5vw, 52px) 0 54px; }
+    h1, h2, legend { font-family: Satoshi, Nunito, system-ui, sans-serif; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 7vw, 3.25rem); line-height: 1.12; letter-spacing: -.04em; }
+    h1 span { color: var(--orange-dark); }
+    .intro { margin: 10px 0 22px; color: var(--slate); }
+    form, .confirmation {
+      padding: clamp(17px, 4vw, 30px);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--orange);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    }
+    h2 { margin: 0; font-size: 1.2rem; }
+    .hint { margin: 5px 0 0; color: var(--slate); font-size: .9rem; }
+    .credentials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    fieldset { border: 0; padding: 0; min-width: 0; margin: 24px 0 0; }
+    legend, .label { display: block; margin-bottom: 8px; font-weight: 800; }
+    legend { padding: 0; font-size: 1.08rem; }
+    input, button { font: inherit; }
+    .text-input {
+      display: block;
+      width: 100%;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--navy);
+    }
+    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 13px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .choice:has(:checked) { border-color: var(--orange-dark); background: #fff6e5; }
+    .choice input { margin: 0; accent-color: var(--orange-dark); }
+    .attempts { max-width: 205px; }
+    .section { margin-top: 18px; }
+    .evidence {
+      padding: 15px;
+      background: #fff9ed;
+      border: 1px dashed #be8533;
+      border-radius: 14px;
+    }
+    .evidence input { display: block; width: 100%; }
+    .action {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 11px 21px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .action:disabled { opacity: .6; cursor: wait; }
+    .message { margin: 12px 0 0; color: var(--slate); }
+    .message:empty { display: none; }
+    .message.error { color: var(--red); }
+    .confirmation h2 { color: var(--green); }
+    .confirmation a { color: #214f79; }
+    @media (max-width: 525px) {
+      .credentials, .choices { grid-template-columns: 1fr; }
+      .action { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <nav class="nav-content" aria-label="Navigasi utama">
+      <a href="index.html"><img src="logo/logo_jgec_new.png" alt="Jayadi Nihongo Learning Center"></a>
+      <a href="index.html">← Menu Utama</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Lapor Hasil <span>JFT</span></h1>
+    <p class="intro">Laporkan hasil ujian resmi JFT-Basic agar Sensei dapat melihatnya di Raport N4.</p>
+    <form id="laporan" data-api="https://script.google.com/macros/s/AKfycbyOsPNK7xwj5_cxHIENbvRe8Yyisd4jOcHZPBnY_X1RODzDC34L_6sqxjOMv4fBzhTfJg/exec" method="post" autocomplete="on">
+      <h2>Identitas siswa</h2>
+      <p class="hint" id="petunjuk-akses">Gunakan NIS dan Kode Akses yang sama dengan Rapor Saya.</p>
+      <div class="credentials" aria-describedby="petunjuk-akses">
+        <label><span class="label">NIS</span><input class="text-input" name="nis" maxlength="64" autocomplete="username" required></label>
+        <label><span class="label">Kode Akses</span><input class="text-input" name="kode" type="password" maxlength="32" autocomplete="current-password" required></label>
+      </div>
+
+      <fieldset>
+        <legend>Status JFT</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="status" value="LULUS UJIAN" required> Lulus Ujian</label>
+          <label class="choice"><input type="radio" name="status" value="GAGAL UJIAN"> Gagal Ujian</label>
+          <label class="choice"><input type="radio" name="status" value="BELUM UJIAN"> Belum Ujian</label>
+        </div>
+      </fieldset>
+      <div class="section">
+        <label class="label" for="jumlah">Jumlah ujian yang sudah diikuti</label>
+        <input class="text-input attempts" id="jumlah" name="jumlah" type="number" inputmode="numeric" min="1" step="1" aria-describedby="petunjuk-jumlah" required>
+        <p class="hint" id="petunjuk-jumlah">Hitung semua percobaan ujian resmi, termasuk ujian terakhir.</p>
+      </div>
+      <div class="section evidence" id="bukti-area" hidden>
+        <label class="label" for="bukti">Sertifikat atau tangkapan layar hasil</label>
+        <input id="bukti" name="bukti" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" aria-describedby="petunjuk-bukti" disabled>
+        <p class="hint" id="petunjuk-bukti">Satu file PDF, JPG, PNG, atau WebP, maksimal 10 MB.</p>
+      </div>
+
+      <button class="action" type="submit" disabled>Kirim laporan JFT</button>
+      <p class="message" id="pesan" role="status" aria-live="polite"></p>
+      <noscript><p>Aktifkan JavaScript untuk mengirim laporan JFT.</p></noscript>
+    </form>
+    <section class="confirmation" id="selesai" tabindex="-1" hidden>
+      <h2>Laporan JFT tersimpan</h2>
+      <p>Sensei dapat memeriksanya di Raport N4.</p>
+      <a href="index.html">Kembali ke Menu Utama</a>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById('laporan');
+    const jumlah = form.elements.jumlah;
+    const bukti = form.elements.bukti;
+    const upload = document.getElementById('bukti-area');
+    const pesan = document.getElementById('pesan');
+    const tombol = form.querySelector('button[type=submit]');
+    let idLaporan = '';
+
+    function aturIsian() {
+      const status = form.elements.status.value;
+      const belum = status === 'BELUM UJIAN';
+      if (belum) jumlah.value = '0';
+      else if (jumlah.value === '0') jumlah.value = '';
+      jumlah.readOnly = belum;
+      jumlah.min = belum ? '0' : '1';
+      upload.hidden = status !== 'LULUS UJIAN';
+      bukti.disabled = upload.hidden;
+      bukti.required = !upload.hidden;
+      if (upload.hidden) bukti.value = '';
+    }
+
+    function bacaBukti(file) {
+      if (!file || !/\.(pdf|jpe?g|png|webp)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024) {
+        return Promise.reject(new Error('Pilih file PDF, JPG, PNG, atau WebP yang ukurannya maksimal 10 MB.'));
+      }
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = () => reject(new Error('Bukti tidak bisa dibaca. Pilih ulang file Anda.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function tampilPesan(teks, gagal = false) {
+      pesan.textContent = teks;
+      pesan.classList.toggle('error', gagal);
+    }
+
+    form.addEventListener('input', () => { idLaporan = ''; });
+    form.addEventListener('change', aturIsian);
+    aturIsian();
+    tombol.disabled = false;
+
+    try {
+      form.elements.nis.value = localStorage.getItem('jnlc_rapor_nis') || '';
+    } catch (_) {}
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const endpoint = form.dataset.api;
+      if (!endpoint) {
+        tampilPesan('Pengiriman laporan dari halaman ini belum aktif.', true);
+        return;
+      }
+
+      const nis = form.elements.nis.value.trim();
+      const kode = form.elements.kode.value.trim();
+      const status = form.elements.status.value;
+      const total = jumlah.valueAsNumber;
+      if (!nis || !kode || !Number.isSafeInteger(total) || total < 0 || (total === 0) !== (status === 'BELUM UJIAN')) {
+        tampilPesan('Periksa NIS, Kode Akses, dan jumlah ujian Anda.', true);
+        return;
+      }
+
+      idLaporan ||= crypto.randomUUID();
+      const payload = { id: idLaporan, nis, kode, status, jumlah: total };
+      const file = bukti.files[0];
+      const aktif = [...form.elements].filter(control => !control.disabled);
+      aktif.forEach(control => { control.disabled = true; });
+      form.setAttribute('aria-busy', 'true');
+      tampilPesan('Mengirim laporan. Mohon tunggu…');
+
+      const controller = new AbortController();
+      const batasWaktu = setTimeout(() => controller.abort(), 90000);
+      try {
+        if (status === 'LULUS UJIAN') payload.bukti = await bacaBukti(file);
+        const tanggapan = await fetch(endpoint, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!tanggapan.ok) throw new Error('Server belum dapat menerima laporan. Coba lagi.');
+        const hasil = await tanggapan.json();
+        if (!hasil.ok) throw new Error(hasil.error || 'Laporan belum tersimpan. Coba lagi.');
+        form.reset();
+        form.hidden = true;
+        const selesai = document.getElementById('selesai');
+        selesai.hidden = false;
+        selesai.focus();
+      } catch (error) {
+        tampilPesan(error instanceof TypeError || error instanceof SyntaxError || error.name === 'AbortError'
+          ? 'Laporan belum dapat dikonfirmasi. Coba kirim lagi tanpa mengubah isian.' : error.message, true);
+      } finally {
+        clearTimeout(batasWaktu);
+        aktif.forEach(control => { control.disabled = false; });
+        form.removeAttribute('aria-busy');
+        tombol.disabled = false;
+        aturIsian();
+      }
+    });
+  </script>
+</body>
+</html>
