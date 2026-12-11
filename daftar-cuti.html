@@ -87,7 +87,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
 
     <div id="isi" class="hidden">
       <div class="filter">
-        <div class="q"><label for="cari">Cari nama atau kelas</label><input id="cari" type="search" placeholder="mis. Numata"></div>
+        <div class="q"><label for="fKelas">Kelas</label><select id="fKelas"><option value="">Semua kelas</option></select></div>
         <div><label for="fLevel">Level</label><select id="fLevel"><option value="">Semua level</option></select></div>
         <div><label for="fCabang">Cabang</label><select id="fCabang"><option value="">Semua cabang</option></select></div>
       </div>
@@ -112,7 +112,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   var DEMO = /[?&]demo=1/.test(location.search);
   var API = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = [], GRUP = 'semua';
+  var DATA = [], GRUP = 'semua', ROSTER = [];
+  var ROSTER_API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tgl(s) { if (!s) return ''; var p = s.split('-'); return +p[2] + ' ' + BULAN[+p[1] - 1] + ' ' + p[0]; }
@@ -131,15 +132,43 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   var JUDUL = { sedang: '🟦 Sedang cuti', akan: '🟧 Akan cuti', selesai: '✅ Sudah selesai (30 hari terakhir)' };
 
   function isiPilihan(id, kunci) {
-    var v = {}; DATA.forEach(function (c) { if (c[kunci]) v[c[kunci]] = 1; });
+    var v = {}, lama = $(id).value; DATA.concat(kunci === 'cabang' ? ROSTER : []).forEach(function (c) { if (c[kunci]) v[c[kunci]] = 1; });
     $(id).innerHTML = $(id).options[0].outerHTML + Object.keys(v).sort().map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    if (lama && v[lama]) $(id).value = lama;
   }
 
+  /* Pilihan Kelas: dari daftar kelas sekolah (roster) + kelas yang ada di data cuti, dikelompokkan per cabang. */
+  function isiKelas() {
+    var cb = $('fCabang').value, lama = $('fKelas').value, grup = {}, ada = {};
+    function tambah(cabang, kelas) {
+      kelas = String(kelas || '').trim(); var k = kelas.toLowerCase();
+      if (!kelas || ada[k] || (cb && cabang !== cb)) return;
+      ada[k] = 1; var g = cabang || 'Lainnya'; (grup[g] = grup[g] || []).push(kelas);
+    }
+    ROSTER.forEach(function (r) { tambah(r.cabang, r.kelas); });
+    DATA.forEach(function (c) { tambah(c.cabang, c.kelas); });
+    var urut = Object.keys(grup).sort(function (a, b) { return a === 'Online' ? -1 : b === 'Online' ? 1 : a.localeCompare(b); });
+    $('fKelas').innerHTML = '<option value="">Semua kelas</option>' + urut.map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + grup[g].sort().map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    if (lama && ada[lama.toLowerCase()]) $('fKelas').value = lama;
+  }
+  function muatRoster() {
+    var nama = '_daftarRoster' + Date.now(), s = document.createElement('script');
+    window[nama] = function (d) {
+      if (d && d.ok && d.roster) { ROSTER = d.roster.filter(function (r) { return r.kelas; }).map(function (r) { return { kelas: r.kelas, cabang: r.cabang }; });
+        isiPilihan('fCabang', 'cabang'); isiKelas(); }
+      try { delete window[nama]; } catch (e) { window[nama] = undefined; }
+    };
+    s.src = ROSTER_API + '?action=roster&callback=' + nama;
+    document.body.appendChild(s);
+  }
+
+  function sama(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
   function tampilkan() {
-    var t = hariIni(), q = $('cari').value.trim().toLowerCase(), lv = $('fLevel').value, cb = $('fCabang').value;
+    var t = hariIni(), kl = $('fKelas').value, lv = $('fLevel').value, cb = $('fCabang').value;
     var L = DATA.filter(function (c) {
-      return (!lv || c.level === lv) && (!cb || c.cabang === cb) &&
-        (!q || (c.nama + ' ' + c.kelas + ' ' + (c.sensei || '')).toLowerCase().indexOf(q) >= 0);
+      return (!lv || c.level === lv) && (!cb || c.cabang === cb) && (!kl || sama(c.kelas, kl));
     });
     var hit = { semua: L.length, sedang: 0, akan: 0, selesai: 0 };
     L.forEach(function (c) { hit[jenis(c, t)]++; });
@@ -169,13 +198,14 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     var b = this; b.disabled = true; pesan('wait', 'Memuat daftar… (bisa sampai 20 detik saat server baru bangun)');
     api({ action: 'daftarCutiPublik' }).then(function (d) {
       DATA = d.daftar || []; $('msg').className = 'msg';
-      isiPilihan('fLevel', 'level'); isiPilihan('fCabang', 'cabang');
+      isiPilihan('fLevel', 'level'); isiPilihan('fCabang', 'cabang'); isiKelas();
       $('isi').classList.remove('hidden'); b.textContent = '↻ Muat Ulang';
       if (!DATA.length) pesan('ok', 'Belum ada siswa yang cuti saat ini.');
       tampilkan();
     }).catch(function (e) { pesan('err', e.message); }).then(function () { b.disabled = false; });
   };
-  $('cari').oninput = tampilkan; $('fLevel').onchange = tampilkan; $('fCabang').onchange = tampilkan;
+  $('fKelas').onchange = tampilkan; $('fLevel').onchange = tampilkan; $('fCabang').onchange = function () { isiKelas(); tampilkan(); };
+  if (!DEMO) muatRoster();
   $('chips').onclick = function (e) { var g = e.target.getAttribute('data-g'); if (g) { GRUP = g; tampilkan(); } };
 
   /* ---------- mode contoh (?demo=1): data fiktif ---------- */
