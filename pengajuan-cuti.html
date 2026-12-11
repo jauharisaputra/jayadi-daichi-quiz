@@ -451,8 +451,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     var XN = L + 6.3, XT = L + 12.7, WT = R - XT;
     poin.forEach(function (t, n) {
       doc.text((n + 1) + '.', XN, y, { align: 'right' });
-      var b = doc.splitTextToSize(t, WT);
-      b.forEach(function (ln, j) { doc.text(ln, XT, y, j < b.length - 1 ? { maxWidth: WT, align: 'justify' } : undefined); y += LH; });
+      doc.text(t, XT, y, { maxWidth: WT, align: 'justify' }); y += LH * doc.splitTextToSize(t, WT).length;
     });
     kosong();
     doc.text(p1, L, y, { maxWidth: W, align: 'justify' }); y += LH * doc.splitTextToSize(p1, W).length; kosong();
