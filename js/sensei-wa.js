@@ -15,4 +15,5 @@
  * WhatsApp akan meminta siswa memilih sendiri kontak Sensei-nya.
  */
 window.JNLC_SENSEI = [
+  { nama: 'Jauhari Saputra', wa: '085159296337', kelas: ['Numata', 'Yotsukaido', 'Goshogawara'] },
 ];
