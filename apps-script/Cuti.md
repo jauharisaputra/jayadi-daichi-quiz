@@ -5,6 +5,7 @@ Fitur ini menyimpan surat cuti siswa (PDF bertanda tangan) supaya Sensei kelasny
 - **Disimpan di:** folder Google Drive pribadi pemilik script, "Surat Cuti Siswa JNLC (RAHASIA)", dan tab baru "Pengajuan Cuti" di sheet "Akses Rapor JNLC (RAHASIA)". Nomor KTP hanya ada di dalam PDF, tidak di kolom sheet.
 - **Yang bisa membuka PDF:** Sensei Utama kelas siswa (PIN Sensei), PIN Admin, dan pemilik script. File Drive tidak dibagikan; unduhan lewat script.
 - **Daftar terbuka:** halaman `daftar-cuti.html` bisa dibuka siapa saja dan hanya menampilkan nama, kelas, level, cabang, Sensei, tanggal mulai–selesai dan status. NIS, alasan, nomor KTP dan PDF tidak ikut.
+- **Masuk siswa:** siswa memilih Kelas → Nama lalu mengisi Kode Akses; NIS dicari script dan baru dikirim ke halaman setelah kode cocok. Masuk dengan NIS tetap bisa.
 
 ## Langkah (sekali saja)
 

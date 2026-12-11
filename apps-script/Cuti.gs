@@ -1,6 +1,7 @@
 /**
  * Pengajuan Cuti Siswa — tambahan untuk proyek Apps Script "Rapor JNLC".
- * Siswa mengirim surat cuti (PDF bertanda tangan) dari pengajuan-cuti.html dengan NIS + Kode Akses.
+ * Siswa mengirim surat cuti (PDF bertanda tangan) dari pengajuan-cuti.html dengan Kode Akses (masuk lewat
+ * Kelas + Nama, atau NIS).
  * PDF disimpan di folder Drive pribadi pemilik script "Surat Cuti Siswa JNLC (RAHASIA)",
  * ringkasannya di tab "Pengajuan Cuti" pada sheet Akses Rapor JNLC (RAHASIA).
  * Sensei Utama kelas siswa (PIN) dan Admin melihat daftarnya di Rapor → Sensei dan mengunduh PDF
@@ -23,6 +24,7 @@ var CUTI = {
 function cutiPost_(p) {
   var a = String(p.action || '');
   if (a === 'cutiSaya') {
+    cutiNisDariNama_(p);
     var s = siswaUjian_(p);
     return { ok: true, siswa: s, daftar: cutiList_(function (r) { return norm_(r.NIS) === norm_(s.nis); }) };
   }
@@ -178,4 +180,25 @@ function setupCuti() {
   cutiSheet_();
   var f = cutiFolder_();
   Logger.log('Tab "' + CUTI.TAB + '" siap di sheet Akses. Folder surat cuti: ' + f.getUrl());
+}
+
+// Siswa boleh masuk dengan Kelas + Nama (dipilih dari daftar) + Kode Akses, tanpa mengetik NIS.
+// NIS dicari di Raport N5/N4 dan baru dikirim ke halaman setelah Kode Akses cocok.
+function cutiNisDariNama_(p) {
+  if (norm_(p.nis) || !norm_(p.nama) || !norm_(p.kelas)) return;
+  var nama = norm_(p.nama), kelas = norm_(p.kelas), kode = String(p.kode || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!kode) throw new Error('Isi Kode Akses dari Sensei.');
+  var calon = [];
+  ['N4', 'N5'].forEach(function (lv) {
+    readLevel_(lv).forEach(function (r) {
+      var n = norm_(r.nis);
+      if (n && norm_(r.nama) === nama && norm_(r.kelas) === kelas && calon.indexOf(n) < 0) calon.push(n);
+    });
+  });
+  if (!calon.length) throw new Error('NIS untuk nama ini belum tercatat di data Sensei. Masuk dengan NIS, atau tanyakan ke Sensei.');
+  Utilities.sleep(300);
+  var batas = batasGagal_(), km = readKode_();
+  var cocok = calon.filter(function (n) { return km['N5|' + n] === kode || km['N4|' + n] === kode; });
+  if (!cocok.length) { batas.catat(); throw new Error('Kode Akses salah untuk nama ini. Tanyakan kode Anda ke Sensei.'); }
+  p.nis = cocok[0];
 }
