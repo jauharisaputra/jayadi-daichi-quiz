@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengajuan Cuti Siswa — Jayadi Nihongo Learning Center</title>
+<link rel="icon" href="logo/logo_jgec_new.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f172a;--ink:#1d2433;--muted:#667085;--line:#e2e8f0;--soft:#f4f6fa;--brand:#ff9800;--brand-dark:#e68400;
+  --ok:#167a4a;--ok-bg:#e7f5ee;--mid:#b45309;--mid-bg:#fff4e0;--bad:#c1272d;--bad-bg:#fbe9ec;--wa:#1fa855}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,Inter,'Segoe UI',system-ui,sans-serif;color:var(--ink);min-height:100vh;background-color:#f8fafc;
+  background-image:linear-gradient(rgba(15,23,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.035) 1px,transparent 1px);background-size:64px 64px}
+.stripe{height:6px;background:linear-gradient(90deg,#6f6357 0 25%,#e5972a 25% 50%,#8dc63f 50% 75%,#c1272d 75%)}
+.app{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{height:52px}
+h1{font-family:Satoshi,Inter,sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:700;color:var(--navy)}
+h1 span{color:var(--brand)}
+.topbar p{color:#475569}
+.back{background:var(--brand);color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:700;box-shadow:0 6px 18px rgba(255,152,0,.3)}
+.panel{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--line);border-top:4px solid var(--brand);padding:24px;margin-bottom:22px}
+.panel h2{font:700 1.1rem Inter,sans-serif;color:var(--navy);margin-bottom:4px}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end}
+.full{grid-column:1/-1}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:500 .95rem Inter,sans-serif;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
+.btn{border:0;border-radius:999px;padding:12px 22px;font:700 .95rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--brand);box-shadow:0 6px 18px rgba(255,152,0,.25);text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
+.btn.wa{background:var(--wa);box-shadow:0 6px 18px rgba(31,168,85,.25)}
+.btn.sm{padding:8px 14px;font-size:.82rem}
+.hint{font-size:.85rem;color:var(--muted);margin-top:8px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.92rem;display:none;white-space:pre-line}
+.msg.err{display:block;background:var(--bad-bg);color:var(--bad)}
+.msg.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+.msg.wait{display:block;background:var(--soft);color:var(--muted)}
+.hidden{display:none!important}
+.sec{font:700 .9rem Inter,sans-serif;color:var(--navy);margin:22px 0 10px;padding-top:14px;border-top:1px dashed var(--line)}
+.sec:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+.syarat{background:var(--mid-bg);color:#7c4a03;border-radius:14px;padding:12px 14px;font-size:.88rem}
+.syarat ol{margin:8px 0 0 20px}.syarat li{margin-bottom:6px}
+.durasi{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font:700 .8rem Inter,sans-serif;background:var(--soft);color:var(--muted)}
+.durasi.ok{background:var(--ok-bg);color:var(--ok)}.durasi.bad{background:var(--bad-bg);color:var(--bad)}
+#boxSiswa .ps-wrap{max-width:none;margin:0}
+.cek{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:.9rem;color:var(--ink)}
+.cek input{width:auto;margin-top:3px}
+/* tanda tangan */
+.ttd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ttd{border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.ttd .judul{font:700 .9rem Inter,sans-serif;color:var(--navy);margin-bottom:8px}
+.ttd .tab{display:flex;gap:6px;margin-bottom:10px}
+.ttd .tab button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 10px;font:700 .8rem Inter,sans-serif;color:var(--muted);cursor:pointer}
+.ttd .tab button.on{border-color:var(--brand);background:#fff8ec;color:var(--brand-dark)}
+.pad{position:relative;border:2px dashed #cbd5e1;border-radius:12px;background:#fff;height:170px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;border-radius:10px;cursor:crosshair}
+.pad .garis{position:absolute;left:12%;right:12%;bottom:38px;border-bottom:1px solid #e2e8f0;pointer-events:none}
+.pad .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.85rem;pointer-events:none}
+.pad.ada .ph{display:none}
+.file{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;height:170px;padding:12px;text-align:center;cursor:pointer;color:var(--muted);font-size:.85rem;margin:0}
+.file.ada{border-color:#b7e3cb;background:var(--ok-bg);color:var(--ok)}
+.file img{max-width:100%;max-height:100px;display:block;margin:6px auto 0}
+.ttd .bawah{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.8rem;color:var(--muted);gap:8px}
+.ttd .status{font-weight:700}.ttd .status.ok{color:var(--ok)}
+/* hasil */
+.aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.pratinjau{margin-top:16px;background:var(--soft);border-radius:16px;padding:12px;max-height:620px;overflow:auto}
+.pratinjau canvas{width:100%;display:block;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.12);margin:0 auto 12px;border-radius:4px}
+.langkah{margin:12px 0 0 20px;font-size:.88rem;color:var(--ink)}.langkah li{margin-bottom:6px}
+.privasi{font-size:.8rem;color:var(--muted);margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:.82rem}
+@media (max-width:520px){.panel{padding:18px;border-radius:18px}.brand img{height:42px}.aksi .btn{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo/logo_jgec_new.png" alt="JGEC">
+      <div><h1>Pengajuan <span>Cuti Siswa</span></h1><p>Isi formulir, tanda tangan, lalu kirim surat cuti ke Sensei</p></div>
+    </div>
+    <a href="index.html" class="back">⬅ Menu Utama</a>
+  </div>
+
+  <div class="panel">
+    <h2>📝 Formulir Surat Cuti</h2>
+    <p class="sub">Isi sesuai KTP. Surat dibuat dalam format resmi JGEC dan bisa diunduh sebagai PDF.</p>
+
+    <div class="sec">Data siswa</div>
+    <div class="grid">
+      <div class="full" id="boxSiswa">
+        <input id="nama" type="text" placeholder="Nama lengkap siswa" autocomplete="name">
+        <input id="kelas" type="text" placeholder="Nama kelas" style="margin-top:10px">
+      </div>
+      <div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" type="text" placeholder="mis. JGEC70-A2026xxxx"></div>
+      <div><label for="ktpSiswa">No. KTP siswa</label><input id="ktpSiswa" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit"></div>
+      <div><label for="hpSiswa">No. HP / WhatsApp siswa</label><input id="hpSiswa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+      <div><label for="emailSiswa">E-mail siswa</label><input id="emailSiswa" type="email" placeholder="nama@email.com"></div>
+      <div class="full"><label for="alamatSiswa">Alamat siswa</label><textarea id="alamatSiswa" rows="2" placeholder="Alamat lengkap sesuai KTP"></textarea></div>
+    </div>
+
+    <div class="sec">Data orang tua / wali</div>
+    <div class="grid">
+      <div><label for="namaWali">Nama orang tua / wali</label><input id="namaWali" type="text"></div>
+      <div><label for="ktpWali">No. KTP orang tua / wali</label><input id="ktpWali" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit"></div>
+      <div><label for="hpWali">No. HP orang tua / wali</label><input id="hpWali" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+      <div class="full"><label for="alamatWali">Alamat orang tua / wali</label><textarea id="alamatWali" rows="2"></textarea>
+        <label class="cek" style="margin-top:8px"><input type="checkbox" id="samaAlamat"> <span>Sama dengan alamat siswa</span></label></div>
+    </div>
+
+    <div class="sec">Masa cuti</div>
+    <div class="grid">
+      <div><label for="mulai">Cuti mulai tanggal</label><input id="mulai" type="date"></div>
+      <div><label for="selesai">Sampai tanggal</label><input id="selesai" type="date"></div>
+      <div class="full"><label for="alasan">Alasan cuti</label><textarea id="alasan" maxlength="400" placeholder="mis. bekerja sementara di luar kota untuk membantu keluarga"></textarea></div>
+    </div>
+    <span class="durasi" id="durasi">Pilih tanggal mulai dan selesai</span>
+
+    <div class="sec">Ketentuan cuti JGEC</div>
+    <div class="syarat">
+      Saya menyetujui ketentuan cuti sebagai berikut:
+      <ol>
+        <li>Maksimal waktu cuti <b>2 bulan</b>, lebih dari itu akan dianggap keluar dari JGEC.</li>
+        <li>Apabila saya cuti setelah kelas selesai maka ketika cuti berakhir saya akan langsung melanjutkan kelas, tetapi apabila saya cuti di pertengahan kelas maka ketika cuti berakhir saya akan melakukan ujian untuk mengetes bahasa Jepang saya apakah masih sesuai standar atau tidak.</li>
+        <li>Apabila saya mau masuk kelas kembali, saya akan melanjutkan pembayaran cicilan saya sesuai ketentuan apabila belum lunas pada saat saya cuti.</li>
+      </ol>
+    </div>
+
+    <div class="sec">Tanda tangan</div>
+    <p class="sub" style="margin-bottom:12px">Tanda tangan langsung di kotak dengan jari atau mouse, atau unggah foto tanda tangan di kertas putih.</p>
+    <div class="ttd-grid">
+      <div class="ttd" data-ttd="siswa">
+        <div class="judul">✍️ Siswa</div>
+        <div class="tab"><button type="button" class="on" data-mode="gambar">Tanda tangan di layar</button><button type="button" data-mode="unggah">Unggah foto</button></div>
+        <div class="pad"><canvas></canvas><div class="garis"></div><div class="ph">Tanda tangan di sini</div></div>
+        <label class="file hidden">📷 Ketuk untuk memilih foto tanda tangan<small>JPG/PNG, tinta gelap di kertas putih</small><input type="file" accept="image/*" class="hidden"></label>
+        <div class="bawah"><span class="status">Belum ada tanda tangan</span><button type="button" class="btn ghost sm" data-hapus>Hapus</button></div>
+      </div>
+      <div class="ttd" data-ttd="wali">
+        <div class="judul">✍️ Orang tua / wali</div>
+        <div class="tab"><button type="button" class="on" data-mode="gambar">Tanda tangan di layar</button><button type="button" data-mode="unggah">Unggah foto</button></div>
+        <div class="pad"><canvas></canvas><div class="garis"></div><div class="ph">Tanda tangan di sini</div></div>
+        <label class="file hidden">📷 Ketuk untuk memilih foto tanda tangan<small>JPG/PNG, tinta gelap di kertas putih</small><input type="file" accept="image/*" class="hidden"></label>
+        <div class="bawah"><span class="status">Belum ada tanda tangan</span><button type="button" class="btn ghost sm" data-hapus>Hapus</button></div>
+      </div>
+    </div>
+
+    <div class="sec">Tempat &amp; tanggal surat</div>
+    <div class="grid">
+      <div><label for="kota">Kota</label><input id="kota" type="text" value="Jakarta"></div>
+      <div><label for="tglSurat">Tanggal surat</label><input id="tglSurat" type="date"></div>
+    </div>
+
+    <div class="sec">Kirim ke Sensei</div>
+    <div class="grid">
+      <div class="full"><label for="sensei">Sensei kelas</label><select id="sensei"></select></div>
+    </div>
+
+    <label class="cek"><input type="checkbox" id="setuju"> <span>Saya dan orang tua/wali sudah membaca dan menyetujui ketentuan cuti di atas, dan data yang diisi benar.</span></label>
+    <div style="margin-top:16px"><button class="btn" id="buat">📄 Buat Surat Cuti (PDF)</button></div>
+    <div class="msg" id="msgForm"></div>
+    <p class="privasi">🔒 Data dan tanda tangan hanya diolah di perangkat Anda untuk membuat PDF. Tidak ada yang dikirim atau disimpan ke server JNLC.</p>
+  </div>
+
+  <div class="panel hidden" id="hasil">
+    <h2>✅ Surat cuti siap</h2>
+    <p class="sub" id="hasilSub">Periksa kembali surat di bawah ini, lalu kirim ke Sensei.</p>
+    <div class="aksi">
+      <button class="btn wa hidden" id="bagikan">📤 Bagikan PDF ke WhatsApp</button>
+      <button class="btn" id="unduh">⬇️ Unduh PDF</button>
+      <button class="btn wa" id="kirimWa">💬 Kirim pesan ke Sensei</button>
+      <button class="btn ghost" id="ubah">✏️ Ubah data</button>
+    </div>
+    <ol class="langkah" id="langkah"></ol>
+    <div class="pratinjau" id="pratinjau"></div>
+  </div>
+  <footer>Jayadi Nihongo Learning Center · JGEC</footer>
+</div>
+
+<script src="js/sensei-wa.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DEMO = /[?&]demo=1/.test(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var SENSEI = (window.JNLC_SENSEI || []).filter(function (s) { return s && s.nama; });
+  var PDF_BLOB = null, PDF_NAMA = '', DATA = null;
+
+  function pesan(el, jenis, teks) { el.className = 'msg ' + jenis; el.textContent = teks; }
+  function alertBox(t) { pesan($('msgForm'), 'err', t); $('msgForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function isoHariIni() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function tglPanjang(s) { if (!s) return ''; var p = s.split('-'); return +p[2] + ' ' + BULAN[+p[1] - 1] + ' ' + p[0]; }
+  function keTanggal(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function noWa(s) { var d = String(s || '').replace(/\D/g, ''); if (d.charAt(0) === '0') d = '62' + d.slice(1); else if (d.charAt(0) === '8') d = '62' + d; return d; }
+  function namaFile(s) { return String(s || 'Siswa').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Siswa'; }
+
+  /* ---------- Sensei ---------- */
+  function isiSensei() {
+    var sel = $('sensei');
+    sel.innerHTML = '<option value="">' + (SENSEI.length ? '— pilih Sensei —' : 'Pilih kontak Sensei sendiri di WhatsApp') + '</option>' +
+      SENSEI.map(function (s, i) { return '<option value="' + i + '">' + s.nama.replace(/</g, '&lt;') + '</option>'; }).join('') +
+      (SENSEI.length ? '<option value="lain">Sensei lain (pilih kontak sendiri di WhatsApp)</option>' : '');
+    if (!SENSEI.length) sel.disabled = true;
+  }
+  function senseiUntukKelas(k) {
+    k = String(k || '').toLowerCase(); if (!k) return -1;
+    for (var i = 0; i < SENSEI.length; i++) {
+      var ks = SENSEI[i].kelas || [];
+      for (var j = 0; j < ks.length; j++) if (ks[j] && k.indexOf(String(ks[j]).toLowerCase()) >= 0) return i;
+    }
+    return -1;
+  }
+  isiSensei();
+  $('kelas').addEventListener('change', function () { var i = senseiUntukKelas(this.value); if (i >= 0) $('sensei').value = String(i); });
+
+  /* ---------- isian bantu ---------- */
+  try { var nisLama = localStorage.getItem('jnlc_rapor_nis'); if (nisLama) $('nis').value = nisLama; } catch (e) {}
+  $('tglSurat').value = isoHariIni();
+  $('samaAlamat').onchange = function () { if (this.checked) $('alamatWali').value = $('alamatSiswa').value; $('alamatWali').readOnly = this.checked; };
+  $('alamatSiswa').addEventListener('input', function () { if ($('samaAlamat').checked) $('alamatWali').value = this.value; });
+  ['ktpSiswa', 'ktpWali'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 16); }); });
+
+  function tambahBulan(d, n) { var x = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); if (x.getDate() !== d.getDate()) x.setDate(0); return x; }
+  function cekDurasi() {
+    var a = $('mulai').value, b = $('selesai').value, el = $('durasi');
+    if (!a || !b) { el.className = 'durasi'; el.textContent = 'Pilih tanggal mulai dan selesai'; return null; }
+    var da = keTanggal(a), db = keTanggal(b);
+    if (db < da) { el.className = 'durasi bad'; el.textContent = 'Tanggal selesai harus sesudah tanggal mulai'; return 'urut'; }
+    var hari = Math.round((db - da) / 864e5) + 1;
+    if (db > tambahBulan(da, 2)) { el.className = 'durasi bad'; el.textContent = hari + ' hari — melebihi batas cuti 2 bulan'; return 'lama'; }
+    el.className = 'durasi ok'; el.textContent = 'Lama cuti: ' + hari + ' hari'; return '';
+  }
+  $('mulai').onchange = function () { $('selesai').min = this.value; cekDurasi(); };
+  $('selesai').onchange = cekDurasi;
+
+  /* ---------- tanda tangan ---------- */
+  var TTD = {};
+  function pasangTtd(box) {
+    var kunci = box.dataset.ttd, pad = box.querySelector('.pad'), cv = pad.querySelector('canvas'), ctx = cv.getContext('2d');
+    var fileBox = box.querySelector('.file'), fileIn = fileBox.querySelector('input'), status = box.querySelector('.status');
+    var st = { mode: 'gambar', coret: false, unggah: null };
+    TTD[kunci] = st;
+    var lebarLama = 0;
+    function ukuran(paksa) {
+      var r = cv.getBoundingClientRect(), dpr = Math.max(1, window.devicePixelRatio || 1);
+      if (!r.width || (paksa !== true && Math.round(r.width) === lebarLama)) return;
+      lebarLama = Math.round(r.width);
+      var lama = st.coret ? cv.toDataURL() : null;
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1f4d'; ctx.lineWidth = 2.4;
+      if (lama) { var im = new Image(); im.onload = function () { ctx.drawImage(im, 0, 0, r.width, r.height); }; im.src = lama; }
+    }
+    ukuran(true); window.addEventListener('resize', ukuran);
+    var aktif = false, last = null;
+    function titik(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); aktif = true; last = titik(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1.1, 0, Math.PI * 2); ctx.fillStyle = '#0b1f4d'; ctx.fill(); tandai(); });
+    cv.addEventListener('pointermove', function (e) {
+      if (!aktif) return; e.preventDefault();
+      var p = titik(e); ctx.beginPath(); ctx.moveTo(last.x, last.y);
+      var mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2; ctx.quadraticCurveTo(last.x, last.y, mx, my); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { cv.addEventListener(ev, function () { aktif = false; }); });
+    function tandai() { st.coret = true; pad.classList.add('ada'); perbaruiStatus(); }
+    function perbaruiStatus() {
+      var ada = st.mode === 'gambar' ? st.coret : !!st.unggah;
+      status.textContent = ada ? '✅ Sudah ditandatangani' : 'Belum ada tanda tangan'; status.classList.toggle('ok', ada);
+    }
+    function hapus() {
+      if (st.mode === 'gambar') { ctx.clearRect(0, 0, cv.width, cv.height); st.coret = false; pad.classList.remove('ada'); }
+      else { st.unggah = null; fileIn.value = ''; fileBox.classList.remove('ada'); fileBox.innerHTML = '📷 Ketuk untuk memilih foto tanda tangan<small>JPG/PNG, tinta gelap di kertas putih</small>'; fileBox.appendChild(fileIn); }
+      perbaruiStatus();
+    }
+    box.querySelector('[data-hapus]').onclick = hapus;
+    box.querySelectorAll('.tab button').forEach(function (b) {
+      b.onclick = function () {
+        st.mode = b.dataset.mode;
+        box.querySelectorAll('.tab button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        pad.classList.toggle('hidden', st.mode !== 'gambar'); fileBox.classList.toggle('hidden', st.mode !== 'unggah');
+        if (st.mode === 'gambar') ukuran(true);
+        perbaruiStatus();
+      };
+    });
+    fileIn.onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        var s = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        var g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        // kertas putih → transparan, tinta dipertahankan
+        var d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (var i = 0; i < p.length; i += 4) {
+          var l = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+          if (l > 185) p[i + 3] = 0; else if (l > 140) p[i + 3] = Math.round(p[i + 3] * (185 - l) / 45);
+        }
+        g.putImageData(d, 0, 0);
+        st.unggah = c; fileBox.classList.add('ada');
+        fileBox.innerHTML = '✅ Foto tanda tangan siap<img alt="Pratinjau tanda tangan" src="' + c.toDataURL('image/png') + '"><small>Ketuk untuk mengganti</small>';
+        fileBox.appendChild(fileIn); perbaruiStatus();
+      };
+      img.onerror = function () { alertBox('File tidak bisa dibaca sebagai gambar. Gunakan JPG atau PNG.'); };
+      img.src = url;
+    };
+    st.ambil = function () {   // kanvas tanda tangan yang sudah dipangkas, atau null
+      var src = st.mode === 'gambar' ? (st.coret ? cv : null) : st.unggah;
+      return src ? pangkas(src) : null;
+    };
+    st.ada = function () { return st.mode === 'gambar' ? st.coret : !!st.unggah; };
+    st.demo = function (teks) {
+      var r = cv.getBoundingClientRect(); ctx.save(); ctx.font = 'italic 44px "Brush Script MT", cursive'; ctx.fillStyle = '#0b1f4d';
+      ctx.fillText(teks, 30, r.height * 0.62); ctx.restore(); tandai();
+    };
+  }
+  function pangkas(src) {
+    var w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data;
+    var x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    var m = 6; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+    var c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+    c.getContext('2d').drawImage(src, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    return c;
+  }
+  document.querySelectorAll('.ttd').forEach(pasangTtd);
+
+  /* ---------- kumpulkan & periksa data ---------- */
+  function kumpulkan() {
+    var v = function (id) { return $(id).value.trim(); };
+    var iSensei = $('sensei').value;
+    return {
+      nama: v('nama'), kelas: v('kelas'), nis: v('nis'), ktpSiswa: v('ktpSiswa'), hpSiswa: v('hpSiswa'), email: v('emailSiswa'), alamatSiswa: v('alamatSiswa'),
+      namaWali: v('namaWali'), ktpWali: v('ktpWali'), hpWali: v('hpWali'), alamatWali: v('alamatWali'),
+      mulai: v('mulai'), selesai: v('selesai'), alasan: v('alasan').replace(/\s+/g, ' '), kota: v('kota') || 'Jakarta', tglSurat: v('tglSurat') || isoHariIni(),
+      sensei: iSensei !== '' && iSensei !== 'lain' ? SENSEI[+iSensei] : null
+    };
+  }
+  function periksa(d) {
+    if (!d.nama) return 'Pilih kelas dan nama siswa (atau ketik nama manual).';
+    if (!d.kelas) return 'Isi nama kelas.';
+    if (!d.nis) return 'Isi Nomor Induk Siswa (NIS).';
+    if (d.ktpSiswa.length !== 16) return 'No. KTP siswa harus 16 digit.';
+    if (d.hpSiswa.replace(/\D/g, '').length < 9) return 'Isi nomor HP siswa yang benar.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return 'Isi alamat e-mail siswa yang benar.';
+    if (!d.alamatSiswa) return 'Isi alamat siswa.';
+    if (!d.namaWali) return 'Isi nama orang tua/wali.';
+    if (d.ktpWali.length !== 16) return 'No. KTP orang tua/wali harus 16 digit.';
+    if (d.hpWali.replace(/\D/g, '').length < 9) return 'Isi nomor HP orang tua/wali yang benar.';
+    if (!d.alamatWali) return 'Isi alamat orang tua/wali.';
+    if (!d.mulai || !d.selesai) return 'Isi tanggal mulai dan selesai cuti.';
+    var c = cekDurasi();
+    if (c === 'urut') return 'Tanggal selesai cuti harus sesudah tanggal mulai.';
+    if (c === 'lama') return 'Masa cuti paling lama 2 bulan. Lebih dari itu dianggap keluar dari JGEC — silakan bicarakan dulu dengan Sensei.';
+    if (d.alasan.length < 5) return 'Tuliskan alasan cuti.';
+    if (!TTD.siswa.ada()) return 'Tanda tangan siswa belum ada.';
+    if (!TTD.wali.ada()) return 'Tanda tangan orang tua/wali belum ada.';
+    if (!$('setuju').checked) return 'Centang pernyataan persetujuan ketentuan cuti.';
+    return '';
+  }
+
+  /* ---------- PDF sesuai template SURAT CUTI JGEC ---------- */
+  function buatPdf(d) {
+    var J = window.jspdf && window.jspdf.jsPDF;
+    if (!J) throw new Error('Pembuat PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+    var doc = new J({ unit: 'mm', format: 'a4' });
+    var L = 25, R = 210 - 22.5, W = R - L, FS = 12, LH = 5.6, y = 31;
+    doc.setFont('times', 'normal'); doc.setFontSize(FS);
+    function baris(t, opt) { doc.text(t, L, y, opt); y += LH; }
+    function kosong() { y += LH; }
+
+    doc.setFont('times', 'bold'); doc.text('SURAT CUTI', 105, y, { align: 'center' });
+    var lw = doc.getTextWidth('SURAT CUTI'); doc.setLineWidth(0.3); doc.line(105 - lw / 2, y + 0.9, 105 + lw / 2, y + 0.9);
+    doc.setFont('times', 'normal'); y += LH; kosong();
+    baris('Kepada Yth,'); baris('Jayadi Global Education Center'); baris('di tempat'); kosong();
+    baris('Dengan hormat,');
+    baris('Yang bertanda tangan dibawah ini (data orangtua) :');
+    var XC = L + 37, XV = XC + 3, WV = R - XV;
+    function isian(label, nilai) {
+      doc.text(label, L, y); doc.text(':', XC, y);
+      var t = doc.splitTextToSize(String(nilai || '-'), WV);
+      doc.text(t, XV, y); y += LH * t.length;
+    }
+    isian('Nama', d.namaWali); isian('Nomor KTP', d.ktpWali); isian('Alamat', d.alamatWali); isian('No Handphone', d.hpWali); kosong();
+    baris('Adalah Orang tua/Wali dari siswa (data siswa) :');
+    isian('Nama', d.nama); isian('No KTP', d.ktpSiswa); isian('Kelas', d.kelas); isian('Nomor Induk Siswa', d.nis);
+    isian('Alamat', d.alamatSiswa); isian('No Handphone', d.hpSiswa); isian('E-mail', d.email); kosong();
+
+    // kalimat permohonan: isian bergaris bawah seperti titik-titik di template
+    var seg = [['Mengajukan permohonan cuti diri atas nama ', 0], [d.nama, 1], [' dari tanggal ', 0], [tglPanjang(d.mulai), 1],
+      [' sampai ', 0], [tglPanjang(d.selesai), 1], [' dengan alasan ', 0], [d.alasan.replace(/[.\s]+$/, ''), 1], ['.', 0]];
+    var kata = [];
+    seg.forEach(function (s) { s[0].split(/(\s+)/).forEach(function (w) { if (w) kata.push({ t: w, u: s[1], sp: /^\s+$/.test(w) }); }); });
+    var x = L;
+    for (var i = 0; i < kata.length; i++) {
+      var k = kata[i], w = doc.getTextWidth(k.t);
+      if (k.sp) { if (x === L) continue; var nx = kata[i + 1]; if (nx && x + w + doc.getTextWidth(nx.t) > R) { x = L; y += LH; continue; } }
+      else if (x + w > R && x > L) { x = L; y += LH; }
+      if (!k.sp || x > L) {
+        doc.text(k.t, x, y);
+        if (k.u) { var ikut = kata[i + 1] && kata[i + 1].sp && kata[i + 2] && kata[i + 2].u; doc.setLineWidth(0.2); doc.line(x, y + 1, x + w + (ikut ? doc.getTextWidth(' ') : 0), y + 1); }
+        x += w;
+      }
+    }
+    y += LH; kosong();
+    var p1 = 'Demikian surat cuti ini dibuat dengan sebenar-benarnya, dalam keadaan sadar, sehat, serta tanpa adanya unsur paksaan dari pihak manapun.';
+    doc.text(p1, L, y, { maxWidth: W, align: 'justify' }); y += LH * doc.splitTextToSize(p1, W).length; kosong();
+    baris('Atas perhatian dan kebijaksanaan dari Bapak/Ibu, saya ucapkan terima kasih.'); kosong();
+
+    // blok tanda tangan
+    if (y > 222) { doc.addPage(); y = 31; }
+    var CK = L + W * 0.25, CN = L + W * 0.75;
+    doc.text(d.kota + ', ' + tglPanjang(d.tglSurat), CN, y, { align: 'center' }); y += LH;
+    doc.text('Mengetahui,', CN, y, { align: 'center' }); y += LH;
+    doc.text('Siswa Jayadi Global Education Center', CK, y, { align: 'center' });
+    doc.text('Orang Tua/Wali', CN, y, { align: 'center' });
+    var yTtd = y + 2, hTtd = 24, wMax = 58;
+    function pasangGambar(cv, cx) {
+      if (!cv) return;
+      var r = cv.width / cv.height, w = Math.min(wMax, hTtd * r), h = w / r;
+      doc.addImage(cv.toDataURL('image/png'), 'PNG', cx - w / 2, yTtd + (hTtd - h) / 2, w, h);
+    }
+    pasangGambar(TTD.siswa.ambil(), CK); pasangGambar(TTD.wali.ambil(), CN);
+    y = yTtd + hTtd + 6;
+    function namaTtd(nama, cx) {
+      var t = '( ' + nama + ' )'; doc.text(t, cx, y, { align: 'center' });
+    }
+    namaTtd(d.nama, CK); namaTtd(d.namaWali, CN);
+
+    // halaman 2: ketentuan
+    doc.addPage(); y = 29.6;
+    baris('Saya menyetujui ketentuan cuti sebagai berikut :');
+    var poin = ['Maksimal waktu cuti 2 bulan, lebih dari itu akan dianggap keluar dari JGEC',
+      'Apabila saya cuti setelah kelas selesai maka ketika cuti berakhir saya akan langsung melanjutkan kelas, tetapi apabila saya cuti di pertengahan kelas maka ketika cuti berakhir saya akan melakukan ujian untuk mengetes bahasa jepang saya apakah masih sesuai standar atau tidak.',
+      'Apabila saya mau masuk kelas kembali, saya akan melanjutkan pembayaran cicilan saya sesuai ketentuan apabila belum lunas pada saat saya cuti'];
+    var XN = L + 6.3, XT = L + 12.7, WT = R - XT;
+    poin.forEach(function (t, n) {
+      doc.text((n + 1) + '.', XN, y, { align: 'right' });
+      var b = doc.splitTextToSize(t, WT);
+      b.forEach(function (ln, j) { doc.text(ln, XT, y, j < b.length - 1 ? { maxWidth: WT, align: 'justify' } : undefined); y += LH; });
+    });
+    kosong();
+    doc.text(p1, L, y, { maxWidth: W, align: 'justify' }); y += LH * doc.splitTextToSize(p1, W).length; kosong();
+    baris('Atas perhatian dan kebijaksanaan dari Bapak/Ibu, saya ucapkan terima kasih.');
+
+    doc.setProperties({ title: 'Surat Cuti — ' + d.nama, subject: 'Surat Cuti Siswa JGEC', author: d.nama, creator: 'Jayadi Nihongo Learning Center' });
+    return doc.output('blob');
+  }
+
+  function pesanWa(d) {
+    var hari = Math.round((keTanggal(d.selesai) - keTanggal(d.mulai)) / 864e5) + 1;
+    return 'Konnichiwa ' + (d.sensei ? d.sensei.nama : 'Sensei') + ',\n\n' +
+      'Saya ' + d.nama + ' (NIS ' + d.nis + ', kelas ' + d.kelas + ') mengajukan cuti:\n' +
+      '📅 ' + tglPanjang(d.mulai) + ' – ' + tglPanjang(d.selesai) + ' (' + hari + ' hari)\n' +
+      '📝 Alasan: ' + d.alasan + '\n\n' +
+      'Surat cuti (PDF) sudah ditandatangani saya dan orang tua/wali (' + d.namaWali + '), saya lampirkan di chat ini.\n' +
+      'Mohon persetujuannya. Terima kasih 🙏\nよろしくお願いします。';
+  }
+
+  /* ---------- pratinjau PDF ---------- */
+  function pratinjau(blob) {
+    var box = $('pratinjau'); box.innerHTML = '';
+    var lib = window.pdfjsLib;
+    if (!lib) { box.innerHTML = '<p class="hint">Pratinjau tidak tersedia. Unduh PDF untuk melihat surat.</p>'; return Promise.resolve(); }
+    lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    return blob.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+      var urut = Promise.resolve();
+      for (var n = 1; n <= pdf.numPages; n++) (function (n) {
+        urut = urut.then(function () { return pdf.getPage(n); }).then(function (pg) {
+          var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height; box.appendChild(c);
+          return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        });
+      })(n);
+      return urut;
+    }).catch(function () { box.innerHTML = '<p class="hint">Pratinjau tidak tersedia. Unduh PDF untuk melihat surat.</p>'; });
+  }
+
+  function berkas() { try { return new File([PDF_BLOB], PDF_NAMA, { type: 'application/pdf' }); } catch (e) { return null; } }
+  function bisaBagikan() { var f = berkas(); return !!(f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); }
+
+  $('buat').onclick = function () {
+    var d = kumpulkan(), salah = periksa(d);
+    if (salah) { alertBox(salah); return; }
+    var btn = this; btn.disabled = true; pesan($('msgForm'), 'wait', 'Membuat surat PDF…');
+    setTimeout(function () {
+      try {
+        PDF_BLOB = buatPdf(d); DATA = d;
+        PDF_NAMA = 'Surat_Cuti_' + namaFile(d.nama) + '_' + d.mulai + '.pdf';
+      } catch (e) { alertBox(e.message || 'Gagal membuat PDF.'); btn.disabled = false; return; }
+      $('msgForm').className = 'msg';
+      var share = bisaBagikan();
+      $('bagikan').classList.toggle('hidden', !share);
+      var ke = d.sensei ? d.sensei.nama : 'Sensei kelas Anda';
+      $('hasilSub').textContent = 'Periksa kembali surat di bawah ini, lalu kirim ke ' + ke + '.';
+      $('langkah').innerHTML = share
+        ? '<li>Ketuk <b>Bagikan PDF ke WhatsApp</b>, pilih WhatsApp, lalu pilih chat ' + esc(ke) + '.</li><li>Ketuk <b>Kirim pesan ke Sensei</b> untuk mengirim ringkasan pengajuan cuti.</li>'
+        : '<li>Ketuk <b>Unduh PDF</b> untuk menyimpan surat.</li><li>Ketuk <b>Kirim pesan ke Sensei</b>. WhatsApp terbuka dengan pesan ringkasan' + (d.sensei ? '' : '; pilih kontak Sensei Anda') + '.</li><li>Di chat itu, lampirkan file PDF yang tadi diunduh (ikon 📎 → Dokumen), lalu kirim.</li>';
+      $('hasil').classList.remove('hidden');
+      pratinjau(PDF_BLOB).then(function () { btn.disabled = false; });
+      $('hasil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  $('unduh').onclick = function () {
+    if (!PDF_BLOB) return;
+    var a = document.createElement('a'), url = URL.createObjectURL(PDF_BLOB);
+    a.href = url; a.download = PDF_NAMA; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  };
+  $('bagikan').onclick = function () {
+    var f = berkas(); if (!f) return;
+    navigator.share({ files: [f], title: 'Surat Cuti ' + DATA.nama, text: pesanWa(DATA) }).catch(function () {});
+  };
+  $('kirimWa').onclick = function () {
+    if (!DATA) return;
+    var no = DATA.sensei ? noWa(DATA.sensei.wa) : '';
+    window.open('https://wa.me/' + (no.length >= 10 ? no : '') + '?text=' + encodeURIComponent(pesanWa(DATA)), '_blank', 'noopener');
+  };
+  $('ubah').onclick = function () { $('hasil').classList.add('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  /* ---------- mode contoh (?demo=1): isi data contoh untuk melihat hasil ---------- */
+  if (DEMO) {
+    var isi = { nama: 'Siswa Contoh', kelas: 'Kelas Contoh', nis: 'CONTOH-0001', ktpSiswa: '3201010101010001', hpSiswa: '081200000001', emailSiswa: 'siswa.contoh@example.com',
+      alamatSiswa: 'Jl. Contoh No. 1, RT 01/RW 02, Kelurahan Contoh, Kecamatan Contoh, Kota Contoh', namaWali: 'Wali Contoh', ktpWali: '3201010101010002', hpWali: '081200000002',
+      alasan: 'membantu orang tua bekerja di luar kota untuk sementara waktu' };
+    var m = new Date(); m.setDate(m.getDate() + 7);
+    var s = new Date(m); s.setDate(s.getDate() + 30);
+    var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    Object.keys(isi).forEach(function (k) { $(k).value = isi[k]; });
+    $('samaAlamat').checked = true; $('samaAlamat').onchange();
+    $('mulai').value = iso(m); $('selesai').value = iso(s); cekDurasi();
+    setTimeout(function () { TTD.siswa.demo('Siswa C.'); TTD.wali.demo('Wali C.'); }, 300);
+    $('setuju').checked = true;
+  }
+})();
+</script>
+<script>
+  // daftar kelas & nama dari database (dilewati di mode contoh)
+  if (!/[?&]demo=1/.test(location.search)) { var ps = document.createElement('script'); ps.src = 'js/pilih-siswa.js'; document.body.appendChild(ps); }
+</script>
+</body>
+</html>
