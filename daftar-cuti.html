@@ -158,7 +158,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
           '<div class="r">' + (g === 'sedang' ? '<span class="st Sedang">Sedang cuti</span>' : '') +
           '<span class="st ' + (c.status === 'Dibuka' ? 'Dibuka">Sudah dibuka Sensei' : 'Baru">Menunggu Sensei') + '</span></div></div>' +
           '<div class="d">📅 ' + esc(tgl(c.mulai)) + (c.selesai !== c.mulai ? ' – ' + esc(tgl(c.selesai)) : '') + (c.hari ? ' (' + c.hari + ' hari)' : '') + '</div>' +
-          '<div class="d">🏫 ' + esc([c.level, 'Kelas ' + c.kelas, c.cabang].filter(Boolean).join(' · ')) + (c.sensei ? ' · 👩‍🏫 ' + esc(c.sensei) : '') + '</div>' +
+          '<div class="d">🏫 ' + esc([c.level, /^kelas/i.test(c.kelas || '') ? c.kelas : 'Kelas ' + c.kelas, c.cabang].filter(Boolean).join(' · ')) + (c.sensei ? ' · 👩‍🏫 ' + esc(c.sensei) : '') + '</div>' +
           '<div class="d"><a href="rapor-siswa.html#sensei">⬇️ Unduh PDF (khusus Sensei)</a></div></div>';
       }).join('');
     });
