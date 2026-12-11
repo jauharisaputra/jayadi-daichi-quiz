@@ -39,6 +39,7 @@ input[readonly],textarea[readonly]{background:var(--soft);color:#475569}
 .btn.wa{background:var(--wa);box-shadow:0 6px 18px rgba(31,168,85,.25)}
 .btn.sm{padding:8px 14px;font-size:.82rem}
 .hint{font-size:.85rem;color:var(--muted);margin-top:8px}
+.hint a{color:var(--brand-dark);font-weight:600}
 .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.92rem;display:none;white-space:pre-line}
 .msg.err{display:block;background:var(--bad-bg);color:var(--bad)}
 .msg.ok{display:block;background:var(--ok-bg);color:var(--ok)}
@@ -267,7 +268,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     if (dari.nis) b.nis = dari.nis; else { b.kelas = dari.kelas; b.nama = dari.nama; }
     return api(b).then(function (d) {
       AKUN = { nis: d.siswa.nis || dari.nis, kode: kode }; SISWA = d.siswa;
-      try {
+      if (!DEMO) try {
         localStorage.setItem('jnlc_rapor_nis', AKUN.nis); sessionStorage.setItem('jnlc_progres', JSON.stringify(AKUN));
         if (dari.nama) localStorage.setItem(PILIH_KEY, JSON.stringify({ kelas: dari.kelas, nama: dari.nama }));
       } catch (e) {}
