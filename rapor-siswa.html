@@ -194,11 +194,9 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
         <div><button class="btn ghost" id="t-pantau-btn" disabled>📊 Pantauan Kelas</button></div>
         <div><button class="btn ghost" id="t-ujian-btn" disabled>📝 Pendaftaran Ujian</button></div>
-        <div><button class="btn ghost" id="t-cuti-btn" disabled>🗓️ Surat Cuti</button></div>
       </div>
       <div class="nisbox" id="t-nis" style="display:none"></div>
       <div class="pantau" id="t-ujian" style="display:none"></div>
-      <div class="pantau" id="t-cuti" style="display:none"></div>
       <div class="pantau" id="t-pantau" style="display:none"></div>
       <div class="list" id="t-list"></div>
     </div>
@@ -411,59 +409,7 @@ document.addEventListener('click', async e => {
     tampilUjian();
   } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
 });
-/* ===== SURAT CUTI SISWA: sensei kelas melihat & mengunduh ===== */
-let CT = [], CT_FILTER = 'Baru';
-async function muatCuti(diam) {
-  const d = await apiPost({ action: 'daftarCuti', pin: PIN });
-  CT = d.daftar || [];
-  const n = CT.filter(x => x.status === 'Baru').length;
-  $('#t-cuti-btn').textContent = '🗓️ Surat Cuti' + (n ? ' (' + n + ' baru)' : '');
-  if (!diam) { CT_FILTER = n ? 'Baru' : 'Semua'; tampilCuti(); }
-}
-function tampilCuti() {
-  const box = $('#t-cuti'), c = s => CT.filter(x => x.status === s).length;
-  const L = CT.filter(x => CT_FILTER === 'Semua' || x.status === CT_FILTER);
-  box.innerHTML = `<h4>🗓️ Surat Cuti Siswa</h4>
-    <div class="hint" style="margin:0">Siswa mengirim surat cuti bertanda tangan dari halaman <b>Pengajuan Cuti</b> (NIS + Kode Akses). Surat berisi nomor KTP siswa dan orang tua, jadi simpan unduhannya dengan hati-hati dan jangan diteruskan ke grup.</div>
-    <div class="ptab">${[['Baru', 'Belum dibuka'], ['Dibuka', 'Sudah dibuka'], ['Semua', 'Semua']].map(([f, t]) => `<button data-cf="${f}" class="${CT_FILTER === f ? 'on' : ''}">${t} (${f === 'Semua' ? CT.length : c(f)})</button>`).join('')}
-      <button data-cf="muat" title="Muat ulang">↻</button></div>
-    ${L.length ? L.map(u => {
-      const i = CT.indexOf(u);
-      return `<div class="uj"><div class="h"><span class="n">${esc(u.nama)} <span style="font-weight:600;color:#64748b">· ${esc(u.kelas)} (${esc(u.level)})</span></span><span class="stj ${u.status === 'Baru' ? 'Menunggu' : 'Disetujui'}">${u.status === 'Baru' ? 'Belum dibuka' : 'Sudah dibuka'}</span></div>
-        <div class="d">📅 <b>${esc(tglUj(u.mulai))} – ${esc(tglUj(u.selesai))}</b>${u.hari ? ' (' + esc(u.hari) + ' hari)' : ''} · NIS ${esc(u.nis)} · Sensei ${esc(u.sensei)}</div>
-        <div class="d">📝 ${esc(u.alasan || '')}</div>
-        <div class="d">Dikirim ${esc(u.waktu)}${u.status === 'Dibuka' ? ' · dibuka ' + esc(u.dibukaOleh || '') + (u.waktuDibuka ? ' (' + esc(u.waktuDibuka) + ')' : '') : ''}</div>
-        <div class="act"><button type="button" class="mini wa" data-ct="unduh" data-i="${i}">⬇️ Unduh PDF</button></div></div>`;
-    }).join('') : '<div class="hint">Tidak ada surat cuti di kategori ini.</div>'}`;
-  box.style.display = '';
-}
-$('#t-cuti-btn').onclick = () => busy($('#t-cuti-btn'), async () => { await muatCuti(false); $('#t-cuti').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-document.addEventListener('click', async e => {
-  const f = e.target.closest && e.target.closest('[data-cf]');
-  if (f) { if (f.dataset.cf === 'muat') { await muatCuti(false).catch(err => msg(err.message)); } else { CT_FILTER = f.dataset.cf; tampilCuti(); } return; }
-  const b = e.target.closest && e.target.closest('[data-ct]'); if (!b) return;
-  const u = CT[+b.dataset.i]; if (!u) return;
-  const asli = b.textContent; b.disabled = true; b.textContent = '⏳ Mengunduh…';
-  try {
-    const d = await apiPost({ action: 'unduhCuti', pin: PIN, id: u.id });
-    const bin = atob(d.data), arr = new Uint8Array(bin.length);
-    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-    const url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' })), a = document.createElement('a');
-    a.href = url; a.download = d.nama || ('Surat_Cuti_' + u.nama + '.pdf'); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    if (d.cuti) CT[+b.dataset.i] = d.cuti;
-    const n = CT.filter(x => x.status === 'Baru').length;
-    $('#t-cuti-btn').textContent = '🗓️ Surat Cuti' + (n ? ' (' + n + ' baru)' : '');
-    tampilCuti();
-    msg(`Surat cuti ${u.nama} sudah diunduh.`, 'ok');
-  } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
-});
-const DEMO_PDF = 'JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNTk1IDg0Ml0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9G';
 function demoUjian(b) {
-  if (b.action === 'daftarCuti') return { ok: true, daftar: [
-    { id: 'C1', waktu: '2026-12-10 20:15', status: 'Baru', level: 'N5', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-12-20', selesai: '2027-01-19', hari: 31, alasan: 'contoh: membantu orang tua bekerja di luar kota', ada: true },
-    { id: 'C2', waktu: '2026-11-02 09:00', status: 'Dibuka', level: 'N5', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-11-05', selesai: '2026-11-19', hari: 15, alasan: 'contoh: acara keluarga', dibukaOleh: 'Sensei Contoh', waktuDibuka: '2026-11-02 13:40', ada: true }] };
-  if (b.action === 'unduhCuti') { const u = CT.find(x => x.id === b.id); return { ok: true, nama: 'Contoh - Cuti.pdf', data: DEMO_PDF, cuti: { ...u, status: 'Dibuka', dibukaOleh: 'Sensei Contoh', waktuDibuka: 'baru saja' } }; }
   if (b.action === 'pendaftaran') return { ok: true, daftar: [
     { id: 'U1', waktu: '2026-12-05 19:20', status: 'Menunggu', jenis: 'JFT', level: 'N4', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', jk: 'Perempuan', lahir: '2004-05-06', lokasi: 'Medan', mulai: '2027-01-10', selesai: '2027-01-20', idPrometric: 'JP1234567', wa: '081234567890', ktp: true, catatanSiswa: 'Cicilan ke-2 sudah dibayar', list: '' },
     { id: 'U2', waktu: '2026-12-01 10:00', status: 'Disetujui', jenis: 'SSW', ujianSsw: 'Kaigo (Perawat Lansia)', level: 'N4', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', lokasi: 'Jakarta (Plaza Sentral)', mulai: '2026-12-20', selesai: '2026-12-30', idPrometric: 'JP7654321', wa: '081298765432', ktp: true, diprosesOleh: 'Sensei Contoh', waktuProses: '2026-12-02 08:00', list: 'GAGAL: tab SSW untuk DESEMBER 2026 belum ada di LIST_JFT&SSW _2026' }] };
@@ -599,9 +545,8 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   const d = await api({ action: 'classes', level: $('#t-level').value, pin: PIN });
   const sel = $('#t-kelas');
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)</option>`).join('');
-  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false;
+  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false;
   muatUjian(true).catch(() => {});
-  muatCuti(true).catch(() => {});
   msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
   muatTanpaNis();
 });
