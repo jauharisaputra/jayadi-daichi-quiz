@@ -380,7 +380,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     if (!J) throw new Error('Pembuat PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
     var doc = new J({ unit: 'mm', format: 'a4' });
     var L = 25, R = 210 - 22.5, W = R - L, FS = 12, LH = 5.6, y = 31;
-    doc.setFont('times', 'normal'); doc.setFontSize(FS);
+    doc.setFont('times', 'normal'); doc.setFontSize(FS); doc.setLineHeightFactor(LH / (FS * 25.4 / 72));
     function baris(t, opt) { doc.text(t, L, y, opt); y += LH; }
     function kosong() { y += LH; }
 
@@ -413,7 +413,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       else if (x + w > R && x > L) { x = L; y += LH; }
       if (!k.sp || x > L) {
         doc.text(k.t, x, y);
-        if (k.u) { var ikut = kata[i + 1] && kata[i + 1].sp && kata[i + 2] && kata[i + 2].u; doc.setLineWidth(0.2); doc.line(x, y + 1, x + w + (ikut ? doc.getTextWidth(' ') : 0), y + 1); }
+        if (k.u && !k.sp) { var ikut = kata[i + 1] && kata[i + 1].sp && kata[i + 2] && kata[i + 2].u && x + w + doc.getTextWidth(kata[i + 1].t + kata[i + 2].t) <= R; doc.setLineWidth(0.2); doc.line(x, y + 1, x + w + (ikut ? doc.getTextWidth(kata[i + 1].t) : 0), y + 1); }
         x += w;
       }
     }
