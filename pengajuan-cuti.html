@@ -71,7 +71,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
 .ttd .status{font-weight:700}.ttd .status.ok{color:var(--ok)}
 /* hasil */
 .aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.pratinjau{margin-top:16px;background:var(--soft);border-radius:16px;padding:12px;max-height:620px;overflow:auto}
+.pratinjau{margin-top:16px;background:var(--soft);border-radius:16px;padding:12px}
 .pratinjau canvas{width:100%;display:block;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.12);margin:0 auto 12px;border-radius:4px}
 .langkah{margin:12px 0 0 20px;font-size:.88rem;color:var(--ink)}.langkah li{margin-bottom:6px}
 .privasi{font-size:.8rem;color:var(--muted);margin-top:12px}
@@ -97,8 +97,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     <div class="sec">Data siswa</div>
     <div class="grid">
       <div class="full" id="boxSiswa">
-        <input id="nama" type="text" placeholder="Nama lengkap siswa" autocomplete="name">
-        <input id="kelas" type="text" placeholder="Nama kelas" style="margin-top:10px">
+        <label for="nama" class="lbl-manual">Nama lengkap siswa</label>
+        <input id="nama" type="text" placeholder="Nama sesuai KTP" autocomplete="name">
+        <label for="kelas" class="lbl-manual" style="margin-top:12px">Kelas</label>
+        <input id="kelas" type="text" placeholder="mis. Numata">
       </div>
       <div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" type="text" placeholder="mis. JGEC70-A2026xxxx"></div>
       <div><label for="ktpSiswa">No. KTP siswa</label><input id="ktpSiswa" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit"></div>
@@ -222,6 +224,9 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     return -1;
   }
   isiSensei();
+  // label ketik-manual disembunyikan selama pilihan Kelas → Nama dari database tampil
+  function labelManual() { var tampak = $('nama').style.display !== 'none'; document.querySelectorAll('.lbl-manual').forEach(function (l) { l.classList.toggle('hidden', !tampak); }); }
+  try { new MutationObserver(labelManual).observe($('nama'), { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
   $('kelas').addEventListener('change', function () { var i = senseiUntukKelas(this.value); if (i >= 0) $('sensei').value = String(i); });
 
   /* ---------- isian bantu ---------- */
