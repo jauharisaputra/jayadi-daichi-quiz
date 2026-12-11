@@ -1,0 +1,28 @@
+# Pasang fitur Surat Cuti di Apps Script "Rapor JNLC"
+
+Fitur ini menyimpan surat cuti siswa (PDF bertanda tangan) supaya Sensei kelasnya bisa membuka dan mengunduhnya di halaman Rapor, mode Sensei.
+
+- **Disimpan di:** folder Google Drive pribadi pemilik script, "Surat Cuti Siswa JNLC (RAHASIA)", dan tab baru "Pengajuan Cuti" di sheet "Akses Rapor JNLC (RAHASIA)". Nomor KTP hanya ada di dalam PDF, tidak di kolom sheet.
+- **Yang bisa membuka:** Sensei Utama kelas siswa (PIN Sensei), PIN Admin, dan pemilik script. File Drive tidak dibagikan; unduhan lewat script.
+
+## Langkah (sekali saja)
+
+1. Buka proyek Apps Script **Rapor JNLC**.
+2. Klik **+** di samping "File" → **Skrip**, beri nama `Cuti`. Hapus isi bawaannya, lalu tempel seluruh isi file `Cuti.gs`. Simpan.
+3. Buka file **Kode.gs**, cari fungsi `ujianPost_`. Tepat di bawah baris
+
+   ```
+   var a = String(p.action || '');
+   ```
+
+   tambahkan satu baris ini:
+
+   ```
+   if (['cutiSaya', 'ajukanCuti', 'daftarCuti', 'unduhCuti'].indexOf(a) >= 0) return cutiPost_(p);   // Pengajuan Cuti (file Cuti.gs)
+   ```
+
+   Simpan.
+4. Pilih fungsi **setupCuti** di toolbar → **Jalankan**. Bila diminta izin, izinkan. Log eksekusi menampilkan link folder surat cuti.
+5. **Deploy → Kelola deployment → ✏️ Edit → Versi: Versi baru → Terapkan.** URL Web App tetap sama.
+
+Setelah itu halaman `pengajuan-cuti.html` dan tombol **🗓️ Surat Cuti** di Rapor → Sensei langsung tersambung.

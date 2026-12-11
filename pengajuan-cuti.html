@@ -43,6 +43,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
 .msg.ok{display:block;background:var(--ok-bg);color:var(--ok)}
 .msg.wait{display:block;background:var(--soft);color:var(--muted)}
 .hidden{display:none!important}
+.who{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.who .nm{font:800 1.05rem Inter,sans-serif;color:var(--navy)}.who .meta{font-size:.85rem;color:var(--muted)}
+.ke{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:.9rem}
+.item{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.item .t{font:800 .95rem Inter,sans-serif;color:var(--navy)}
+.item .d{font-size:.84rem;color:var(--muted);margin-top:4px}
+.st{display:inline-block;padding:3px 11px;border-radius:999px;font:700 .76rem Inter,sans-serif}
+.st.Baru{background:var(--mid-bg);color:var(--mid)}.st.Dibuka{background:var(--ok-bg);color:var(--ok)}
 .sec{font:700 .9rem Inter,sans-serif;color:var(--navy);margin:22px 0 10px;padding-top:14px;border-top:1px dashed var(--line)}
 .sec:first-of-type{border-top:0;padding-top:0;margin-top:4px}
 .syarat{background:var(--mid-bg);color:#7c4a03;border-radius:14px;padding:12px 14px;font-size:.88rem}
@@ -90,19 +99,37 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     <a href="index.html" class="back">⬅ Menu Utama</a>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="masuk">
+    <h2>🔐 Masuk</h2>
+    <p class="sub">Gunakan NIS dan Kode Akses pribadi yang sama dengan halaman Rapor dan Daftar Ujian.</p>
+    <div class="grid">
+      <div><label for="lNis">NIS</label><input id="lNis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
+      <div><label for="lKode">Kode Akses</label><input id="lKode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
+      <div><button class="btn" id="go">Masuk</button></div>
+    </div>
+    <p class="hint">Belum punya Kode Akses? Tanyakan ke Sensei kelas Anda. Kode ini rahasia, jangan dibagikan.</p>
+    <div class="msg" id="msgMasuk"></div>
+  </div>
+
+  <div class="panel hidden" id="riwayat">
+    <h2>📂 Surat cuti saya</h2>
+    <p class="sub">Surat yang sudah terkirim ke Sensei.</p>
+    <div id="daftar"></div>
+  </div>
+
+  <div class="panel hidden" id="formPanel">
     <h2>📝 Formulir Surat Cuti</h2>
-    <p class="sub">Isi sesuai KTP. Surat dibuat dalam format resmi JGEC dan bisa diunduh sebagai PDF.</p>
+    <p class="sub">Isi sesuai KTP. Surat dibuat dalam format resmi JGEC, lalu langsung terkirim ke Sensei kelas Anda.</p>
+    <div class="who">
+      <div><div class="nm" id="whoNama"></div><div class="meta" id="whoMeta"></div></div>
+      <button class="btn ghost sm" id="keluar" type="button">Keluar</button>
+    </div>
 
     <div class="sec">Data siswa</div>
     <div class="grid">
-      <div class="full" id="boxSiswa">
-        <label for="nama" class="lbl-manual">Nama lengkap siswa</label>
-        <input id="nama" type="text" placeholder="Nama sesuai KTP" autocomplete="name">
-        <label for="kelas" class="lbl-manual" style="margin-top:12px">Kelas</label>
-        <input id="kelas" type="text" placeholder="mis. Numata">
-      </div>
-      <div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" type="text" placeholder="mis. JGEC70-A2026xxxx"></div>
+      <div><label for="nama">Nama lengkap siswa</label><input id="nama" type="text" readonly></div>
+      <div><label for="kelas">Kelas</label><input id="kelas" type="text" readonly></div>
+      <div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" type="text" readonly></div>
       <div><label for="ktpSiswa">No. KTP siswa</label><input id="ktpSiswa" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit"></div>
       <div><label for="hpSiswa">No. HP / WhatsApp siswa</label><input id="hpSiswa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
       <div><label for="emailSiswa">E-mail siswa</label><input id="emailSiswa" type="email" placeholder="nama@email.com"></div>
@@ -161,24 +188,23 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       <div><label for="tglSurat">Tanggal surat</label><input id="tglSurat" type="date"></div>
     </div>
 
-    <div class="sec">Kirim ke Sensei</div>
-    <div class="grid">
-      <div class="full"><label for="sensei">Sensei kelas</label><select id="sensei"></select></div>
-    </div>
+    <div class="sec">Dikirim ke</div>
+    <div class="ke" id="keSensei"></div>
 
     <label class="cek"><input type="checkbox" id="setuju"> <span>Saya dan orang tua/wali sudah membaca dan menyetujui ketentuan cuti di atas, dan data yang diisi benar.</span></label>
-    <div style="margin-top:16px"><button class="btn" id="buat">📄 Buat Surat Cuti (PDF)</button></div>
+    <div style="margin-top:16px"><button class="btn" id="buat">📨 Buat &amp; Kirim Surat Cuti</button></div>
     <div class="msg" id="msgForm"></div>
-    <p class="privasi">🔒 Data dan tanda tangan hanya diolah di perangkat Anda untuk membuat PDF. Tidak ada yang dikirim atau disimpan ke server JNLC.</p>
+    <p class="privasi">🔒 Surat (termasuk nomor KTP dan tanda tangan) disimpan di Google Drive JNLC yang tidak dibagikan. Hanya Sensei kelas Anda dan admin JNLC yang bisa membuka dan mengunduhnya.</p>
   </div>
 
   <div class="panel hidden" id="hasil">
-    <h2>✅ Surat cuti siap</h2>
-    <p class="sub" id="hasilSub">Periksa kembali surat di bawah ini, lalu kirim ke Sensei.</p>
-    <div class="aksi">
-      <button class="btn wa hidden" id="bagikan">📤 Bagikan PDF ke WhatsApp</button>
+    <h2 id="hasilJudul">📨 Mengirim surat cuti…</h2>
+    <div class="msg" id="msgKirim"></div>
+    <div class="aksi" style="margin-top:14px">
+      <button class="btn hidden" id="kirimUlang">↻ Kirim ulang</button>
       <button class="btn" id="unduh">⬇️ Unduh PDF</button>
-      <button class="btn wa" id="kirimWa">💬 Kirim pesan ke Sensei</button>
+      <button class="btn wa" id="kirimWa">💬 Kabari Sensei di WhatsApp</button>
+      <button class="btn wa hidden" id="bagikan">📤 Bagikan PDF</button>
       <button class="btn ghost" id="ubah">✏️ Ubah data</button>
     </div>
     <ol class="langkah" id="langkah"></ol>
@@ -196,7 +222,16 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   var DEMO = /[?&]demo=1/.test(location.search);
   var $ = function (id) { return document.getElementById(id); };
   var SENSEI = (window.JNLC_SENSEI || []).filter(function (s) { return s && s.nama; });
-  var PDF_BLOB = null, PDF_NAMA = '', DATA = null;
+  var PDF_BLOB = null, PDF_NAMA = '', DATA = null, AKUN = null, SISWA = null, TERKIRIM = false;
+  var API = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';
+
+  function api(body) {
+    if (DEMO) return demo(body);
+    return fetch(API, { method: 'POST', body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('Gagal terhubung ke server. Periksa internet, lalu coba lagi.'); })
+      .then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || 'Terjadi kesalahan.'); return d; });
+  }
 
   function pesan(el, jenis, teks) { el.className = 'msg ' + jenis; el.textContent = teks; }
   function alertBox(t) { pesan($('msgForm'), 'err', t); $('msgForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -207,30 +242,52 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   function noWa(s) { var d = String(s || '').replace(/\D/g, ''); if (d.charAt(0) === '0') d = '62' + d.slice(1); else if (d.charAt(0) === '8') d = '62' + d; return d; }
   function namaFile(s) { return String(s || 'Siswa').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Siswa'; }
 
-  /* ---------- Sensei ---------- */
-  function isiSensei() {
-    var sel = $('sensei');
-    sel.innerHTML = '<option value="">' + (SENSEI.length ? '— pilih Sensei —' : 'Pilih kontak Sensei sendiri di WhatsApp') + '</option>' +
-      SENSEI.map(function (s, i) { return '<option value="' + i + '">' + s.nama.replace(/</g, '&lt;') + '</option>'; }).join('') +
-      (SENSEI.length ? '<option value="lain">Sensei lain (pilih kontak sendiri di WhatsApp)</option>' : '');
-    if (!SENSEI.length) sel.disabled = true;
-  }
-  function senseiUntukKelas(k) {
-    k = String(k || '').toLowerCase(); if (!k) return -1;
-    for (var i = 0; i < SENSEI.length; i++) {
+  /* ---------- Sensei (nomor WA opsional dari js/sensei-wa.js) ---------- */
+  function senseiDari(siswa) {
+    var nm = String(siswa.sensei || '').toLowerCase().trim(), kl = String(siswa.kelas || '').toLowerCase();
+    for (var i = 0; i < SENSEI.length; i++) if (nm && String(SENSEI[i].nama).toLowerCase().trim() === nm) return SENSEI[i];
+    for (i = 0; i < SENSEI.length; i++) {
       var ks = SENSEI[i].kelas || [];
-      for (var j = 0; j < ks.length; j++) if (ks[j] && k.indexOf(String(ks[j]).toLowerCase()) >= 0) return i;
+      for (var j = 0; j < ks.length; j++) if (ks[j] && kl.indexOf(String(ks[j]).toLowerCase()) >= 0) return SENSEI[i];
     }
-    return -1;
+    return { nama: siswa.sensei || 'Sensei', wa: '' };
   }
-  isiSensei();
-  // label ketik-manual disembunyikan selama pilihan Kelas → Nama dari database tampil
-  function labelManual() { var tampak = $('nama').style.display !== 'none'; document.querySelectorAll('.lbl-manual').forEach(function (l) { l.classList.toggle('hidden', !tampak); }); }
-  try { new MutationObserver(labelManual).observe($('nama'), { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
-  $('kelas').addEventListener('change', function () { var i = senseiUntukKelas(this.value); if (i >= 0) $('sensei').value = String(i); });
+
+  /* ---------- masuk (NIS + Kode Akses) ---------- */
+  function masuk(nis, kode) {
+    var btn = $('go'); btn.disabled = true; pesan($('msgMasuk'), 'wait', 'Memeriksa… (bisa sampai 20 detik saat server baru bangun)');
+    return api({ action: 'cutiSaya', nis: nis, kode: kode }).then(function (d) {
+      AKUN = { nis: nis, kode: kode }; SISWA = d.siswa;
+      try { localStorage.setItem('jnlc_rapor_nis', nis); sessionStorage.setItem('jnlc_progres', JSON.stringify(AKUN)); } catch (e) {}
+      $('msgMasuk').className = 'msg'; $('masuk').classList.add('hidden');
+      $('formPanel').classList.remove('hidden');
+      $('nama').value = SISWA.nama; $('kelas').value = SISWA.kelas; $('nis').value = SISWA.nis;
+      $('whoNama').textContent = SISWA.nama;
+      $('whoMeta').textContent = SISWA.nis + ' · ' + SISWA.level + ' · Kelas ' + SISWA.kelas + (SISWA.cabang ? ' (' + SISWA.cabang + ')' : '');
+      $('keSensei').innerHTML = '👩‍🏫 <b>' + esc(SISWA.sensei || 'Sensei kelas Anda') + '</b> (Sensei Utama kelas ' + esc(SISWA.kelas) + '). Surat bisa dibuka Sensei di halaman Rapor, mode Sensei.';
+      tampilRiwayat(d.daftar || []);
+      window.dispatchEvent(new Event('resize'));   // kotak tanda tangan baru terlihat: hitung ulang ukurannya
+      if (DEMO) isiDemo();
+    }).catch(function (e) { pesan($('msgMasuk'), 'err', e.message); }).then(function () { btn.disabled = false; });
+  }
+  function tampilRiwayat(L) {
+    $('riwayat').classList.toggle('hidden', !L.length);
+    $('daftar').innerHTML = L.map(function (c) {
+      return '<div class="item"><div class="top"><div class="t">📅 ' + esc(tglPanjang(c.mulai)) + ' – ' + esc(tglPanjang(c.selesai)) + (c.hari ? ' (' + c.hari + ' hari)' : '') + '</div>' +
+        '<span class="st ' + esc(c.status) + '">' + (c.status === 'Dibuka' ? 'Sudah dibuka Sensei' : 'Terkirim') + '</span></div>' +
+        '<div class="d">📝 ' + esc(c.alasan || '') + '</div>' +
+        '<div class="d">Dikirim ' + esc(c.waktu) + ' ke ' + esc(c.sensei || 'Sensei') + (c.status === 'Dibuka' ? ' · dibuka ' + esc(c.dibukaOleh || '') + (c.waktuDibuka ? ' (' + esc(c.waktuDibuka) + ')' : '') : '') + '</div></div>';
+    }).join('');
+  }
+  $('go').onclick = function () {
+    var nis = $('lNis').value.trim(), kode = $('lKode').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!nis || !kode) { pesan($('msgMasuk'), 'err', 'Isi NIS dan Kode Akses.'); return; }
+    masuk(nis, kode);
+  };
+  $('lKode').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+  $('keluar').onclick = function () { try { sessionStorage.removeItem('jnlc_progres'); } catch (e) {} location.href = location.pathname; };
 
   /* ---------- isian bantu ---------- */
-  try { var nisLama = localStorage.getItem('jnlc_rapor_nis'); if (nisLama) $('nis').value = nisLama; } catch (e) {}
   $('tglSurat').value = isoHariIni();
   $('samaAlamat').onchange = function () { if (this.checked) $('alamatWali').value = $('alamatSiswa').value; $('alamatWali').readOnly = this.checked; };
   $('alamatSiswa').addEventListener('input', function () { if ($('samaAlamat').checked) $('alamatWali').value = this.value; });
@@ -343,16 +400,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   /* ---------- kumpulkan & periksa data ---------- */
   function kumpulkan() {
     var v = function (id) { return $(id).value.trim(); };
-    var iSensei = $('sensei').value;
     return {
       nama: v('nama'), kelas: v('kelas'), nis: v('nis'), ktpSiswa: v('ktpSiswa'), hpSiswa: v('hpSiswa'), email: v('emailSiswa'), alamatSiswa: v('alamatSiswa'),
       namaWali: v('namaWali'), ktpWali: v('ktpWali'), hpWali: v('hpWali'), alamatWali: v('alamatWali'),
       mulai: v('mulai'), selesai: v('selesai'), alasan: v('alasan').replace(/\s+/g, ' '), kota: v('kota') || 'Jakarta', tglSurat: v('tglSurat') || isoHariIni(),
-      sensei: iSensei !== '' && iSensei !== 'lain' ? SENSEI[+iSensei] : null
+      sensei: SISWA ? senseiDari(SISWA) : null
     };
   }
   function periksa(d) {
-    if (!d.nama) return 'Pilih kelas dan nama siswa (atau ketik nama manual).';
+    if (!SISWA) return 'Masuk dulu dengan NIS dan Kode Akses.';
     if (!d.kelas) return 'Isi nama kelas.';
     if (!d.nis) return 'Isi Nomor Induk Siswa (NIS).';
     if (d.ktpSiswa.length !== 16) return 'No. KTP siswa harus 16 digit.';
@@ -467,7 +523,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       'Saya ' + d.nama + ' (NIS ' + d.nis + ', kelas ' + d.kelas + ') mengajukan cuti:\n' +
       '📅 ' + tglPanjang(d.mulai) + ' – ' + tglPanjang(d.selesai) + ' (' + hari + ' hari)\n' +
       '📝 Alasan: ' + d.alasan + '\n\n' +
-      'Surat cuti (PDF) sudah ditandatangani saya dan orang tua/wali (' + d.namaWali + '), saya lampirkan di chat ini.\n' +
+      'Surat cuti (PDF) yang ditandatangani saya dan orang tua/wali (' + d.namaWali + ') sudah saya kirim lewat web JNLC. Sensei bisa membukanya di halaman Rapor, mode Sensei, bagian Surat Cuti.\n' +
       'Mohon persetujuannya. Terima kasih 🙏\nよろしくお願いします。';
   }
 
@@ -503,18 +559,47 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
         PDF_NAMA = 'Surat_Cuti_' + namaFile(d.nama) + '_' + d.mulai + '.pdf';
       } catch (e) { alertBox(e.message || 'Gagal membuat PDF.'); btn.disabled = false; return; }
       $('msgForm').className = 'msg';
-      var share = bisaBagikan();
-      $('bagikan').classList.toggle('hidden', !share);
-      var ke = d.sensei ? d.sensei.nama : 'Sensei kelas Anda';
-      $('hasilSub').textContent = 'Periksa kembali surat di bawah ini, lalu kirim ke ' + ke + '.';
-      $('langkah').innerHTML = share
-        ? '<li>Ketuk <b>Bagikan PDF ke WhatsApp</b>, pilih WhatsApp, lalu pilih chat ' + esc(ke) + '.</li><li>Ketuk <b>Kirim pesan ke Sensei</b> untuk mengirim ringkasan pengajuan cuti.</li>'
-        : '<li>Ketuk <b>Unduh PDF</b> untuk menyimpan surat.</li><li>Ketuk <b>Kirim pesan ke Sensei</b>. WhatsApp terbuka dengan pesan ringkasan' + (d.sensei ? '' : '; pilih kontak Sensei Anda') + '.</li><li>Di chat itu, lampirkan file PDF yang tadi diunduh (ikon 📎 → Dokumen), lalu kirim.</li>';
+      $('bagikan').classList.toggle('hidden', !bisaBagikan());
       $('hasil').classList.remove('hidden');
-      pratinjau(PDF_BLOB).then(function () { btn.disabled = false; });
       $('hasil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      pratinjau(PDF_BLOB);
+      kirim().then(function () { btn.disabled = false; });
     }, 30);
   };
+
+  function keBase64(blob) {
+    return new Promise(function (ok, gagal) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).replace(/^data:[^,]+,/, '')); };
+      r.onerror = function () { gagal(new Error('Gagal membaca file PDF.')); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function kirim() {
+    var d = DATA, ke = d.sensei ? d.sensei.nama : 'Sensei kelas Anda';
+    TERKIRIM = false;
+    $('hasilJudul').textContent = '📨 Mengirim surat cuti…';
+    $('kirimUlang').classList.add('hidden');
+    $('langkah').innerHTML = '';
+    pesan($('msgKirim'), 'wait', 'Mengirim surat ke ' + ke + '… (bisa sampai 20 detik)');
+    return keBase64(PDF_BLOB).then(function (b64) {
+      return api({ action: 'ajukanCuti', nis: AKUN.nis, kode: AKUN.kode, mulai: d.mulai, selesai: d.selesai, alasan: d.alasan, pdf: b64 });
+    }).then(function (r) {
+      TERKIRIM = true;
+      $('hasilJudul').textContent = '✅ Surat cuti terkirim';
+      pesan($('msgKirim'), 'ok', (r.diperbarui ? 'Surat untuk tanggal yang sama sudah diganti dengan surat baru ini. ' : '') +
+        ke + ' sekarang bisa membuka dan mengunduh surat ini di halaman Rapor (mode Sensei).');
+      $('langkah').innerHTML = '<li>Surat sudah tersimpan untuk Sensei. Anda bisa menyimpan salinannya dengan <b>Unduh PDF</b>.</li>' +
+        '<li>Bila perlu, ketuk <b>Kabari Sensei di WhatsApp</b> untuk memberi tahu Sensei' + (d.sensei && d.sensei.wa ? '' : ' (pilih kontak Sensei di WhatsApp)') + '.</li>';
+      return api({ action: 'cutiSaya', nis: AKUN.nis, kode: AKUN.kode }).then(function (x) { tampilRiwayat(x.daftar || []); }, function () {});
+    }).catch(function (e) {
+      $('hasilJudul').textContent = '⚠️ Surat belum terkirim';
+      pesan($('msgKirim'), 'err', e.message + '\nSurat Anda belum hilang. Ketuk Kirim ulang, atau unduh PDF lalu kirim lewat WhatsApp.');
+      $('kirimUlang').classList.remove('hidden');
+    });
+  }
+  $('kirimUlang').onclick = function () { var b = this; b.disabled = true; kirim().then(function () { b.disabled = false; }); };
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   $('unduh').onclick = function () {
@@ -534,9 +619,26 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   };
   $('ubah').onclick = function () { $('hasil').classList.add('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
-  /* ---------- mode contoh (?demo=1): isi data contoh untuk melihat hasil ---------- */
-  if (DEMO) {
-    var isi = { nama: 'Siswa Contoh', kelas: 'Kelas Contoh', nis: 'CONTOH-0001', ktpSiswa: '3201010101010001', hpSiswa: '081200000001', emailSiswa: 'siswa.contoh@example.com',
+  /* ---------- mode contoh (?demo=1): data fiktif, tidak ada yang dikirim ke server ---------- */
+  var DEMO_LIST = [{ id: 'C1', waktu: '2026-10-02 09:15', status: 'Dibuka', nis: 'CONTOH-0001', nama: 'Siswa Contoh', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh',
+    mulai: '2026-10-05', selesai: '2026-10-19', hari: 15, alasan: 'contoh: acara keluarga di luar kota', dibukaOleh: 'Sensei Contoh', waktuDibuka: '2026-10-02 13:40' }];
+  function demo(b) {
+    return new Promise(function (ok, gagal) {
+      setTimeout(function () {
+        var s = { nis: 'CONTOH-0001', nama: 'Siswa Contoh', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', cabang: 'Online', level: 'N5' };
+        if (b.action === 'cutiSaya') return ok({ ok: true, siswa: s, daftar: DEMO_LIST });
+        if (b.action === 'ajukanCuti') {
+          if (!b.pdf || b.pdf.slice(0, 4) !== 'JVBE') return gagal(new Error('File surat bukan PDF.'));
+          DEMO_LIST = [{ id: 'C2', waktu: 'baru saja', status: 'Baru', nis: s.nis, nama: s.nama, kelas: s.kelas, sensei: s.sensei, mulai: b.mulai, selesai: b.selesai,
+            hari: Math.round((keTanggal(b.selesai) - keTanggal(b.mulai)) / 864e5) + 1, alasan: b.alasan }].concat(DEMO_LIST);
+          return ok({ ok: true, id: 'C2', diperbarui: false, siswa: s });
+        }
+        gagal(new Error('demo'));
+      }, 400);
+    });
+  }
+  function isiDemo() {
+    var isi = { ktpSiswa: '3201010101010001', hpSiswa: '081200000001', emailSiswa: 'siswa.contoh@example.com',
       alamatSiswa: 'Jl. Contoh No. 1, RT 01/RW 02, Kelurahan Contoh, Kecamatan Contoh, Kota Contoh', namaWali: 'Wali Contoh', ktpWali: '3201010101010002', hpWali: '081200000002',
       alasan: 'membantu orang tua bekerja di luar kota untuk sementara waktu' };
     var m = new Date(); m.setDate(m.getDate() + 7);
@@ -548,11 +650,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     setTimeout(function () { TTD.siswa.demo('Siswa C.'); TTD.wali.demo('Wali C.'); }, 300);
     $('setuju').checked = true;
   }
+
+  /* ---------- mulai ---------- */
+  try {
+    var last = localStorage.getItem('jnlc_rapor_nis'); if (last) $('lNis').value = last;
+    var ses = JSON.parse(sessionStorage.getItem('jnlc_progres') || 'null');
+    if (DEMO) masuk('CONTOH-0001', 'DEMO');
+    else if (ses && ses.nis && ses.kode) masuk(ses.nis, ses.kode);
+  } catch (e) {}
 })();
-</script>
-<script>
-  // daftar kelas & nama dari database (dilewati di mode contoh)
-  if (!/[?&]demo=1/.test(location.search)) { var ps = document.createElement('script'); ps.src = 'js/pilih-siswa.js'; document.body.appendChild(ps); }
 </script>
 </body>
 </html>
