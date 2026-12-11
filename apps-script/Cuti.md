@@ -3,7 +3,8 @@
 Fitur ini menyimpan surat cuti siswa (PDF bertanda tangan) supaya Sensei kelasnya bisa membuka dan mengunduhnya di halaman Rapor, mode Sensei.
 
 - **Disimpan di:** folder Google Drive pribadi pemilik script, "Surat Cuti Siswa JNLC (RAHASIA)", dan tab baru "Pengajuan Cuti" di sheet "Akses Rapor JNLC (RAHASIA)". Nomor KTP hanya ada di dalam PDF, tidak di kolom sheet.
-- **Yang bisa membuka:** Sensei Utama kelas siswa (PIN Sensei), PIN Admin, dan pemilik script. File Drive tidak dibagikan; unduhan lewat script.
+- **Yang bisa membuka PDF:** Sensei Utama kelas siswa (PIN Sensei), PIN Admin, dan pemilik script. File Drive tidak dibagikan; unduhan lewat script.
+- **Daftar terbuka:** halaman `daftar-cuti.html` bisa dibuka siapa saja dan hanya menampilkan nama, kelas, level, cabang, Sensei, tanggal mulai–selesai dan status. NIS, alasan, nomor KTP dan PDF tidak ikut.
 
 ## Langkah (sekali saja)
 
@@ -18,11 +19,11 @@ Fitur ini menyimpan surat cuti siswa (PDF bertanda tangan) supaya Sensei kelasny
    tambahkan satu baris ini:
 
    ```
-   if (['cutiSaya', 'ajukanCuti', 'daftarCuti', 'unduhCuti'].indexOf(a) >= 0) return cutiPost_(p);   // Pengajuan Cuti (file Cuti.gs)
+   if (['cutiSaya', 'ajukanCuti', 'daftarCuti', 'unduhCuti', 'daftarCutiPublik'].indexOf(a) >= 0) return cutiPost_(p);   // Pengajuan Cuti (file Cuti.gs)
    ```
 
    Simpan.
 4. Pilih fungsi **setupCuti** di toolbar → **Jalankan**. Bila diminta izin, izinkan. Log eksekusi menampilkan link folder surat cuti.
 5. **Deploy → Kelola deployment → ✏️ Edit → Versi: Versi baru → Terapkan.** URL Web App tetap sama.
 
-Setelah itu halaman `pengajuan-cuti.html` dan tombol **🗓️ Surat Cuti** di Rapor → Sensei langsung tersambung.
+Setelah itu halaman `pengajuan-cuti.html`, `daftar-cuti.html` dan tombol **🗓️ Surat Cuti** di Rapor → Sensei langsung tersambung.

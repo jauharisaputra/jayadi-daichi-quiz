@@ -5,6 +5,8 @@
  * ringkasannya di tab "Pengajuan Cuti" pada sheet Akses Rapor JNLC (RAHASIA).
  * Sensei Utama kelas siswa (PIN) dan Admin melihat daftarnya di Rapor → Sensei dan mengunduh PDF
  * lewat script ini; file di Drive tidak pernah dibagikan.
+ * Daftar terbuka (daftar-cuti.html, tanpa login) hanya berisi nama, kelas, tanggal dan status:
+ * tanpa NIS, alasan, nomor KTP, maupun file.
  *
  * Memakai fungsi yang sudah ada di Kode.gs: siswaUjian_, checkPin_, aksesSS_, norm_, tglIso_,
  * tglValid_, namaProses_. Panduan pasang: apps-script/Cuti.md
@@ -25,6 +27,7 @@ function cutiPost_(p) {
     return { ok: true, siswa: s, daftar: cutiList_(function (r) { return norm_(r.NIS) === norm_(s.nis); }) };
   }
   if (a === 'ajukanCuti') return ajukanCuti_(p);
+  if (a === 'daftarCutiPublik') return { ok: true, daftar: cutiDaftarPublik_() };
   var who = checkPin_(p.pin);
   var boleh = function (r) { return who.admin || who.nama.indexOf(norm_(r.Sensei)) >= 0; };
   if (a === 'daftarCuti') return { ok: true, user: { nama: namaProses_(who.label), admin: who.admin }, daftar: cutiList_(boleh) };
@@ -77,6 +80,31 @@ function cutiList_(filter) {
   return cutiBaca_().filter(filter).reverse().slice(0, 300).map(cutiPublik_);
 }
 
+/** Daftar terbuka untuk siapa saja: cuti yang belum selesai atau selesai dalam 30 hari terakhir.
+ *  Hanya kolom yang aman dilihat umum; alasan, NIS dan PDF tidak ikut. */
+function cutiDaftarPublik_() {
+  var cache = CacheService.getScriptCache(), simpan = cache.get('cutiPublik');
+  if (simpan) return JSON.parse(simpan);
+  var batas = new Date(); batas.setDate(batas.getDate() - 30);
+  var batasIso = Utilities.formatDate(batas, 'Asia/Jakarta', 'yyyy-MM-dd');
+  var lihat = {};
+  var L = cutiBaca_().reverse()   // terbaru dulu; surat ulang untuk tanggal yang sama cukup tampil sekali
+    .filter(function (o) {
+      var k = norm_(o.NIS) + '|' + tglIso_(o.Mulai) + '|' + tglIso_(o.Selesai);
+      if (lihat[k] || tglIso_(o.Selesai) < batasIso) return false;
+      return (lihat[k] = true);
+    })
+    .map(function (o) {
+      return { nama: o.Nama, kelas: o.Kelas, level: o.Level, cabang: o.Cabang, sensei: o.Sensei,
+               mulai: tglIso_(o.Mulai), selesai: tglIso_(o.Selesai), hari: Number(o.Hari) || null,
+               status: o.Status === 'Dibuka' ? 'Dibuka' : 'Baru' };
+    })
+    .sort(function (a, b) { return a.mulai < b.mulai ? 1 : a.mulai > b.mulai ? -1 : 0; })
+    .slice(0, 300);
+  try { cache.put('cutiPublik', JSON.stringify(L), 60); } catch (e) {}
+  return L;
+}
+
 function ajukanCuti_(p) {
   var s = siswaUjian_(p);
   var d0 = tglValid_(p.mulai, 'Tanggal mulai cuti'), d1 = tglValid_(p.selesai, 'Tanggal selesai cuti');
@@ -120,6 +148,7 @@ function ajukanCuti_(p) {
     if (lama) sh.getRange(lama._row, 1, 1, baris.length).setValues([baris]);
     else sh.getRange(sh.getLastRow() + 1, 1, 1, baris.length).setValues([baris]);
   } finally { lock.releaseLock(); }
+  try { CacheService.getScriptCache().remove('cutiPublik'); } catch (e) {}
   return { ok: true, id: id, diperbarui: !!lama, siswa: s, cuti: cutiPublik_(vals) };
 }
 
@@ -139,6 +168,7 @@ function unduhCuti_(who, boleh, p) {
       o.Status = 'Dibuka'; o['Dibuka Oleh'] = namaProses_(who.label); o['Waktu Dibuka'] = new Date();
       ['Status', 'Dibuka Oleh', 'Waktu Dibuka'].forEach(function (k) { sh.getRange(o._row, K.indexOf(k) + 1).setValue(o[k]); });
     } finally { lock.releaseLock(); }
+    try { CacheService.getScriptCache().remove('cutiPublik'); } catch (e) {}
   }
   return { ok: true, nama: f.getName(), data: data, cuti: cutiPublik_(o) };
 }
