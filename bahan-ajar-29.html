@@ -45,10 +45,25 @@ mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
 .qline{display:flex;gap:.55em;align-items:center;margin-bottom:1vmin;flex-wrap:wrap}
 #msgQ{font-weight:650;overflow-wrap:anywhere}#qa label{font-weight:600}
 @media(max-width:740px){.qfields{grid-template-columns:1fr}.qline select{flex-basis:100%!important}#qa input{margin-bottom:8px}}
+ruby{ruby-position:over;letter-spacing:normal}
+rt{font-size:.56em;font-weight:550;letter-spacing:0;line-height:1.1;color:#007065}
+.sample rt{color:#aff1e4}
+small rt{color:inherit;font-size:.72em}
+.noFuri rt{display:none}
+.noFuri ruby{display:inline}
+body:not(.noFuri) :is(.jp,.word b,h2,small,.word i):has(ruby){line-height:1.8}
+body:not(.noFuri) .sample .jp{line-height:1.7}
+body:not(.noFuri) .word b{font-size:1.62em}
+#furi[aria-pressed="true"]{background:#bdebd9;color:#133c40}
+#furi[aria-pressed="true"]:before{content:"✓ "}
+.readingPreview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:1.35em}
+.readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
+@media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
+@media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
 </style>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
-<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="forward">Lanjut →</button></footer>
+<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
 <script>
 const words=[
  [
@@ -402,7 +417,31 @@ const lessons=[
 ];
 const $=id=>document.getElementById(id);
 const slides=[];
-function add(title,body){slides.push({title,body})}
+// Bacaan khusus untuk teks tetap Bab 29. Cocokkan kosakata utuh lebih dahulu.
+const yomi = {
+ 営業:'えいぎょう',開発:'かいはつ',変:'か',決:'き',体操:'たいそう',広告:'こうこく',出:'だ',転勤:'てんきん',泊:'と',募集:'ぼしゅう',気:'き',人:'ひと',
+ 一生懸命:'いっしょうけんめい',田舎:'いなか',栄養:'えいよう',外食:'がいしょく',学食:'がくしょく',研修:'けんしゅう',支店:'してん',自炊:'じすい',社員:'しゃいん',就職:'しゅうしょく',新入社員:'しんにゅうしゃいん',随分:'ずいぶん',責任:'せきにん',専門:'せんもん',都会:'とかい',値段:'ねだん',
+ 緑:'みどり',量:'りょう',多:'おお',明:'あか',安全:'あんぜん',活発:'かっぱつ',我慢強:'がまんづよ',急:'きゅう',好:'す',自由:'じゆう',豊富:'ほうふ',古:'ふる',広:'ひろ',新入:'しんにゅう',
+ 安:'やす',食:'た',静:'しず',学生:'がくせい',店:'みせ',店員:'てんいん',親切:'しんせつ',行:'い',週末:'しゅうまつ',暇:'ひま',天気:'てんき',公園:'こうえん',手伝:'てつだ',文句:'もんく',言:'い',同僚:'どうりょう',思:'おも',
+ 日本語:'にほんご',勉強:'べんきょう',日本:'にほん',文化:'ぶんか',興味:'きょうみ',来年:'らいねん',留学:'りゅうがく',田中:'たなか',毎日:'まいにち','30分':'さんじゅっぷん',使:'つか',環境:'かんきょう',試験:'しけん',終:'お',結婚:'けっこん',来週:'らいしゅう',毎朝:'まいあさ',掃除:'そうじ',明日:'あした',制服:'せいふく',着:'き',来月:'らいげつ',引:'ひ',越:'こ',早:'はや',来:'く',
+ 授業中:'じゅぎょうちゅう',携帯電話:'けいたいでんわ',靴:'くつ',脱:'ぬ',会社:'かいしゃ',駅:'えき',止:'と',持:'も',部屋:'へや',町:'まち',住:'す',犬:'いぬ',家:'いえ',歴史:'れきし',答:'こた',問題:'もんだい',悩:'なや',親:'おや',子:'こ',助:'たす',
+ 形容詞:'けいようし',動詞:'どうし',時間:'じかん',守:'まも',雪:'ゆき',降:'ふ',日:'ひ',暖:'あたた',服:'ふく',色:'いろ',花:'はな',海:'うみ',見:'み',彼:'かれ',書:'か',手紙:'てがみ',読:'よ',景色:'けしき',美:'うつく',村:'むら',感動:'かんどう',母:'はは',作:'つく',第:'だい',課:'か',質問:'しつもん',大阪:'おおさか',働:'はたら',勤務時間:'きんむじかん',応募:'おうぼ'
+};
+const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
+function annotateLesson(html){
+ return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
+   const reading=word==='好'&&text.slice(0,index).endsWith('きれい')?'ず':yomi[word];
+   return '<ruby lang="ja">'+word+'<rt>'+reading+'</rt></ruby>';
+ })).join('');
+}
+function add(title,body){slides.push({title,body:annotateLesson(body)})}
+function setFuri(show){
+ document.body.classList.toggle('noFuri',!show);
+ $('furi').setAttribute('aria-pressed',String(show));
+ $('furi').title=show?'Sembunyikan furigana':'Tampilkan furigana';
+}
+$('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
+setFuri(true);
 const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Kereta melintas di kaki Gunung Fuji">
 <defs><clipPath id="window"><path d="M0 440V210a250 210 0 0 1 500 0v230Z"/></clipPath>
 <pattern id="cars" width="115" height="54" patternUnits="userSpaceOnUse" y="310"><rect width="112" height="54" rx="9" fill="#fff9e9"/><path stroke="#ef684b" stroke-width="8" d="M0 40h112"/><path stroke="#183e46" stroke-width="18" stroke-dasharray="19 7" d="M8 19h96"/></pattern></defs>
@@ -416,7 +455,7 @@ const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Kereta melintas d
 add('Pembuka',`<div class="hero"><div><small>Daichi 2　 /　 N4　 /　 第29課</small><h1>Alasan dan keputusan</h1><p>日本へ行くことにしました。</p><p>Siapa yang memutuskan untuk pergi ke Jepang?</p><nav><button class="accent" onclick="go(1)">Kotoba</button><button onclick="go(first)">Bunpou</button></nav></div>${scene}</div>`);
 for(let i=0;i<words.length;i+=4){
  const title='Kotoba '+(i+1)+'–'+(i+4);
- add(title,`<small>第29課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">${jp}</b><i lang="ja">${kana}</i><span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
+ add(title,`<small>第29課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">${jp}</b>${kana.includes('。')?'<i lang="ja">'+kana+'</i>':''}<span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
 }
 function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
 function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
@@ -434,7 +473,8 @@ function qaStart(){
  <div class="qline"><select id="groupQ" aria-label="Kelas aktif N4"></select><select id="historyQ" aria-label="Riwayat pertanyaan"></select><button id="exitQ">Keluar</button></div>
  <form id="entry" hidden>
  <div class="qline"><select required id="studentQ" aria-label="Nama siswa"></select><span>+1 per pertanyaan berbeda · maks. 100</span></div>
- <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea></label>`).join('')}</div>
+ <div class="hint">Untuk menambahkan furigana, ketik 日本語[にほんご] di kolom mana pun. Hasilnya tampil di bawah kolom.</div>
+ <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea><span class="readingPreview" style="display:block" id="preview${i}"></span></label>`).join('')}</div>
  <div class="qline"><button class="accent" id="saveQ">Simpan pertanyaan</button><button type="button" id="newQ">Pertanyaan baru</button></div>
  </form></section><div id="msgQ" role="status"></div>`;
  const part=+el.dataset.part, fields=[0,1,2,3].map(i=>$('f'+i));
@@ -442,12 +482,26 @@ function qaStart(){
  const msg=x=>$('msgQ').textContent=x;
  const setOptions=(id,title,list)=>$(id).replaceChildren(new Option(title,''),...list.map(([v,t])=>new Option(t,v)));
  const studentName=id=>qa.students.find(s=>s.group===qa.group&&s.id===id)?.name||'Siswa';
+ function previewQ(){
+   fields.forEach((field,i)=>{
+     const wrap=$('preview'+i),text=field.value;
+     wrap.replaceChildren();
+     let last=0;
+     for(const m of text.matchAll(/([\p{Script=Han}々]+)\[([ぁ-ゖァ-ヺー]+)\]/gu)){
+       const ruby=document.createElement('ruby'),rt=document.createElement('rt');
+       ruby.lang='ja';rt.textContent=m[2];ruby.append(m[1],rt);
+       wrap.append(text.slice(last,m.index),ruby);last=m.index+m[0].length;
+     }
+     if(last)wrap.append(text.slice(last));
+   });
+ }
  function reset(item=null){
    selected=item;qa.dirty=false;
    $('historyQ').value=item?.uid||'';
    $('studentQ').value=item?.id||'';
    $('studentQ').disabled=!!item;
    fields.forEach((f,i)=>f.value=item?.[['q','a','example','note'][i]]||'');
+   previewQ();
    $('saveQ').textContent=item?'Simpan perubahan':'Simpan pertanyaan';
  }
  function fillHistory(data){
@@ -486,7 +540,7 @@ function qaStart(){
  $('groupQ').onchange=e=>{if(!leaveQA()){e.target.value=qa.group;return}qa.group=e.target.value;read()};
  $('historyQ').onchange=e=>{if(!leaveQA()){e.target.value=selected?.uid||'';return}reset(items.find(x=>x.uid===e.target.value)||null);msg('')};
  $('newQ').onclick=()=>{if(leaveQA()){reset();msg('')}};
- $('entry').oninput=()=>qa.dirty=true;
+ $('entry').oninput=()=>{qa.dirty=true;previewQ()};
  $('entry').onsubmit=e=>{
    e.preventDefault();
    const [q,a,example,note]=fields.map(f=>f.value.trim());
