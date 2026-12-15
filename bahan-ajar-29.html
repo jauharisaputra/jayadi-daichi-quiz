@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bahan Ajar • Daichi 2 Bab 29 | JNLC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ed;color:#133c40;font:clamp(17px,2.6vmin,36px)/1.45 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,nav{display:flex;align-items:center;gap:.6em}
+header,footer{padding:1.6vmin 4vw;justify-content:space-between;font-size:clamp(14px,2vmin,26px)}
+header{border-bottom:1px solid #cedad4}footer{background:#133c40;color:white;position:relative}
+button,select,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;border:1px solid #829d97;border-radius:12px;background:transparent;padding:.58em .9em}
+header a{border:none;padding:0}select{max-width:42vw}button:hover,a:hover,select:hover{background:#bdebd9;color:#133c40}
+button:disabled{opacity:.4;cursor:default}
+#forward,.accent{background:#ffca66;color:#133c40;border-color:transparent}
+#bar{height:5px;background:#f27952;position:absolute;top:0;left:0;transition:width .35s}
+main{overflow:auto;display:flex;padding:3vmin 6vw}
+article{margin:auto;width:min(100%,155vmin);animation:enter .38s ease-out}
+h1,h2,p{margin:0 0 .45em}h1{font-size:clamp(36px,7vmin,105px);letter-spacing:-.04em;line-height:1.1}h2{font-size:1.8em;line-height:1.25}
+small{font-weight:750;color:#ac432a;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:.75em}
+.hero,.pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw}
+svg{width:100%;display:block}
+.train{animation:roll 9s linear infinite}
+@keyframes roll{from{transform:translateX(-355px)}to{transform:translateX(500px)}}
+@keyframes enter{from{opacity:0;transform:translateY(15px)}}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;margin:2vmin 0}
+.word,.question,.sample{background:white;border:1px solid #cbdcd4;padding:2.5vmin 3vmin;border-radius:20px;text-align:left;animation:enter .38s backwards}
+.word{display:grid;align-content:center;min-height:19vmin;font-weight:500}
+.word b,.jp{font-size:1.48em;line-height:1.5;overflow-wrap:anywhere}
+.word i{font-style:normal;color:#426662;font-size:.9em}
+.answer{color:#00665d;font-weight:650;display:block;animation:enter .25s}
+.hint{color:#56716e;font-size:.82em}
+.sample{background:#123f42;color:white;padding:4vmin;margin:2.6vmin 0}
+.sample p{color:#ffdc92;margin:0 0 .35em}
+.question{margin:1.8vmin 0;cursor:pointer}
+summary{font-weight:600}summary::marker{color:#cb5434}
+.question .answer{padding-top:.4em;border-top:1px solid #d6e2dc;margin-top:.45em}
+mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
+@media(max-width:740px){.hero,.pair,.words{grid-template-columns:1fr}svg{max-height:30vh}.word{min-height:0;padding:12px}.word b,.jp{font-size:1.2em}header,footer{padding:12px 3vw}button,select{padding:.6em}.hide{display:none}main{padding:18px 5vw}h2{font-size:1.4em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
+<main id="stage" aria-live="polite"></main>
+<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="forward">Lanjut →</button></footer>
+<script>
+const words=[
+ [
+  "営業する",
+  "えいぎょうする",
+  "beroperasi, buka untuk usaha"
+ ],
+ [
+  "開発する",
+  "かいはつする",
+  "mengembangkan"
+ ],
+ [
+  "システムを変える",
+  "システムをかえる",
+  "mengubah sistem"
+ ],
+ [
+  "決まる",
+  "きまる",
+  "diputuskan, menjadi pasti"
+ ],
+ [
+  "体操する",
+  "たいそうする",
+  "bersenam"
+ ],
+ [
+  "広告を出す",
+  "こうこくをだす",
+  "memasang iklan"
+ ],
+ [
+  "転勤する",
+  "てんきんする",
+  "pindah tugas"
+ ],
+ [
+  "うちに泊める",
+  "うちにとめる",
+  "menerima tamu menginap di rumah"
+ ],
+ [
+  "募集する",
+  "ぼしゅうする",
+  "merekrut, membuka pendaftaran"
+ ],
+ [
+  "よく気がつく人",
+  "よくきがつくひと",
+  "orang yang peka dan perhatian"
+ ],
+ [
+  "一生懸命",
+  "いっしょうけんめい",
+  "dengan sungguh-sungguh"
+ ],
+ [
+  "田舎",
+  "いなか",
+  "pedesaan, kampung halaman"
+ ],
+ [
+  "栄養",
+  "えいよう",
+  "gizi, nutrisi"
+ ],
+ [
+  "外食",
+  "がいしょく",
+  "makan di luar"
+ ],
+ [
+  "学食",
+  "がくしょく",
+  "kantin sekolah atau kampus"
+ ],
+ [
+  "研修",
+  "けんしゅう",
+  "pelatihan"
+ ],
+ [
+  "広告",
+  "こうこく",
+  "iklan"
+ ],
+ [
+  "システム",
+  "",
+  "sistem"
+ ],
+ [
+  "支店",
+  "してん",
+  "kantor cabang"
+ ],
+ [
+  "自炊",
+  "じすい",
+  "memasak sendiri"
+ ],
+ [
+  "社員",
+  "しゃいん",
+  "karyawan perusahaan"
+ ],
+ [
+  "就職",
+  "しゅうしょく",
+  "mulai bekerja, mendapat pekerjaan"
+ ],
+ [
+  "新入社員",
+  "しんにゅうしゃいん",
+  "karyawan baru"
+ ],
+ [
+  "随分",
+  "ずいぶん",
+  "sangat, cukup (melebihi dugaan)"
+ ],
+ [
+  "責任",
+  "せきにん",
+  "tanggung jawab"
+ ],
+ [
+  "専門",
+  "せんもん",
+  "bidang keahlian"
+ ],
+ [
+  "都会",
+  "とかい",
+  "kota besar"
+ ],
+ [
+  "値段",
+  "ねだん",
+  "harga"
+ ],
+ [
+  "バランス",
+  "",
+  "keseimbangan"
+ ],
+ [
+  "フレックスタイム",
+  "",
+  "sistem jam kerja fleksibel"
+ ],
+ [
+  "緑",
+  "みどり",
+  "warna hijau, pepohonan"
+ ],
+ [
+  "メニュー",
+  "",
+  "menu"
+ ],
+ [
+  "メモ",
+  "",
+  "catatan singkat"
+ ],
+ [
+  "量が多い",
+  "りょうがおおい",
+  "jumlah atau porsinya banyak"
+ ],
+ [
+  "明るい人",
+  "あかるいひと",
+  "orang yang ceria"
+ ],
+ [
+  "安全（な）",
+  "あんぜん",
+  "aman"
+ ],
+ [
+  "活発（な）",
+  "かっぱつ",
+  "aktif, energik"
+ ],
+ [
+  "我慢強い",
+  "がまんづよい",
+  "sabar, tahan menghadapi kesulitan"
+ ],
+ [
+  "急（な）",
+  "きゅう",
+  "mendadak, tiba-tiba"
+ ],
+ [
+  "きれい好き（な）",
+  "きれいずき",
+  "suka kebersihan"
+ ],
+ [
+  "自由（な）",
+  "じゆう",
+  "bebas"
+ ],
+ [
+  "豊富（な）",
+  "ほうふ",
+  "berlimpah, kaya akan"
+ ],
+ [
+  "～けど、～",
+  "古いけど、広い。",
+  "meski …, … (sudah tua, tetapi luas)"
+ ],
+ [
+  "新入～",
+  "しんにゅう～",
+  "baru masuk atau bergabung"
+ ]
+];
+const lessons=[
+ [
+  "～し、～し",
+  "Menyebut beberapa alasan",
+  "Bentuk biasa ＋ し",
+  "Gabungkan dua alasan, lalu sampaikan kesimpulan. Untuk kata sifat な dan kata benda positif nonlampau, pertahankan だ sebelum し.",
+  "安いし、量も多いし、よく学食で食べます。",
+  "Harganya murah dan porsinya juga banyak, jadi saya sering makan di kantin kampus.",
+  "食べるし ・ 安いし ・ 静かだし ・ 学生だし",
+  [
+   "あの店は安いし、店員も親切だし、よく行きます。",
+   "Toko itu murah dan pegawainya juga ramah, jadi saya sering ke sana.",
+   "週末は暇だし、天気もいいし、公園に行こう。",
+   "Akhir pekan ini kita punya waktu dan cuacanya juga bagus. Ayo ke taman!"
+  ],
+  [
+   "Dia sering membantu dan tidak mengeluh. Menurut saya dia rekan kerja yang baik.",
+   "あの人はよく手伝ってくれるし、文句も言わないし、いい同僚だと思います。",
+   "Saya belajar bahasa Jepang dan tertarik pada budayanya, jadi suatu hari saya ingin ke Jepang.",
+   "日本語を勉強しているし、日本の文化にも興味があるし、いつか日本に行きたいです。"
+  ]
+ ],
+ [
+  "～ことにします",
+  "Memilih sendiri",
+  "V kamus / Vない ＋ ことにします",
+  "Subjek mengambil keputusan atas kehendaknya sendiri. Gunakan します saat menentukan pilihan dan しました untuk melaporkan keputusan yang sudah diambil.",
+  "来年、日本に留学することにしました。",
+  "Saya sudah memutuskan untuk belajar di Jepang tahun depan.",
+  "田中さんも行くことにしました。 → Tanaka juga memutuskan untuk pergi.",
+  [
+   "毎日日本語を30分勉強することにしました。",
+   "Saya sudah memutuskan untuk belajar bahasa Jepang 30 menit setiap hari.",
+   "週末はスマホを使わないことにしました。",
+   "Saya sudah memutuskan untuk tidak menggunakan ponsel pada akhir pekan."
+  ],
+  [
+   "Demi lingkungan, saya memutuskan untuk tidak menggunakan plastik.",
+   "環境のために、プラスチックを使わないことにします。",
+   "Saya memutuskan untuk tidak bermain gim sampai ujian selesai.",
+   "試験が終わるまでゲームをしないことにします。"
+  ]
+ ],
+ [
+  "～ことになります",
+  "Menyampaikan hasil keputusan",
+  "V kamus / Vない ＋ ことになります",
+  "Fokus pada hasil kesepakatan atau keadaan yang menentukan rencana. Pembicara bisa ikut mengambil keputusan. Gunakan なりました jika hasilnya sudah ditetapkan.",
+  "日本へ転勤することになりました。",
+  "Sudah diputuskan bahwa saya akan pindah tugas ke Jepang.",
+  "来年、結婚することになりました。 → Kami akan menikah tahun depan.",
+  [
+   "来週から毎朝掃除することになりました。",
+   "Telah diputuskan bahwa mulai minggu depan kami akan bersih-bersih setiap pagi.",
+   "明日から制服を着ることになりました。",
+   "Telah diputuskan bahwa mulai besok kami akan memakai seragam."
+  ],
+  [
+   "Sudah diputuskan bahwa saya akan pindah rumah bulan depan.",
+   "来月、引っ越すことになりました。",
+   "Sudah diputuskan bahwa besok saya akan datang lebih awal dari biasanya.",
+   "明日はいつもより早く来ることになりました。"
+  ]
+ ],
+ [
+  "～ことになっています",
+  "Menjelaskan aturan yang berlaku",
+  "V kamus / Vない ＋ ことになっています",
+  "Gunakan untuk aturan, jadwal, atau kesepakatan yang berlaku sekarang. Ketentuannya bisa saja baru dibuat.",
+  "授業中は携帯電話を使わないことになっています。",
+  "Selama pelajaran, ada aturan untuk tidak menggunakan ponsel.",
+  "ここでは靴を脱ぐことになっています。 → Di sini kita wajib melepas sepatu.",
+  [
+   "この会社では毎朝掃除をすることになっています。",
+   "Di perusahaan ini, ada aturan untuk bersih-bersih setiap pagi.",
+   "このバスはこの駅に止まらないことになっています。",
+   "Sesuai jadwal, bus ini tidak berhenti di stasiun ini."
+  ],
+  [
+   "Aturan tur ini mewajibkan peserta membawa paspor.",
+   "このツアーではパスポートを持ってくることになっています。",
+   "Ada aturan untuk menjaga ketenangan di kamar.",
+   "部屋では静かにすることになっています。"
+  ]
+ ],
+ [
+  "～のある・～のいる",
+  "Menjelaskan apa yang ada",
+  "N ＋ の ＋ ある／ない／いる／いない ＋ N",
+  "Untuk benda atau hal abstrak, gunakan ある atau ない. Untuk orang dan hewan, gunakan いる atau いない. Di sini の dapat menggantikan が dalam klausa yang menerangkan kata benda.",
+  "緑のある町に住みたいです。",
+  "Saya ingin tinggal di kota yang banyak pepohonannya.",
+  "犬がいる → 犬のいる家　 Rumah yang ada anjingnya",
+  [
+   "歴史のある町に住みたいです。",
+   "Saya ingin tinggal di kota yang memiliki sejarah panjang.",
+   "答えのない問題に悩んでいます。",
+   "Saya sedang menghadapi masalah tanpa jawaban dan itu membuat saya resah."
+  ],
+  [
+   "Rumah yang ada anjingnya itu ramai.",
+   "犬のいる家はにぎやかです。",
+   "Saya ingin membantu anak-anak yang tidak memiliki orang tua.",
+   "親のいない子どもたちを助けたいです。"
+  ]
+ ],
+ [
+  "～の＋形容詞・動詞",
+  "Menjelaskan ciri atau tindakan",
+  "N ＋ の ＋ sifat / verba ＋ N",
+  "Dalam contoh ini, の menggantikan が sebagai penanda subjek. Kata sifat な tetap memakai な. Partikel objek を tetap dipakai, seperti pada 時間を守らない人.",
+  "雪の降る日は暖かい服を着てください。",
+  "Pada hari bersalju, kenakanlah pakaian hangat.",
+  "色のきれいな花　 Bunga yang warnanya indah",
+  [
+   "海の見える部屋が好きです。",
+   "Saya suka kamar dengan pemandangan laut.",
+   "彼の書いた手紙を読みました。",
+   "Saya membaca surat yang dia tulis."
+  ],
+  [
+   "Saya terharu melihat desa yang pemandangannya indah.",
+   "景色の美しい村を見て感動しました。",
+   "Kue yang dibuat ibu sangat enak.",
+   "母の作ったケーキはとてもおいしいです。"
+  ]
+ ]
+];
+const $=id=>document.getElementById(id);
+const slides=[];
+function add(title,body){slides.push({title,body})}
+const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Kereta melintas di kaki Gunung Fuji">
+<defs><clipPath id="window"><path d="M0 440V210a250 210 0 0 1 500 0v230Z"/></clipPath>
+<pattern id="cars" width="115" height="54" patternUnits="userSpaceOnUse" y="310"><rect width="112" height="54" rx="9" fill="#fff9e9"/><path stroke="#ef684b" stroke-width="8" d="M0 40h112"/><path stroke="#183e46" stroke-width="18" stroke-dasharray="19 7" d="M8 19h96"/></pattern></defs>
+<g clip-path="url(#window)"><path fill="#bde5db" d="M0 0h500v440H0z"/><circle fill="#ff774e" cx="336" cy="132" r="74"/>
+<path fill="#4e9397" d="M-20 317L195 105h51l232 215Z"/><path fill="#fff9e9" d="M108 191l87-86h51l98 91-80-31-17 24-36-34-36 40-12-21Z"/>
+<path fill="#228076" d="M0 228Q110 194 268 303Q409 173 510 219V440H0Z"/>
+<path fill="#135054" d="M0 244Q260 362 500 238V440H0Z"/>
+<path stroke="#ffc66c" stroke-width="7" d="M0 369H500M64 369v80m120-80v80m120-80v80m120-80v80"/>
+<rect class="train" x="0" y="310" width="342" height="54" rx="16" fill="url(#cars)"/>
+<path fill="#84be98" d="M0 390Q175 464 500 381V450H0Z"/></g></svg>`;
+add('Pembuka',`<div class="hero"><div><small>Daichi 2　 /　 N4　 /　 第29課</small><h1>Alasan dan keputusan</h1><p>日本へ行くことにしました。</p><p>Siapa yang memutuskan untuk pergi ke Jepang?</p><nav><button class="accent" onclick="go(1)">Kotoba</button><button onclick="go(first)">Bunpou</button></nav></div>${scene}</div>`);
+for(let i=0;i<words.length;i+=4){
+ const title='Kotoba '+(i+1)+'–'+(i+4);
+ add(title,`<small>第29課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">${jp}</b><i lang="ja">${kana}</i><span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
+}
+function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
+function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
+const first=slides.length;
+lessons.forEach(([pattern,title,form,rule,jp,id,note,...tasks],i)=>{
+ const label='Bunpou '+['1','2','3','4','5.1','5.2'][i];
+ add(pattern,`<small>${label}　 /　 第29課</small><h2>${title}</h2><p><mark lang="ja">${form}</mark></p>${rule}<div class="sample"><p class="jp" lang="ja">${jp}</p>${id}</div>${note}`);
+ tasks.forEach(([a,b,c,d],j)=>{
+ const direction=j?'Indonesia → Jepang':'Jepang → Indonesia';
+ add(label+' · '+direction,`<small>${label}　 /　 ${pattern}</small><h2>${direction}</h2>Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban.${[[a,b],[c,d]].map(([q,r])=>`<details class="question"><summary class="${j?'':'jp'}" lang="${j?'id':'ja'}">${q}</summary><div class="answer ${j?'jp':''}" lang="${j?'ja':'id'}">${r}</div></details>`).join('')}`);
+ });
+});
+add('Percakapan',`<small>Kaiwa　/　Berpasangan</small><h2>Siapa yang memutuskan?</h2><p>Bandingkan tiga cara menyampaikan rencana. Ganti 大阪 dengan kota pilihan kalian.</p>${[['大阪で働くことにしました。','Saya memutuskan sendiri untuk bekerja di Osaka.'],['大阪で働くことになりました。','Sudah diputuskan bahwa saya akan bekerja di Osaka.'],['大阪で働くことになっています。','Sesuai pengaturan yang berlaku, saya dijadwalkan bekerja di Osaka.']].map(([q,r])=>`<details class="question"><summary lang="ja" class="jp">${q}</summary><div class="answer">${r}</div></details>`).join('')}`);
+add('Penutup',`<small>第29課　/　Tantangan akhir</small><h2>どんな会社で働きたいですか。</h2><p>Jelaskan perusahaan pilihanmu dengan の. Berikan dua alasan dengan し, lalu sampaikan keputusanmu.</p><details class="question"><summary>Contoh jawaban</summary><div class="answer" lang="ja">緑の多い町にある会社で働きたいです。研修もあるし、勤務時間も自由だし、この会社に応募することにしました。</div>Saya ingin bekerja di perusahaan yang berada di kota yang asri. Ada pelatihan dan jam kerjanya fleksibel, jadi saya memutuskan untuk melamar di perusahaan ini.</details><nav><button onclick="go(0)">Ulangi</button><a href="belajar_bab29.html">Video & kuis →</a></nav>`);
+let pos=0;
+slides.forEach(({title},i)=>$('toc').add(new Option((i+1)+' · '+title,i)));
+function go(n){
+ pos=Number.isInteger(n)?Math.max(0,Math.min(n,slides.length-1)):0;
+ $('stage').innerHTML='<article>'+slides[pos].body+'</article>';
+ $('stage').scrollTop=0;
+ $('toc').value=pos;$('num').textContent=(pos+1)+' / '+slides.length;
+ $('back').disabled=!pos;$('forward').textContent=pos===slides.length-1?'Awal ↺':'Lanjut →';
+ $('bar').style.width=(pos+1)*100/slides.length+'%';
+ history.replaceState(null,'','#'+(pos+1));
+}
+$('toc').onchange=e=>{go(+e.target.value);e.target.blur()};
+$('back').onclick=()=>go(pos-1);
+$('forward').onclick=()=>go((pos+1)%slides.length);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Layar penuh tidak tersedia. Coba F11 pada komputer.')}};
+document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Keluar':'Layar penuh';
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const key=e.key;
+ if(key==='f'||key==='F')return $('full').click();
+ if(key===' '&&e.target.closest('summary,button,a'))return;
+ const dest={ArrowRight:pos+1,PageDown:pos+1,' ':pos+1,ArrowLeft:pos-1,PageUp:pos-1,Home:0,End:slides.length-1};
+ if(Object.hasOwn(dest,key)){e.preventDefault();go(dest[key])}
+};
+go(Number(location.hash.slice(1))-1);
+</script></html>
