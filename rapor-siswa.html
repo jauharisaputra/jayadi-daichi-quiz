@@ -508,7 +508,7 @@ function page(st, i, n) {
         <div class="sec"><h3><i>A</i>Penilaian Sikap</h3>
           <table class="t"><tr><th>Kriteria</th><th>Nilai (0–100)</th></tr>
           ${row('Kehadiran', 'Persentase kehadiran di kelas', st.hadir)}
-          ${row('Keaktifan', st.poin29 ? 'Tanya jawab Bab 29 · ' + Number(st.poin29) + ' poin' + (st.aktif == null ? ' (menunggu nilai dasar)' : ' · maks. 100') : 'Bertanya, menjawab, dan berinteraksi', st.aktif)}</table></div>
+          ${row('Keaktifan', (st.poin29 || st.poin30) ? 'Tanya jawab · ' + [29,30].filter(b=>st['poin'+b]).map(b=>'Bab '+b+' (+'+Number(st['poin'+b])+')').join(' · ') + (st.aktif == null ? ' (menunggu nilai dasar)' : ' · maks. 100') : 'Bertanya, menjawab, dan berinteraksi', st.aktif)}</table></div>
         <div class="sec"><h3><i>B</i>Penilaian Tugas</h3>
           <table class="t"><tr><th>Kategori</th><th>Nilai (0–100)</th></tr>
           ${row('Keseluruhan Tugas', 'Kuis bab &amp; Fukushuu', st.tugas)}</table></div>
