@@ -6,8 +6,8 @@
 <section id="gate"><h2>Tugas harian</h2><p>40 soal × 2 poin. Sensei menilai 4 jawaban singkat × 3 poin dan 1 karangan × 8 poin. Satu pengumpulan per siswa.</p>
 <form id="login" hidden><div id="roster"><input type="hidden" id="studentName"><input type="hidden" id="studentClass"></div>
 <label id="manual" hidden>NIS<input id="nis" disabled maxlength="40" autocomplete="username"></label>
-<div id="rosterMsg" role="status">Pilih kelas N4, lalu pilih nama Anda.</div>
-<button type="button" id="switchMode">Nama tidak ada? Gunakan NIS</button><label>Kode Akses Rapor N4<input type="password" required maxlength="60" id="kode" autocomplete="current-password"></label><button class="primary">Mulai / cek nilai</button></form><p id="info">Masuk untuk mengumpulkan tugas.</p><button id="practice">Latihan mandiri tanpa nilai</button></section>
+<div id="rosterMsg" role="status">Pilih kelas dan nama. Siswa Numata memakai kode rapor N5 Numata.</div>
+<button type="button" id="switchMode">Nama tidak ada? Gunakan NIS</button><label><span id="kodeLabel">Kode Akses Rapor</span><input type="password" required maxlength="60" id="kode" autocomplete="current-password"></label><button class="primary">Mulai / cek nilai</button></form><p id="info">Masuk untuk mengumpulkan tugas.</p><button id="practice">Latihan mandiri tanpa nilai</button></section>
 <div hidden id="work"><nav><select aria-label="Bagian" id="jump"></select><b id="count"></b></nav><progress max="45" id="bar"></progress><span id="saved"></span><section id="paper"></section><footer><button id="prev">← Kembali</button><button class="primary" id="next">Lanjut →</button></footer></div><section hidden id="result"></section><p role="alert" id="msg"></p><button hidden id="exit">Keluar</button></main>
 <script src="js/pilih-siswa.js"></script>
 <script>
@@ -110,11 +110,15 @@ $('next').onclick=()=>{
 };
 $('exit').onclick=()=>{try{sessionStorage.removeItem(key)}catch{}location.reload()};
 const classPick=$('psKelas'),namePick=$('psNama');
+function labelKelas(){
+ const numata=classPick?.value.trim().toLowerCase()==='numata';
+ $('kodeLabel').textContent=!$('manual').hidden||!classPick||classPick.disabled||!classPick.value?'Kode Akses Rapor':numata?'Kode Akses Rapor N5 · Numata':'Kode Akses Rapor N4';
+}
 function modeNis(manual){
  $('manual').hidden=!manual;$('nis').disabled=!manual;$('nis').required=manual;
- $('roster').hidden=manual;$('kode').value='';$('msg').textContent='';
+ $('roster').hidden=manual;labelKelas();$('kode').value='';$('msg').textContent='';
  $('switchMode').textContent=manual?'Kembali ke pilihan kelas':'Nama tidak ada? Gunakan NIS';
- $('rosterMsg').textContent=manual?'Masukkan NIS dan kode akses pribadi.':'Pilih kelas N4, lalu pilih nama Anda.';
+ $('rosterMsg').textContent=manual?'Masukkan NIS dan kode rapor. Untuk Numata, gunakan kode N5 Numata.':'Pilih kelas dan nama. Siswa Numata memakai kode rapor N5 Numata.';
 }
 function rosterUnavailable(){
  if(!$('manual').hidden)return;
@@ -125,7 +129,7 @@ $('switchMode').onclick=()=>modeNis($('manual').hidden);
 if(!classPick||!namePick)rosterUnavailable();
 else{
  const wrap=classPick.closest('.ps-wrap');
- const watch=()=>{
+ const watch=()=>{labelKelas();
   if(wrap.style.display==='none'){
    if($('manual').hidden)rosterUnavailable();
    else{$('switchMode').textContent='Muat ulang daftar kelas';$('switchMode').onclick=()=>location.reload()}
@@ -135,7 +139,7 @@ else{
   }
  };
  new MutationObserver(watch).observe(wrap,{attributes:true,subtree:true,attributeFilter:['style','disabled']});watch();
- for(const el of [classPick,namePick])el.addEventListener('change',()=>{$('kode').value='';$('msg').textContent=''});
+ for(const el of [classPick,namePick])el.addEventListener('change',()=>{labelKelas();$('kode').value='';$('msg').textContent=''});
 }
 $('login').onsubmit=e=>{
  e.preventDefault();
