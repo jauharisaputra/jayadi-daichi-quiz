@@ -38,6 +38,13 @@ summary{font-weight:600}summary::marker{color:#cb5434}
 mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
 @media(max-width:740px){.hero,.pair,.words{grid-template-columns:1fr}svg{max-height:30vh}.word{min-height:0;padding:12px}.word b,.jp{font-size:1.2em}header,footer{padding:12px 3vw}button,select{padding:.6em}.hide{display:none}main{padding:18px 5vw}h2{font-size:1.4em}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#qa{font-size:clamp(15px,2.2vmin,25px);background:#e4efe9;padding:2vmin;border-radius:18px}
+#qa input,#qa select,#qa textarea{font:inherit;background:white;border:1px solid #7da7a0;padding:.5em;border-radius:10px;color:#143f42;max-width:100%}
+#qa select{min-width:0;flex:1}#qa textarea{display:block;resize:vertical;width:100%;margin-top:.2em}
+.qfields{display:grid;grid-template-columns:1fr 1fr;gap:1vmin 2vmin;margin-bottom:1vmin}
+.qline{display:flex;gap:.55em;align-items:center;margin-bottom:1vmin;flex-wrap:wrap}
+#msgQ{font-weight:650;overflow-wrap:anywhere}#qa label{font-weight:600}
+@media(max-width:740px){.qfields{grid-template-columns:1fr}.qline select{flex-basis:100%!important}#qa input{margin-bottom:8px}}
 </style>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
@@ -413,10 +420,93 @@ for(let i=0;i<words.length;i+=4){
 }
 function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
 function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
+const qa={pin:'',group:'',students:[],busy:false,dirty:false};
+function addQA(part,title){
+ add('Tanya jawab · '+title,`<small>第29課　 /　 ${title}　 /　 Tanya jawab</small>
+ <h2 lang="ja">質問はありますか。</h2>
+ <p>Ada yang ingin bertanya? <span class="hint">Jika tidak, pilih Lanjut.</span></p>
+ <div id="qa" data-part="${part}"></div>`);
+}
+function qaStart(){
+ const el=$('qa'); if(!el)return;
+ el.innerHTML=`<form id="loginQ"><label>PIN Rapor Sensei <input id="secret" type="password" autocomplete="off" required maxlength="80"></label> <button class="accent">Masuk</button></form>
+ <section id="desk" hidden>
+ <div class="qline"><select id="groupQ" aria-label="Kelas aktif N4"></select><select id="historyQ" aria-label="Riwayat pertanyaan"></select><button id="exitQ">Keluar</button></div>
+ <form id="entry" hidden>
+ <div class="qline"><select required id="studentQ" aria-label="Nama siswa"></select><span>+1 per pertanyaan berbeda · maks. 100</span></div>
+ <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea></label>`).join('')}</div>
+ <div class="qline"><button class="accent" id="saveQ">Simpan pertanyaan</button><button type="button" id="newQ">Pertanyaan baru</button></div>
+ </form></section><div id="msgQ" role="status"></div>`;
+ const part=+el.dataset.part, fields=[0,1,2,3].map(i=>$('f'+i));
+ let items=[],selected=null;
+ const msg=x=>$('msgQ').textContent=x;
+ const setOptions=(id,title,list)=>$(id).replaceChildren(new Option(title,''),...list.map(([v,t])=>new Option(t,v)));
+ const studentName=id=>qa.students.find(s=>s.group===qa.group&&s.id===id)?.name||'Siswa';
+ function reset(item=null){
+   selected=item;qa.dirty=false;
+   $('historyQ').value=item?.uid||'';
+   $('studentQ').value=item?.id||'';
+   $('studentQ').disabled=!!item;
+   fields.forEach((f,i)=>f.value=item?.[['q','a','example','note'][i]]||'');
+   $('saveQ').textContent=item?'Simpan perubahan':'Simpan pertanyaan';
+ }
+ function fillHistory(data){
+   items=data;
+   setOptions('historyQ','Riwayat bagian ini ('+items.length+')',items.map(x=>[x.uid,studentName(x.id)+' · '+x.q.slice(0,46)]));
+ }
+ async function request(action,body,done){
+   if(qa.busy)return;
+   qa.busy=true;el.inert=true;msg(action==='q29Save'?'Menyimpan…':'Memuat data kelas…');
+   try{
+     const res=await fetch('https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec',{method:'POST',body:JSON.stringify({pin:qa.pin,group:qa.group,part,action,...body}),signal:AbortSignal.timeout(60000)});
+     const data=await res.json();
+     if(!data.ok)throw Error(data.error||'Data belum tersedia.');
+     msg('');done(data);
+   }catch(e){msg(e.message+' Silakan coba lagi.')}
+   finally{qa.busy=false;el.inert=false}
+ }
+ function read(){
+   $('entry').hidden=true;fillHistory([]);reset();
+   if(!qa.group)return;
+   setOptions('studentQ','Pilih nama siswa',qa.students.filter(s=>s.group===qa.group).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>[s.id,s.name]));
+   request('q29Read',{},d=>{fillHistory(d.items);$('entry').hidden=false});
+ }
+ function show(){
+   $('loginQ').hidden=true;$('desk').hidden=false;
+   setOptions('groupQ','Pilih kelas N4',[...new Map(qa.students.map(s=>[s.group,s.label]))]);
+   $('groupQ').value=qa.group;
+   if(!qa.students.length)msg('Tidak ada siswa N4 aktif untuk akun ini.');
+   if(qa.group)read();
+ }
+ $('loginQ').onsubmit=e=>{
+   e.preventDefault();const pin=$('secret').value.trim();$('secret').value='';
+   request('q29List',{pin},d=>{qa.pin=pin;qa.students=d.students;show()});
+ };
+ $('exitQ').onclick=()=>{if(leaveQA()){Object.assign(qa,{pin:'',students:[],group:'',dirty:false});qaStart()}};
+ $('groupQ').onchange=e=>{if(!leaveQA()){e.target.value=qa.group;return}qa.group=e.target.value;read()};
+ $('historyQ').onchange=e=>{if(!leaveQA()){e.target.value=selected?.uid||'';return}reset(items.find(x=>x.uid===e.target.value)||null);msg('')};
+ $('newQ').onclick=()=>{if(leaveQA()){reset();msg('')}};
+ $('entry').oninput=()=>qa.dirty=true;
+ $('entry').onsubmit=e=>{
+   e.preventDefault();
+   const [q,a,example,note]=fields.map(f=>f.value.trim());
+   if(!q)return msg('Isi pertanyaan terlebih dahulu.');
+   const id=$('studentQ').value,editing=!!selected;
+   request('q29Save',{id,q,a,example,note,uid:selected?.uid,version:selected?.version},d=>{
+     fillHistory(d.items);reset(d.items.find(x=>x.id===id&&x.q===q));
+     msg(studentName(id)+(editing?' · Perubahan tersimpan':' · Tersimpan (+1)')+' · Total Bab 29: '+d.points+' poin');
+   });
+ };
+ if(qa.pin)show();
+}
+function leaveQA(){return !qa.busy&&(!qa.dirty||confirm('Tinggalkan catatan yang belum disimpan?'))}
+window.addEventListener('beforeunload',e=>{if(qa.dirty||qa.busy){e.preventDefault();e.returnValue=''}});
+addQA(0,'Kotoba');
 const first=slides.length;
 lessons.forEach(([pattern,title,form,rule,jp,id,note,...tasks],i)=>{
  const label='Bunpou '+['1','2','3','4','5.1','5.2'][i];
  add(pattern,`<small>${label}　 /　 第29課</small><h2>${title}</h2><p><mark lang="ja">${form}</mark></p>${rule}<div class="sample"><p class="jp" lang="ja">${jp}</p>${id}</div>${note}`);
+ addQA(i+1,label+" · "+pattern);
  tasks.forEach(([a,b,c,d],j)=>{
  const direction=j?'Indonesia → Jepang':'Jepang → Indonesia';
  add(label+' · '+direction,`<small>${label}　 /　 ${pattern}</small><h2>${direction}</h2>Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban.${[[a,b],[c,d]].map(([q,r])=>`<details class="question"><summary class="${j?'':'jp'}" lang="${j?'id':'ja'}">${q}</summary><div class="answer ${j?'jp':''}" lang="${j?'ja':'id'}">${r}</div></details>`).join('')}`);
@@ -427,9 +517,11 @@ add('Penutup',`<small>第29課　/　Tantangan akhir</small><h2>どんな会社�
 let pos=0;
 slides.forEach(({title},i)=>$('toc').add(new Option((i+1)+' · '+title,i)));
 function go(n){
+ if(!leaveQA()){$('toc').value=pos;return}
+ qa.dirty=false;
  pos=Number.isInteger(n)?Math.max(0,Math.min(n,slides.length-1)):0;
  $('stage').innerHTML='<article>'+slides[pos].body+'</article>';
- $('stage').scrollTop=0;
+ $('stage').scrollTop=0;qaStart();
  $('toc').value=pos;$('num').textContent=(pos+1)+' / '+slides.length;
  $('back').disabled=!pos;$('forward').textContent=pos===slides.length-1?'Awal ↺':'Lanjut →';
  $('bar').style.width=(pos+1)*100/slides.length+'%';
@@ -441,7 +533,7 @@ $('forward').onclick=()=>go((pos+1)%slides.length);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Layar penuh tidak tersedia. Coba F11 pada komputer.')}};
 document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Keluar':'Layar penuh';
 document.onkeydown=e=>{
- if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.isComposing||e.target.closest('input,textarea,select')||qa.busy||e.altKey||e.ctrlKey||e.metaKey)return;
  const key=e.key;
  if(key==='f'||key==='F')return $('full').click();
  if(key===' '&&e.target.closest('summary,button,a'))return;
