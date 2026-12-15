@@ -1,0 +1,130 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Worksheet 29 · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#16334b;font:16px/1.6 system-ui,sans-serif}main{margin:auto;max-width:850px;padding:18px}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#046f69;text-decoration:none;font-weight:650}article,section{border-radius:20px;padding:clamp(16px,4vw,32px);background:white;margin:18px 0;box-shadow:0 4px 18px #1232}article{background:linear-gradient(120deg,#103653,#096862);color:white;position:relative;overflow:hidden}article:after{content:'29';position:absolute;font:bold 165px/1 Georgia;right:-6px;bottom:-25px;color:#ffffff12;pointer-events:none}small{font-weight:650;letter-spacing:.06em}h1,h2,p{margin:6px 0 12px;line-height:1.45}h1{font-size:clamp(25px,5vw,38px)}button,input,textarea,select{font:inherit;padding:11px 14px;border-radius:11px;border:1px solid #b9cbd3;background:white;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{border-color:teal}button:disabled{opacity:.55;cursor:default}.primary,button[aria-pressed=true]{background:#046d65;color:white;border-color:#046d65}textarea,input,progress{width:100%;accent-color:#09877b}progress{display:block;height:10px;margin:12px 0}label{display:block;margin-bottom:14px}fieldset{border:0;border-top:1px solid #dde6ec;padding:18px 0;margin:0;min-width:0}b{color:#08766b}fieldset button{margin:4px 6px 4px 0}fieldset p,aside{font-size:18px;line-height:1.9}aside{background:#eaf6f4;padding:15px;border-left:4px solid #148477;white-space:pre-line;margin-bottom:18px}#msg{color:#a53723}#saved{font-size:14px}select{width:min(100%,360px)}[hidden]{display:none}
+</style><main><header><a href="./">← JNLC</a><a href="bahan-ajar-29.html" target="_blank" rel="noopener">Bahan Ajar ↗</a></header>
+<article><small>DAICHI 2　 /　 N4　 /　 第29課</small><h1>Alasan dan keputusan</h1>Worksheet 29　·　45 soal　·　Tanpa batas waktu</article>
+<section id="gate"><h2>Tugas harian</h2><p>40 soal × 2 poin. Sensei menilai 4 jawaban singkat × 3 poin dan 1 karangan × 8 poin. Satu pengumpulan per siswa.</p>
+<form id="login" hidden><label>NIS<input id="nis" required maxlength="40" autocomplete="username"></label><label>Kode Akses Rapor N4<input type="password" required maxlength="60" id="kode" autocomplete="current-password"></label><button class="primary">Mulai / cek nilai</button></form><p id="info">Pengumpulan nilai belum dibuka.</p><button id="practice">Latihan mandiri tanpa nilai</button></section>
+<div hidden id="work"><nav><select aria-label="Bagian" id="jump"></select><b id="count"></b></nav><progress max="45" id="bar"></progress><span id="saved"></span><section id="paper"></section><footer><button id="prev">← Kembali</button><button class="primary" id="next">Lanjut →</button></footer></div><section hidden id="result"></section><p role="alert" id="msg"></p><button hidden id="exit">Keluar</button></main>
+<script>
+const parts=[
+['01 · Alasan dengan し','Pilih bentuk yang tepat. Untuk isian, ketik bagian yang hilang dalam hiragana.',[
+'この店は安いし、料理も＿＿し、よく来ます。|おいしく|おいしい|おいしな',
+'駅に近いし、交通も＿＿し、ここに住みたいです。|便利だ|便利な|便利に',
+'雨も＿＿し、寒いし、今日は出かけません。|降って|降り|降っている',
+'この町は静か＿＿、緑も多いです。〔静か + し・bentuk biasa〕',
+'あの先生は優しい＿＿、説明も上手です。〔tambahkan partikel untuk menyebut alasan〕']],
+['02 · Keputusan pribadi','Pilih atau lengkapi bentuk yang menyatakan keputusan sendiri.',[
+'自分で決めました。来年、日本へ＿＿ことにしました。|行きます|行って|行く',
+'健康のために、夜はお菓子を＿＿ことにしました。|食べません|食べない|食べず',
+'「週末は何をしますか」「今決めました。山に＿＿ことにします。」|登る|登り|登った',
+'朝はコーヒーを飲ま＿＿ことにしました。〔negatif〕',
+'毎日走る＿＿。〔ことにします → lampau sopan〕']],
+['03 · Keputusan bersama','Tentukan bentuk yang sesuai untuk keputusan atau perubahan dari luar.',[
+'会社の命令で、大阪で働く＿＿。|ことになりました|ことにしました|ことがあります',
+'会議で、来月から制服を＿＿ことになりました。|着て|着ます|着る',
+'台風で、明日の試合は＿＿ことになりました。|しません|しない|しなかった',
+'来月から新しい先生が来る＿＿。〔ことになります → lampau sopan〕',
+'今年は旅行に行か＿＿ことになりました。〔negatif〕']],
+['04 · Aturan yang berlaku','Gunakan pola untuk peraturan yang sudah ditetapkan.',[
+'この学校では、制服を着る＿＿。〔aturan〕|ことがあります|ことになっています|ことにします',
+'ここでは、写真を＿＿ことになっています。〔dilarang〕|撮る|撮って|撮らない',
+'寮の規則で、夜十時までに＿＿ことになっています。|帰る|帰り|帰ります',
+'授業中は日本語で話す＿＿。〔ことになる → bentuk ています〕',
+'図書館では大きな声で話さ＿＿ことになっています。〔negatif〕']],
+['05 · のある・のいる','Perhatikan perbedaan benda dan makhluk hidup.',[
+'庭の＿＿家を探しています。|いる|いた|ある',
+'子どもの＿＿家庭が多いです。〔ada anak〕|いる|ある|ない',
+'駅の＿＿村では、バスが便利です。〔tanpa stasiun〕|いない|ない|います',
+'海がある町 → 海＿＿ある町〔ganti が〕',
+'猫の＿＿カフェに行きたいです。〔ada kucing・hiragana〕']],
+['06 · Frasa yang menerangkan nomina','Pilih atau ganti が dengan の dalam anak kalimat.',[
+'景色の＿＿町に住みたいです。|美しい|美しく|美しさ',
+'母の＿＿ケーキはおいしかったです。〔buatan ibu〕|作って|作った|作ります',
+'Susun mulai dari 髪（長い／人／の／髪）|髪長いの人|髪の人長い|髪の長い人',
+'父が働いている会社 → 父＿＿働いている会社',
+'目が大きい猫 → 目＿＿大きい猫']],
+['07 · Latihan gabungan','Perbaiki bagian yang salah dalam kalimat berikut.',[
+'毎朝、運動しますことにしました。|運動してことにしました|運動することにしました|運動したことにしました']],
+['08 · 読解　新しい部屋','先月、駅の近くの部屋を見ました。家賃は安いし、窓も大きいし、とても気に入りました。でも、ペットを飼わないことになっています。私は猫がいるので、ほかの部屋を探すことにしました。\n家賃 = uang sewa　飼う = memelihara',[
+'駅から近い部屋です。|○ Benar|× Salah','この部屋で猫を飼ってもいいです。|○ Benar|× Salah','筆者はどうすることにしましたか。|猫を友達にあげる|すぐ引っ越す|別の部屋を探す']],
+['09 · 読解　会社の研修','来月、会社の研修で京都へ行くことになりました。研修は三日間です。朝は八時にホテルの前に集まることになっています。私は朝が苦手なので、目覚まし時計を二つ持って行くことにしました。\n研修 = pelatihan　目覚まし時計 = jam weker',[
+'研修は一週間です。|○ Benar|× Salah','毎朝八時にホテルの前に集まります。|○ Benar|× Salah','自分で決めたことは何ですか。|京都へ行くこと|時計を二つ持って行くこと|研修の日数']],
+['10 · 読解　週末の相談','ミナ：日曜日、どこで勉強する？\n健：駅前のカフェはどう？ 静かだし、席も多いし。\nミナ：でも、日曜日は休みだよ。図書館にしない？\n健：いいね。じゃ、十時に図書館の入り口で会おう。\n席 = tempat duduk　入り口 = pintu masuk',[
+'健さんは最初にカフェを提案しました。|○ Benar|× Salah','二人は駅で会います。|○ Benar|× Salah','どうしてカフェに行きませんか。|日曜日は休みだから|席が少ないから|うるさいから']],
+['11 · 書いてみよう','Sensei menilai makna, pola, dan kewajaran bahasa. Gunakan bagian 読解 untuk meninjau teks.',[
+'Terjemahkan ke bahasa Indonesia. 来月から東京で働くことになりました。',
+'Terjemahkan ke bahasa Jepang. Saya memutuskan untuk tidak makan makanan manis pada malam hari.',
+'Berdasarkan 新しい部屋, jelaskan dalam bahasa Jepang mengapa penulis mencari kamar lain.',
+'Jawab ajakan 一緒に旅行しませんか。 Tolak dengan sopan dalam bahasa Jepang dan berikan dua alasan memakai し.',
+'Tulis 4–5 kalimat bahasa Jepang tentang sekolah atau tempat kerja pilihanmu. Gunakan の sebagai pengganti が, dua alasan dengan し, satu keputusan pribadi, dan satu aturan. Nilai meliputi isi (2), pola (3), bahasa (2), dan alur (1).']]
+];
+const $=id=>document.getElementById(id),api='API_URL',offset=i=>parts.slice(0,i).reduce((n,x)=>n+x[2].length,0);
+let practice=false,page=0,answers=Array(45).fill(''),key='',user={},busy=false;
+if(api.startsWith('https://')){$('login').hidden=false;$('info').hidden=true}
+$('practice').onclick=()=>{practice=true;key='jnlc29:practice:local';$('gate').hidden=true;$('work').hidden=false;$('exit').hidden=false;
+try{let d=JSON.parse(sessionStorage.getItem(key));if(Array.isArray(d)&&d.length===45&&d.every(x=>typeof x==='string'))answers=d}catch{}
+show(0);progress(true)};
+parts.forEach(([title],i)=>$('jump').add(new Option(title,i)));
+function progress(save){
+ let n=answers.filter(x=>x.trim()).length;
+ $('count').textContent=n+' / 45 terisi';$('bar').value=n;
+ if(save)try{sessionStorage.setItem(key,JSON.stringify(answers));$('saved').textContent=(practice?'Latihan mandiri · ':'')+'Draf tersimpan selama tab ini terbuka.'}catch{$('saved').textContent='Draf tidak dapat disimpan. Jangan muat ulang.'}
+}
+function show(i){
+ page=i;$('jump').value=i;$('msg').textContent='';
+ let [title,note,qs]=parts[i],p=$('paper');
+ p.replaceChildren();
+ function el(parent,tag,value){let e=document.createElement(tag);e.textContent=value;parent.append(e);return e}
+ el(p,'h2',title);el(p,i>=7&&i<=9?'aside':'p',note);
+ qs.forEach((q,j)=>{
+ let num=offset(i)+j,[prompt,...opts]=q.split('|'),box=el(p,'fieldset','');
+ box.id='q'+num;box.setAttribute('aria-label','Soal '+(num+1));
+ el(box,'b','No. '+(num+1)+'　·　'+(num<40?2:num===44?8:3)+' poin');
+ el(box,'p',prompt);
+ if(opts.length) opts.forEach((s,k)=>{
+ const v='ABC'[k],b=el(box,'button',v+'　'+s);
+ b.setAttribute('aria-pressed',answers[num]===v);
+ b.onclick=()=>{answers[num]=v;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));progress(true)}
+ });
+ else{
+ let field=el(box,num<40?'input':'textarea','');
+ field.setAttribute('aria-label','Jawaban '+(num+1));field.value=answers[num];field.maxLength=num<40?60:1200;
+ field.rows=num===44?7:3;field.placeholder=num<40?'ひらがな':'Tulis jawaban…';
+ field.oninput=()=>{answers[num]=field.value;progress(true)}
+ }
+ });
+ $('prev').disabled=!i;$('next').textContent=i===10?(practice?'Selesai latihan':'Periksa & kirim'):'Lanjut →';progress(false);scrollTo(0,0)
+}
+$('jump').onchange=e=>show(+e.target.value);$('prev').onclick=()=>show(page-1);
+$('next').onclick=()=>{
+ if(page<10)return show(page+1);
+ let n=answers.findIndex(x=>!x.trim());
+ if(n>=0){show(parts.findIndex((_,i)=>offset(i+1)>n));$('q'+n).querySelector('button,input,textarea').focus();$('saved').textContent='Lengkapi nomor '+(n+1)+' terlebih dahulu.';return}
+ if(practice){$('msg').textContent='Latihan mandiri selesai. Jawaban tidak dikirim ke Sensei.';return}
+ if(confirm('Kirim semua jawaban? Setelah dikirim, jawaban tidak bisa diubah.'))request('submit')
+};
+$('exit').onclick=()=>{try{sessionStorage.removeItem(key)}catch{}location.reload()};
+$('login').onsubmit=e=>{e.preventDefault();user={nis:$('nis').value.trim(),kode:$('kode').value.trim()};key='jnlc29:student:'+user.nis;request('status')};
+async function request(action){
+ if(busy)return;busy=true;
+ $('msg').textContent='Menghubungi JNLC…';
+ for(let id of ['work','gate','exit'])$(id).inert=true;
+ try{
+ let res=await fetch(api,{method:'POST',body:JSON.stringify({...user,action,answers:action==='submit'?answers:undefined}),signal:AbortSignal.timeout(45000)});
+ let r=await res.json();
+ if(r.error){$('msg').textContent=r.error;return}
+ if(!r.done&&!r.ready)throw Error();
+ $('msg').textContent='';$('kode').value='';$('gate').hidden=true;$('exit').hidden=false;
+ if(r.done){
+ $('work').hidden=true;$('result').hidden=false;
+ $('result').textContent='Tugas sudah terkirim. Skor otomatis '+r.auto+'/80. '+(r.final==null?'Menunggu koreksi Sensei (20 poin). Masuk lagi untuk cek nilai.':'Nilai tugas harian '+r.final+'/100.');
+ user={};try{sessionStorage.removeItem(key)}catch{}scrollTo(0,0)
+ }else{
+ try{let d=JSON.parse(sessionStorage.getItem(key));if(Array.isArray(d)&&d.length===45&&d.every(x=>typeof x==='string'))answers=d}catch{}
+ $('work').hidden=false;show(0);progress(true)
+ }
+ }catch{$('msg').textContent='Belum ada konfirmasi server. Periksa jaringan dan coba lagi.'}
+ finally{busy=false;for(let id of ['work','gate','exit'])$(id).inert=false}
+}
+</script></html>
