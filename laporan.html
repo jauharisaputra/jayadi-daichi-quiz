@@ -111,11 +111,13 @@
 </head>
 
 <body>
+<div id="adminStatus" style="padding:2rem;text-align:center;font:17px system-ui" role="status">Memeriksa akses admin… <a href="panel-sensei.html">Panel Sensei</a></div>
+<main id="adminArea" hidden style="display:none">
 
     <div class="container mt-4 mb-5">
         <div class="d-flex justify-content-between align-items-center mb-4 no-print">
             <h2>Dashboard Laporan Otomatis</h2>
-            <a href="index.html" class="btn btn-secondary">⬅ Kembali ke Menu Utama</a>
+            <a href="panel-sensei.html" class="btn btn-secondary">⬅ Kembali ke Panel Sensei</a>
         </div>
 
         <!-- Selection Section -->
@@ -149,7 +151,7 @@
                 </div>
             </div>
             <div class="alert alert-info mt-3 mb-0" role="alert" style="font-size: 0.9rem;">
-                <strong>Informasi:</strong> Semua data siswa bersifat pribadi dan hanya bisa dibuka dengan <strong>PIN Panel Sensei</strong>. Data diambil langsung dari database (Google Sheets) lewat server JNLC.
+                <strong>Informasi:</strong> Semua data siswa bersifat pribadi dan hanya bisa dibuka oleh admin dengan <strong>PIN Admin Panel Sensei</strong>. Data diambil langsung dari database (Google Sheets) lewat server JNLC.
             </div>
         </div>
 
@@ -274,7 +276,7 @@
         function muatData(kunci, tab, opts) {
             let pin = '';
             try { pin = sessionStorage.getItem('jnlc_panel_pin') || ''; } catch (e) {}
-            if (!pin) pin = (prompt('Data siswa hanya untuk Sensei. Masukkan PIN Panel Sensei:') || '').trim();
+
             if (!pin) { $('#table-head').html('<tr><td>PIN Panel Sensei diperlukan untuk data ini.</td></tr>'); return; }
             const body = kunci === 'latihan'
                 ? { action: 'admin', pin: pin, op: 'dataLatihan' }
@@ -432,6 +434,31 @@
         }
     </script>
 
+</main>
+<script>
+(function(){
+  const area=document.getElementById('adminArea'), status=document.getElementById('adminStatus');
+  const key='jnlc_panel_pin';
+  function lock(){
+    area.hidden=true;area.style.display='none';status.hidden=false;
+  }
+  function deny(){
+    lock();
+    status.innerHTML='Khusus admin. <a href="panel-sensei.html">Masuk ke Panel Sensei</a> atau <a href="rapor-siswa.html#sensei">buka Rapor Sensei</a>.';
+  }
+  window.addEventListener('pagehide',lock);
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+  let pin;
+  try {pin=sessionStorage.getItem(key)} catch(e){}
+  if(!pin)return deny();
+  fetch('https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec',{method:'POST',body:JSON.stringify({action:'admin',op:'cek',pin})})
+    .then(r=>r.json()).then(r=>{
+      if(!r.ok||sessionStorage.getItem(key)!==pin){sessionStorage.removeItem(key);return deny()}
+      
+      status.hidden=true;area.hidden=false;area.style.display='';
+    }).catch(()=>{lock();status.innerHTML='Akses belum dapat diverifikasi. <a href="panel-sensei.html">Kembali ke Panel Sensei</a>.'});
+})();
+</script>
 </body>
 
 </html>
