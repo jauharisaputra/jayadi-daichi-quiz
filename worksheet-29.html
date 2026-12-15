@@ -4,7 +4,7 @@
 </style><main><header><a href="./">← JNLC</a><a href="bahan-ajar-29.html" target="_blank" rel="noopener">Bahan Ajar ↗</a></header>
 <article><small>DAICHI 2　 /　 N4　 /　 第29課</small><h1>Alasan dan keputusan</h1>Worksheet 29　·　45 soal　·　Tanpa batas waktu</article>
 <section id="gate"><h2>Tugas harian</h2><p>40 soal × 2 poin. Sensei menilai 4 jawaban singkat × 3 poin dan 1 karangan × 8 poin. Satu pengumpulan per siswa.</p>
-<form id="login" hidden><label>NIS<input id="nis" required maxlength="40" autocomplete="username"></label><label>Kode Akses Rapor N4<input type="password" required maxlength="60" id="kode" autocomplete="current-password"></label><button class="primary">Mulai / cek nilai</button></form><p id="info">Pengumpulan nilai belum dibuka.</p><button id="practice">Latihan mandiri tanpa nilai</button></section>
+<form id="login" hidden><label>NIS<input id="nis" required maxlength="40" autocomplete="username"></label><label>Kode Akses Rapor N4<input type="password" required maxlength="60" id="kode" autocomplete="current-password"></label><button class="primary">Mulai / cek nilai</button></form><p id="info">Masuk untuk mengumpulkan tugas.</p><button id="practice">Latihan mandiri tanpa nilai</button></section>
 <div hidden id="work"><nav><select aria-label="Bagian" id="jump"></select><b id="count"></b></nav><progress max="45" id="bar"></progress><span id="saved"></span><section id="paper"></section><footer><button id="prev">← Kembali</button><button class="primary" id="next">Lanjut →</button></footer></div><section hidden id="result"></section><p role="alert" id="msg"></p><button hidden id="exit">Keluar</button></main>
 <script>
 const parts=[
@@ -59,7 +59,7 @@ const parts=[
 'Jawab ajakan 一緒に旅行しませんか。 Tolak dengan sopan dalam bahasa Jepang dan berikan dua alasan memakai し.',
 'Tulis 4–5 kalimat bahasa Jepang tentang sekolah atau tempat kerja pilihanmu. Gunakan の sebagai pengganti が, dua alasan dengan し, satu keputusan pribadi, dan satu aturan. Nilai meliputi isi (2), pola (3), bahasa (2), dan alur (1).']]
 ];
-const $=id=>document.getElementById(id),api='API_URL',offset=i=>parts.slice(0,i).reduce((n,x)=>n+x[2].length,0);
+const $=id=>document.getElementById(id),api='https://script.google.com/macros/s/AKfycbyQE1Oev6KfjX6NV50puNbnH7otxtYi6Fpz6eT4IxgU9VzX8V2D88Vpnjz4L8Gc0kfg/exec',offset=i=>parts.slice(0,i).reduce((n,x)=>n+x[2].length,0);
 let practice=false,page=0,answers=Array(45).fill(''),key='',user={},busy=false;
 if(api.startsWith('https://')){$('login').hidden=false;$('info').hidden=true}
 $('practice').onclick=()=>{practice=true;key='jnlc29:practice:local';$('gate').hidden=true;$('work').hidden=false;$('exit').hidden=false;
@@ -111,7 +111,7 @@ async function request(action){
  $('msg').textContent='Menghubungi JNLC…';
  for(let id of ['work','gate','exit'])$(id).inert=true;
  try{
- let res=await fetch(api,{method:'POST',body:JSON.stringify({...user,action,answers:action==='submit'?answers:undefined}),signal:AbortSignal.timeout(45000)});
+ let res=await fetch(api,{method:'POST',body:JSON.stringify({...user,action,answers:action==='submit'?answers:undefined}),...(typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(45000)}:{})});
  let r=await res.json();
  if(r.error){$('msg').textContent=r.error;return}
  if(!r.done&&!r.ready)throw Error();
