@@ -173,6 +173,11 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   function hariIni() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   function tgl(s) { if (!s) return '-'; var p = String(s).split('-'); return +p[2] + ' ' + BLN[+p[1] - 1] + ' ' + p[0]; }
+  function besok(s) { var p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // Aturan Chris sensei (16 Des 2026): JFT boleh didaftarkan sebelum lulus N4 dengan rekomendasi sensei,
+  // dan jadwal ujian JFT HARUS SETELAH tanggal TO N4 kelas.
+  function aturanJft() { var s = DATA && DATA.siswa || {}; return { perluRek: !s.lulusN4, to: s.lulusN4 ? '' : (s.toN4 || '') }; }
+  function minMulai(j) { var m = hariIni(), a = j === 'JFT' ? aturanJft() : null; if (a && a.to && besok(a.to) > m) m = besok(a.to); return m; }
 
   function api(body) {
     if (DEMO) return demo(body);
@@ -201,11 +206,24 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       return '<div class="item"><div class="top"><div class="t">' + esc(d.jenis) + (d.ujianSsw ? ' — ' + esc(d.ujianSsw) : '') + '</div><span class="st ' + esc(d.status) + '">' + esc(d.status) + '</span></div>' +
         '<div class="d">📅 ' + esc(tgl(d.mulai)) + ' – ' + esc(tgl(d.selesai)) + ' · 📍 ' + esc(d.lokasi) + ' · dikirim ' + esc(d.waktu) + '</div>' +
         (d.status === 'Menunggu' ? '<div class="d">Menunggu persetujuan Sensei ' + esc(d.sensei || '') + '. Anda masih bisa memperbaiki data dengan mengirim formulir ' + esc(d.jenis) + ' lagi.</div>' : '') +
+        (d.status === 'Menunggu' && d.perluRekomendasi ? '<div class="d">🎓 Anda belum lulus N4, jadi pendaftaran ini perlu rekomendasi Sensei kelas' + (d.toN4 ? ' (TO N4 kelas: ' + esc(tgl(d.toN4)) + ')' : '') + '.</div>' : '') +
         (d.status === 'Disetujui' ? '<div class="d">✅ Disetujui ' + esc(d.diprosesOleh || '') + (d.waktuProses ? ' (' + esc(d.waktuProses) + ')' : '') + '. Data Anda sudah diteruskan ke Admin Akademik untuk didaftarkan.</div>' : '') +
         (d.status === 'Ditolak' ? '<div class="d">❌ Ditolak ' + esc(d.diprosesOleh || '') + '. Silakan hubungi Sensei, lalu daftar ulang bila sudah memenuhi syarat.</div>' : '') +
         (d.catatanSensei ? '<div class="d">💬 Catatan Sensei: ' + esc(d.catatanSensei) + '</div>' : '') + '</div>';
     }).join('') : '<p class="hint">Belum ada pendaftaran.</p>';
     pilihJenis(document.querySelector('input[name=jenis]:checked') ? document.querySelector('input[name=jenis]:checked').value : '');
+  }
+
+  function syaratJft(lv) {
+    var a = aturanJft(), s = DATA && DATA.siswa || {};
+    var t = '<b>Syarat JFT:</b> sudah lulus N4, <b>atau</b> belum lulus N4 tetapi mendapat <b>rekomendasi Sensei kelas</b>. ' +
+      'Jadwal ujian JFT <b>harus setelah TO N4</b> kelas Anda. Pembayaran: siswa dari kelas <b>N5 minimal cicilan ke-3</b>, dari kelas <b>N4 minimal cicilan ke-2</b>.' +
+      (lv ? ' (Kelas Anda saat ini: ' + esc(lv) + ')' : '');
+    if (!DATA) return t;
+    if (s.lulusN4) return t + '<br>✅ Anda sudah lulus N4.';
+    return t + '<br>🎓 Anda belum lulus N4: pendaftaran akan menunggu rekomendasi Sensei. ' +
+      (a.to ? 'TO N4 kelas Anda: <b>' + esc(tgl(a.to)) + '</b>, jadi tanggal mulai ujian JFT paling cepat <b>' + esc(tgl(besok(a.to))) + '</b>.'
+            : 'Tanggal TO N4 kelas Anda belum tercatat; Sensei akan memeriksa jadwalnya saat menyetujui.');
   }
 
   function menunggu(j) { return (DATA && DATA.daftar || []).filter(function (d) { return d.jenis === j && d.status === 'Menunggu'; })[0]; }
@@ -215,8 +233,9 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     $('boxSsw').classList.toggle('hidden', j !== 'SSW');
     var lv = DATA && DATA.siswa ? DATA.siswa.level : '';
     $('syarat').innerHTML = !j ? 'Pilih jenis ujian terlebih dahulu.' : j === 'JFT'
-      ? '<b>Syarat JFT:</b> sudah menyelesaikan kelas N5 dan N4. Pembayaran: siswa dari kelas <b>N5 minimal cicilan ke-3</b>, dari kelas <b>N4 minimal cicilan ke-2</b>.' + (lv ? ' (Kelas Anda saat ini: ' + esc(lv) + ')' : '')
+      ? syaratJft(lv)
       : '<b>Syarat SSW:</b> sudah menyelesaikan kelas SSW, dan <b>biaya kursus di JGEC sudah lunas</b>.';
+    $('mulai').min = minMulai(j); $('selesai').min = $('mulai').value || $('mulai').min;
     var lama = j && menunggu(j);
     $('ktpLama').classList.toggle('hidden', !lama);
     if (lama) {   // isi ulang data yang tidak rahasia dari pendaftaran yang masih menunggu
@@ -228,7 +247,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
 
   $('lihatPw').onclick = function () { var i = $('pwp'); i.type = i.type === 'password' ? 'text' : 'password'; this.textContent = i.type === 'password' ? 'Lihat' : 'Sembunyi'; };
   $('mulai').min = $('selesai').min = hariIni();
-  $('mulai').onchange = function () { $('selesai').min = this.value || hariIni(); if ($('selesai').value && $('selesai').value < this.value) $('selesai').value = this.value; };
+  $('mulai').onchange = function () { $('selesai').min = this.value || this.min || hariIni(); if ($('selesai').value && $('selesai').value < this.value) $('selesai').value = this.value; };
 
   // Foto KTP: gambar diperkecil (maks 1600 px, JPEG) agar cepat terkirim lewat HP
   $('ktp').onchange = function () {
@@ -264,13 +283,14 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     };
     var kurang = !body.jenis ? 'Pilih jenis ujian (JFT atau SSW).' : !body.jk ? 'Pilih jenis kelamin.' : !body.lahir ? 'Isi tanggal lahir.' :
       body.wa.replace(/\D/g, '').length < 9 ? 'Isi nomor WhatsApp yang benar.' : !body.idPrometric ? 'Isi ID Prometric.' : !body.password ? 'Isi password Prometric.' :
-      !body.lokasi ? 'Isi tempat ujian.' : !body.mulai || !body.selesai ? 'Isi rentang tanggal ujian.' : body.jenis === 'SSW' && !body.ujianSsw ? 'Isi ujian SSW yang diambil.' :
+      !body.lokasi ? 'Isi tempat ujian.' : !body.mulai || !body.selesai ? 'Isi rentang tanggal ujian.' :
+      body.jenis === 'JFT' && aturanJft().to && body.mulai <= aturanJft().to ? 'Ujian JFT harus setelah TO N4 (' + tgl(aturanJft().to) + '). Pilih tanggal mulai ' + tgl(besok(aturanJft().to)) + ' atau sesudahnya.' : body.jenis === 'SSW' && !body.ujianSsw ? 'Isi ujian SSW yang diambil.' :
       !KTP && !menunggu(body.jenis) ? 'Unggah foto KTP.' : !$('setuju').checked ? 'Centang pernyataan bahwa data benar dan syarat pembayaran sudah terpenuhi.' : '';
     if (kurang) { alertBox(kurang); return; }
     var btn = this; btn.disabled = true; pesan($('msgForm'), 'wait', 'Mengirim pendaftaran… (jangan tutup halaman)');
     api(body).then(function (d) {
       pesan($('msgForm'), 'ok', (d.diperbarui ? 'Pendaftaran ' + body.jenis + ' Anda diperbarui.' : 'Pendaftaran ' + body.jenis + ' terkirim!') +
-        '\nStatus: Menunggu persetujuan Sensei ' + (DATA.siswa.sensei || '') + '. Cek kembali halaman ini untuk melihat statusnya.');
+        '\nStatus: Menunggu ' + (d.perluRekomendasi ? 'rekomendasi dan ' : '') + 'persetujuan Sensei ' + (DATA.siswa.sensei || '') + '. Cek kembali halaman ini untuk melihat statusnya.');
       $('pwp').value = ''; KTP = null; $('ktp').value = ''; $('fileBox').classList.remove('ada');
       $('fileBox').innerHTML = '📷 Ketuk untuk memilih foto KTP (JPG/PNG) atau PDF<br><small>Foto jelas, tidak buram, seluruh KTP terlihat</small>';
       $('setuju').checked = false;
@@ -298,12 +318,13 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   function demo(b) {
     return new Promise(function (ok, gagal) {
       setTimeout(function () {
-        if (b.action === 'ujianSaya') return ok({ ok: true, siswa: { nis: 'CONTOH-0001', nama: 'Siswa Contoh', kelas: 'Kelas Contoh', cabang: 'Online', sensei: 'Sensei Contoh', level: 'N4' }, daftar: DEMO_LIST.slice().reverse() });
+        if (b.action === 'ujianSaya') return ok({ ok: true, siswa: { nis: 'CONTOH-0001', nama: 'Siswa Contoh', kelas: 'Kelas Contoh', cabang: 'Online', sensei: 'Sensei Contoh', level: 'N4', lulusN4: false, toN4: '2027-01-15' }, daftar: DEMO_LIST.slice().reverse() });
         if (b.action === 'daftarUjian') {
           var ada = DEMO_LIST.filter(function (d) { return d.jenis === b.jenis && d.status === 'Menunggu'; })[0];
-          var rec = { id: 'U' + Date.now(), waktu: 'baru saja', status: 'Menunggu', jenis: b.jenis, mulai: b.mulai, selesai: b.selesai, lokasi: b.lokasi, ujianSsw: b.ujianSsw, jk: b.jk, lahir: b.lahir, sensei: 'Sensei Contoh' };
+          if (b.jenis === 'JFT' && b.mulai <= '2027-01-15') return gagal(new Error('Ujian JFT harus setelah TO N4 (15 Jan 2027). Pilih tanggal mulai 16 Jan 2027 atau sesudahnya.'));
+          var rec = { id: 'U' + Date.now(), waktu: 'baru saja', status: 'Menunggu', jenis: b.jenis, mulai: b.mulai, selesai: b.selesai, lokasi: b.lokasi, ujianSsw: b.ujianSsw, jk: b.jk, lahir: b.lahir, sensei: 'Sensei Contoh', perluRekomendasi: b.jenis === 'JFT', toN4: b.jenis === 'JFT' ? '2027-01-15' : '' };
           if (ada) Object.assign(ada, rec); else DEMO_LIST.push(rec);
-          return ok({ ok: true, id: rec.id, diperbarui: !!ada });
+          return ok({ ok: true, id: rec.id, diperbarui: !!ada, perluRekomendasi: rec.perluRekomendasi });
         }
         gagal(new Error('Aksi contoh tidak dikenal'));
       }, 300);

@@ -61,7 +61,7 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .pantau h4{margin:0 0 4px;font-size:1rem}.pantau table{width:100%;border-collapse:collapse;font-size:.84rem}
 .pantau th{text-align:left;color:#64748b;font-weight:600;padding:7px 8px;background:#f8fafc}.pantau td{padding:7px 8px;border-bottom:1px solid #eef1f6;vertical-align:top}
 .ptab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ptab button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-weight:700;font-size:.8rem;cursor:pointer}.ptab button.on{background:#0f172a;color:#fff;border-color:#0f172a}
-.uj{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.uj .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.uj .n{font-weight:800;color:var(--navy)}.uj .d{font-size:.84rem;color:#64748b;margin-top:3px}.uj textarea{width:100%;min-height:44px;margin-top:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.85rem}.uj .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stj{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:800}.stj.Menunggu{background:#fef3c7;color:#92400e}.stj.Disetujui{background:#dcfce7;color:#166534}.stj.Ditolak{background:#fee2e2;color:#b91c1c}
+.uj{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.uj .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.uj .n{font-weight:800;color:var(--navy)}.uj .d{font-size:.84rem;color:#64748b;margin-top:3px}.uj textarea{width:100%;min-height:44px;margin-top:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.85rem}.uj .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stj{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:800}.stj.Menunggu{background:#fef3c7;color:#92400e}.stj.Disetujui{background:#dcfce7;color:#166534}.stj.Ditolak{background:#fee2e2;color:#b91c1c}.uj .rek{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:.85rem;font-weight:700;color:var(--navy)}.uj .rek input{margin-top:3px;width:18px;height:18px}.uj .stop{color:#b91c1c;font-weight:700}.to-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.to-row .n{font-weight:800;color:var(--navy);min-width:150px}.to-row input[type=date]{padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;font:inherit}.to-row .d{font-size:.82rem;color:#64748b;flex-basis:100%}
 @media print{.uj .act,.uj textarea{display:none}}
 .tg{display:inline-block;border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;margin:1px}.tg.k{background:#fef3c7;color:#92400e}.tg.r{background:#fee2e2;color:#b91c1c}.tg.a{background:#e0e7ff;color:#3730a3}.tg.ok{background:#dcfce7;color:#166534}
 @media print{.pantau{display:none}}
@@ -194,10 +194,12 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
         <div><button class="btn ghost" id="t-pantau-btn" disabled>📊 Pantauan Kelas</button></div>
         <div><button class="btn ghost" id="t-ujian-btn" disabled>📝 Pendaftaran Ujian</button></div>
+        <div><button class="btn ghost" id="t-to-btn" disabled>📅 Jadwal TO N4</button></div>
         <div><button class="btn ghost" id="t-cuti-btn" disabled>🗓️ Surat Cuti</button></div>
       </div>
       <div class="nisbox" id="t-nis" style="display:none"></div>
       <div class="pantau" id="t-ujian" style="display:none"></div>
+      <div class="pantau" id="t-to" style="display:none"></div>
       <div class="pantau" id="t-cuti" style="display:none"></div>
       <div class="pantau" id="t-pantau" style="display:none"></div>
       <div class="list" id="t-list"></div>
@@ -357,6 +359,7 @@ function apiPost(body) {
 let UJ = [], UJ_FILTER = 'Menunggu';
 const BLN_UJ = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const tglUj = s => { if (!s) return '-'; const p = String(s).split('-'); return +p[2] + ' ' + BLN_UJ[+p[1] - 1] + ' ' + p[0]; };
+const besokUj = s => { const p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const waNo = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d; };
 async function muatUjian(diam) {
   const d = await apiPost({ action: 'pendaftaran', pin: PIN });
@@ -375,20 +378,25 @@ function tampilUjian() {
   const box = $('#t-ujian'), c = s => UJ.filter(x => x.status === s).length;
   const L = UJ.filter(x => UJ_FILTER === 'Semua' || x.status === UJ_FILTER);
   box.innerHTML = `<h4>📝 Pendaftaran Ujian JFT &amp; SSW</h4>
-    <div class="hint" style="margin:0">Siswa mendaftar di halaman <b>Daftar Ujian</b> (NIS + Kode Akses). Periksa syarat pembayaran (JFT: N5 cicilan ke-3, N4 cicilan ke-2; SSW: lunas), lalu Setujui — data langsung masuk ke LIST_JFT&amp;SSW Admin Akademik dan KTP ke folder KTP.</div>
+    <div class="hint" style="margin:0">Siswa mendaftar di halaman <b>Daftar Ujian</b> (NIS + Kode Akses). Periksa syarat pembayaran (JFT: N5 cicilan ke-3, N4 cicilan ke-2; SSW: lunas), lalu Setujui — data langsung masuk ke LIST_JFT&amp;SSW Admin Akademik dan KTP ke folder KTP.<br>
+      <b>Aturan JFT (Chris sensei, 16 Des 2026):</b> siswa yang belum lulus N4 boleh daftar JFT dengan <b>rekomendasi Sensei</b>, dan jadwal ujian JFT <b>harus setelah TO N4</b> kelasnya. Isi tanggal TO N4 kelas di menu <b>📅 Jadwal TO N4</b>.</div>
     <div class="ptab">${['Menunggu', 'Disetujui', 'Ditolak', 'Semua'].map(f => `<button data-uf="${f}" class="${UJ_FILTER === f ? 'on' : ''}">${f} (${f === 'Semua' ? UJ.length : c(f)})</button>`).join('')}
       <button data-uf="muat" title="Muat ulang">↻</button></div>
     ${L.length ? L.map(u => {
       const i = UJ.indexOf(u), gagal = u.status === 'Disetujui' && !/^LIST_/.test(u.list);
+      const rek = u.jenis === 'JFT' && u.perluRekomendasi, toOk = !rek || (u.toN4 && u.mulai > u.toN4), tunggu = u.status === 'Menunggu';
       return `<div class="uj"><div class="h"><span class="n">${esc(u.nama)} <span style="font-weight:600;color:#64748b">· ${esc(u.kelas)} (${esc(u.level)})</span></span><span class="stj ${esc(u.status)}">${esc(u.status)}</span></div>
         <div class="d"><b>${esc(u.jenis)}</b>${u.ujianSsw ? ' — ' + esc(u.ujianSsw) : ''} · 📅 ${esc(tglUj(u.mulai))} – ${esc(tglUj(u.selesai))} · 📍 ${esc(u.lokasi)}</div>
         <div class="d">ID Prometric ${esc(u.idPrometric || '-')} · ${esc(u.jk || '')} · lahir ${esc(tglUj(u.lahir))} · WA ${esc(u.wa || '-')} · KTP ${u.ktp ? (u.ktpUrl ? `<a href="${esc(u.ktpUrl)}" target="_blank" rel="noopener">lihat</a>` : '✓') : '✗'} · NIS ${esc(u.nis)} · Sensei ${esc(u.sensei)}</div>
         <div class="d">Dikirim ${esc(u.waktu)}${u.catatanSiswa ? ' · 💬 ' + esc(u.catatanSiswa) : ''}</div>
+        ${rek ? `<div class="d">🎓 Belum lulus N4 · TO N4 kelas: ${u.toN4 ? '<b>' + esc(tglUj(u.toN4)) + '</b>' : '<span class="stop">belum diisi</span>' + (tunggu ? ' (isi di menu 📅 Jadwal TO N4)' : '')}${u.rekomendasi ? ' · 👍 Rekomendasi ' + esc(u.rekomendasi) : ''}</div>` : ''}
+        ${rek && tunggu && u.toN4 && !toOk ? `<div class="d stop">⛔ Jadwal JFT tidak setelah TO N4, jadi tidak bisa disetujui. Tolak, lalu minta siswa daftar ulang mulai ${esc(tglUj(besokUj(u.toN4)))} atau sesudahnya.</div>` : ''}
         ${u.status !== 'Menunggu' ? `<div class="d">${u.status === 'Disetujui' ? '✅' : '❌'} ${esc(u.diprosesOleh || '')} ${esc(u.waktuProses || '')}${u.catatanSensei ? ' · ' + esc(u.catatanSensei) : ''}</div>` : ''}
         ${u.status === 'Disetujui' ? `<div class="d">${gagal ? '⚠️ Belum masuk LIST: ' + esc(String(u.list).replace(/^GAGAL:\s*/, '')) : '📄 ' + esc(u.list)}</div>` : ''}
         <div class="act">
           ${u.status === 'Menunggu' ? `<textarea data-uc="${i}" placeholder="Catatan (opsional), mis. cicilan ke-3 sudah lunas / alasan ditolak"></textarea>
-            <button type="button" class="mini wa" data-uj="setuju" data-i="${i}">✅ Setujui</button><button type="button" class="mini" data-uj="tolak" data-i="${i}">❌ Tolak</button>` : ''}
+            ${rek ? `<label class="rek"><input type="checkbox" data-ur="${i}"${toOk ? '' : ' disabled'}> Saya merekomendasikan siswa ini ikut JFT sebelum lulus N4</label>` : ''}
+            <button type="button" class="mini wa" data-uj="setuju" data-i="${i}"${toOk ? '' : ' disabled title="Isi tanggal TO N4 dulu / jadwal JFT harus setelah TO N4"'}>✅ Setujui</button><button type="button" class="mini" data-uj="tolak" data-i="${i}">❌ Tolak</button>` : ''}
           ${gagal ? `<button type="button" class="mini" data-uj="kirimUlang" data-i="${i}">↻ Kirim ulang ke LIST</button>` : ''}
           ${u.status !== 'Menunggu' && u.wa ? `<button type="button" class="mini wa" data-uj="kabari" data-i="${i}">💬 Kabari siswa (WhatsApp)</button>` : ''}
         </div></div>`;
@@ -403,15 +411,55 @@ document.addEventListener('click', async e => {
   const u = UJ[+b.dataset.i]; if (!u) return;
   const aksi = b.dataset.uj, cat = (document.querySelector(`[data-uc="${b.dataset.i}"]`) || {}).value || '';
   if (aksi === 'kabari') { window.open('https://wa.me/' + waNo(u.wa) + '?text=' + encodeURIComponent(pesanUjian(u, u.status === 'Disetujui', u.catatanSensei)), '_blank', 'noopener'); return; }
+  const rekOk = !!(document.querySelector(`[data-ur="${b.dataset.i}"]`) || {}).checked;
+  if (aksi === 'setuju' && u.jenis === 'JFT' && u.perluRekomendasi && !rekOk) { msg(u.nama + ' belum lulus N4. Centang "Saya merekomendasikan" dulu, lalu Setujui.'); return; }
   if (aksi === 'tolak' && b.dataset.yakin !== '1') { b.dataset.yakin = '1'; b.textContent = 'Yakin tolak?'; return; }
   const asli = b.textContent; b.disabled = true; b.textContent = '⏳';
   try {
-    const d = await apiPost({ action: 'putuskanUjian', pin: PIN, id: u.id, keputusan: aksi, catatan: cat.trim() });
+    const d = await apiPost({ action: 'putuskanUjian', pin: PIN, id: u.id, keputusan: aksi, catatan: cat.trim(), rekomendasi: rekOk });
     UJ[+b.dataset.i] = d.daftar;
     msg(aksi === 'tolak' ? `Pendaftaran ${u.nama} ditolak.` : (d.info ? `Pendaftaran ${u.nama} disetujui, tetapi: ${d.info}` : `Pendaftaran ${u.nama} disetujui dan masuk ke ${d.daftar.list}.`), d.info ? 'err' : 'ok');
     const n = UJ.filter(x => x.status === 'Menunggu').length;
     $('#t-ujian-btn').textContent = '📝 Pendaftaran Ujian' + (n ? ' (' + n + ' menunggu)' : '');
     tampilUjian();
+  } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
+});
+/* ===== JADWAL TO N4 per kelas: sensei kelas mengisi sekali, dipakai untuk aturan JFT ===== */
+let TO = [];
+async function muatTo(diam) {
+  const d = await apiPost({ action: 'jadwalTo', pin: PIN });
+  TO = d.kelas || [];
+  labelTo();
+  if (!diam) tampilTo();
+}
+function labelTo() {
+  const n = TO.filter(k => !k.tanggal && k.berjalan).length;
+  $('#t-to-btn').textContent = '📅 Jadwal TO N4' + (n ? ' (' + n + ' belum diisi)' : '');
+}
+function tampilTo() {
+  const box = $('#t-to');
+  box.innerHTML = `<h4>📅 Jadwal TO N4 per Kelas</h4>
+    <div class="hint" style="margin:0">Isi tanggal ujian TO N4 tiap kelas N4 Anda. Siswa yang belum lulus N4 hanya bisa memilih jadwal JFT <b>setelah</b> tanggal ini, dan pendaftarannya baru bisa disetujui setelah tanggal ini diisi. Tanggal bisa diubah kapan saja.</div>
+    ${TO.length ? TO.map((k, i) => `<div class="to-row"><span class="n">${esc(k.kelas)}</span>
+        <input type="date" data-tod="${i}" value="${esc(k.tanggal || '')}">
+        <button type="button" class="mini wa" data-to="${i}">💾 Simpan</button>
+        ${k.tanggal ? `<button type="button" class="mini" data-to="${i}" data-hapus="1">Hapus</button>` : ''}
+        <span class="d">${k.tanggal ? '✅ TO N4: <b>' + esc(tglUj(k.tanggal)) + '</b>' + (k.oleh ? ' · diisi ' + esc(k.oleh) : '') + (k.waktu ? ' (' + esc(k.waktu) + ')' : '') : '<span class="stop">Belum diisi</span>'} · Sensei ${esc(k.sensei || '-')}${k.cabang ? ' · ' + esc(k.cabang) : ''}${k.siswa ? ' · ' + k.siswa + ' siswa' : ''}</span></div>`).join('')
+      : '<div class="hint">Belum ada kelas N4 yang sedang berjalan untuk akun ini.</div>'}`;
+  box.style.display = '';
+}
+$('#t-to-btn').onclick = () => busy($('#t-to-btn'), async () => { await muatTo(false); $('#t-to').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-to]'); if (!b) return;
+  const k = TO[+b.dataset.to]; if (!k) return;
+  const tanggal = b.dataset.hapus ? '' : ((document.querySelector(`[data-tod="${b.dataset.to}"]`) || {}).value || '');
+  if (!b.dataset.hapus && !tanggal) { msg('Pilih tanggal TO N4 untuk kelas ' + k.kelas + ' dulu.'); return; }
+  const asli = b.textContent; b.disabled = true; b.textContent = '⏳';
+  try {
+    const d = await apiPost({ action: 'simpanTo', pin: PIN, kelas: k.kelas, tanggal });
+    TO = d.kelas || TO; labelTo(); tampilTo();
+    msg(tanggal ? `Tanggal TO N4 kelas ${k.kelas} disimpan: ${tglUj(tanggal)}.` : `Tanggal TO N4 kelas ${k.kelas} dihapus.`, 'ok');
+    if ($('#t-ujian').style.display !== 'none') { await muatUjian(true); tampilUjian(); } else muatUjian(true).catch(() => {});
   } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
 });
 /* ===== SURAT CUTI SISWA: sensei kelas melihat & mengunduh ===== */
@@ -462,15 +510,20 @@ document.addEventListener('click', async e => {
   } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
 });
 const DEMO_PDF = 'JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNTk1IDg0Ml0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9G';
+const DEMO_TO = { 'Kelas Contoh': '2027-01-05' };
 function demoUjian(b) {
+  if (b.action === 'jadwalTo' || b.action === 'simpanTo') {
+    if (b.action === 'simpanTo') { if (b.tanggal) DEMO_TO[b.kelas] = b.tanggal; else delete DEMO_TO[b.kelas]; }
+    return { ok: true, kelas: ['Kelas Contoh', 'Kelas Contoh N4 B'].map(k => ({ kelas: k, sensei: 'Sensei Contoh', cabang: 'Online', siswa: 12, berjalan: true, tanggal: DEMO_TO[k] || '', oleh: DEMO_TO[k] ? 'Sensei Contoh' : '', waktu: DEMO_TO[k] ? 'baru saja' : '' })) };
+  }
   if (b.action === 'daftarCuti') return { ok: true, daftar: [
     { id: 'C1', waktu: '2026-12-10 20:15', status: 'Baru', level: 'N5', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-12-20', selesai: '2027-01-19', hari: 31, alasan: 'contoh: membantu orang tua bekerja di luar kota', ada: true },
     { id: 'C2', waktu: '2026-11-02 09:00', status: 'Dibuka', level: 'N5', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-11-05', selesai: '2026-11-19', hari: 15, alasan: 'contoh: acara keluarga', dibukaOleh: 'Sensei Contoh', waktuDibuka: '2026-11-02 13:40', ada: true }] };
   if (b.action === 'unduhCuti') { const u = CT.find(x => x.id === b.id); return { ok: true, nama: 'Contoh - Cuti.pdf', data: DEMO_PDF, cuti: { ...u, status: 'Dibuka', dibukaOleh: 'Sensei Contoh', waktuDibuka: 'baru saja' } }; }
   if (b.action === 'pendaftaran') return { ok: true, daftar: [
-    { id: 'U1', waktu: '2026-12-05 19:20', status: 'Menunggu', jenis: 'JFT', level: 'N4', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', jk: 'Perempuan', lahir: '2004-05-06', lokasi: 'Medan', mulai: '2027-01-10', selesai: '2027-01-20', idPrometric: 'JP1234567', wa: '081234567890', ktp: true, catatanSiswa: 'Cicilan ke-2 sudah dibayar', list: '' },
+    { id: 'U1', waktu: '2026-12-05 19:20', status: 'Menunggu', jenis: 'JFT', level: 'N4', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', jk: 'Perempuan', lahir: '2004-05-06', lokasi: 'Medan', mulai: '2027-01-10', selesai: '2027-01-20', idPrometric: 'JP1234567', wa: '081234567890', ktp: true, catatanSiswa: 'Cicilan ke-2 sudah dibayar', list: '', perluRekomendasi: true, toN4: DEMO_TO['Kelas Contoh'] || '' },
     { id: 'U2', waktu: '2026-12-01 10:00', status: 'Disetujui', jenis: 'SSW', ujianSsw: 'Kaigo (Perawat Lansia)', level: 'N4', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', lokasi: 'Jakarta (Plaza Sentral)', mulai: '2026-12-20', selesai: '2026-12-30', idPrometric: 'JP7654321', wa: '081298765432', ktp: true, diprosesOleh: 'Sensei Contoh', waktuProses: '2026-12-02 08:00', list: 'GAGAL: tab SSW untuk DESEMBER 2026 belum ada di LIST_JFT&SSW _2026' }] };
-  if (b.action === 'putuskanUjian') return { ok: true, info: '', daftar: { ...UJ.find(x => x.id === b.id), status: b.keputusan === 'tolak' ? 'Ditolak' : 'Disetujui', diprosesOleh: 'Sensei Contoh', waktuProses: 'baru saja', catatanSensei: b.catatan, list: b.keputusan === 'tolak' ? '' : 'LIST_JFT&SSW _2027 / JFT 2027 baris 4' } };
+  if (b.action === 'putuskanUjian') return { ok: true, info: '', daftar: { ...UJ.find(x => x.id === b.id), status: b.keputusan === 'tolak' ? 'Ditolak' : 'Disetujui', diprosesOleh: 'Sensei Contoh', waktuProses: 'baru saja', catatanSensei: b.catatan, rekomendasi: b.rekomendasi ? 'Sensei Contoh · baru saja' : '', list: b.keputusan === 'tolak' ? '' : 'LIST_JFT&SSW _2027 / JFT 2027 baris 4' } };
   throw new Error('demo');
 }
 
@@ -602,8 +655,9 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   const d = await api({ action: 'classes', level: $('#t-level').value, pin: PIN });
   const sel = $('#t-kelas');
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)${c.baru ? ' · kelas baru, belum ada di Raport' : ''}</option>`).join('');
-  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false;
+  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false; $('#t-to-btn').disabled = false;
   muatUjian(true).catch(() => {});
+  muatTo(true).catch(() => {});
   muatCuti(true).catch(() => {});
   msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
   muatTanpaNis();
