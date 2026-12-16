@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pembahasan TO · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#172b48;font:16px/1.55 system-ui,sans-serif}
+header{background:#132b4b;color:white;padding:15px 0}main,header>div{width:min(1100px,94%);margin:auto}
+.row,header>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:inherit}header a{text-decoration:none;font-weight:800;letter-spacing:2px;color:#8ce7dc}
+.push{margin-right:auto}h1{font-size:clamp(24px,4vw,34px);margin:22px 0 12px}
+section,form,article,aside{background:white;border:1px solid #d9e2ee;border-radius:17px;padding:clamp(14px,3vw,28px);margin-bottom:14px}
+form{max-width:490px}button,input,select{font:inherit;color:inherit;padding:10px 13px;border-radius:10px;border:1px solid #c4d2df;background:white;max-width:100%;min-height:44px}
+button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:default}button:hover:enabled{border-color:#007970}
+.primary,[aria-current=true]{background:#006c64;color:white;border-color:#006c64}header button{background:transparent}
+label{display:block;font-weight:650;flex:1;min-width:min(220px,100%)}input,select{display:block;width:100%;margin:6px 0 12px}
+p{margin:8px 0 16px;color:#48617a}#msg{color:#9c370b}#workspace{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:15px;align-items:start}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}#grid button{padding:3px}
+aside{padding:15px}#part{font-weight:700;color:#006c64}#bodyQ{font-size:clamp(20px,2.2vw,28px);line-height:1.9;overflow-wrap:anywhere}
+#bodyQ p{color:inherit}#bodyQ img{max-width:100%;max-height:52vh;display:block;margin:12px auto}
+.reading{padding:14px;background:#f4f7fb;border-radius:10px;font-size:.88em;white-space:pre-line;overflow:auto}
+.choice{display:flex;align-items:baseline;gap:14px;border:2px solid #e2e9f1;border-radius:12px;padding:9px 14px;margin:9px 0}
+.choice b:first-child{font:700 17px system-ui;color:#48617a}.right{border-color:#00826c;background:#e1faf1;color:#005945}
+#key{color:#006659;font-weight:750}audio{width:100%}#controls{position:sticky;bottom:0;background:white;padding:12px 0}main{padding-bottom:30px}
+[hidden]{display:none!important}@media(max-width:760px){#workspace{display:block}#grid{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}#controls button{font-size:14px;padding:8px}.row{gap:6px}}
+</style>
+<header><div><a href="index.html">JNLC</a><span class="push">Ruang Sensei</span><span id="who"></span><button hidden id="exit">Keluar</button></div></header>
+<main>
+<h1>Mode Pembahasan TO</h1>
+<form id="login">
+<strong>J.TEST F-G (N5) · D-E (N4) · JFT Basic</strong>
+<p>Gunakan PIN Rapor Sensei. Setelah ujian selesai, bagikan layar ini kepada siswa untuk membahas soal bersama.</p>
+<label>PIN Sensei<input id="pin" type="password" required inputmode="numeric" autocomplete="off"></label>
+<button class="primary" id="enter">Masuk</button>
+</form>
+<div id="msg" role="status"></div>
+<section hidden id="picker">
+<div class="row"><strong class="push">Ujian kelas</strong><button id="refresh">Perbarui</button></div>
+<p>Hanya sesi yang tercatat di <a href="pemantau-to.html">Pemantau Ujian</a> yang muncul. Pastikan semua peserta sudah selesai sebelum berbagi layar.</p>
+<div class="row"><label>Kelas<select id="group"></select></label><label>Paket ujian<select id="exam"></select></label></div>
+<p id="status"></p><button class="primary" id="start">Mulai pembahasan</button>
+</section>
+<div hidden id="review">
+<div class="row"><strong id="title" class="push"></strong><button id="back">Ganti paket</button><button id="full">Layar penuh</button></div>
+<p id="part"></p>
+<div id="workspace"><article>
+<div id="media"></div><div id="bodyQ" lang="ja"></div>
+<div id="key" aria-live="polite"></div>
+<div class="row" id="controls"><button id="prev" aria-label="Sebelumnya">←</button><button class="primary push" id="show">Tampilkan kunci</button><button id="next" aria-label="Berikutnya">→</button></div>
+</article>
+<aside><strong>Nomor soal</strong><div id="grid"></div></aside></div>
+</div>
+</main>
+<script>
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';   // Rapor JNLC
+// Baca literal data saja. Jangan jalankan JS ujian, timer, kamera, atau pengiriman nilai.
+function readData(source,name){
+ const start=new RegExp('(?:const|let|var)\\s+'+name+'\\s*=\\s*').exec(source);
+ if(!start) throw Error('Data soal tidak ditemukan.');
+ let i=start.index+start[0].length;
+ function fail(){throw Error('Format soal belum didukung ('+i+').')}
+ function skip(){
+  const re=/(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+/y;
+  re.lastIndex=i;if(re.test(source)) i=re.lastIndex;
+ }
+ function take(c){skip();if(source[i]===c){i++;return true}return false}
+ function value(depth=0){
+  if(depth>20)fail();
+  if(take('[')){
+   const a=[];while(!take(']')){a.push(value(depth+1));if(!take(',')){if(!take(']'))fail();break}}return a;
+  }
+  if(take('{')){
+   const o=Object.create(null);
+   while(!take('}')){
+    const k=/^\w+/.exec(source.slice(i));
+    const key=k?(i+=k[0].length,k[0]):value(depth+1);
+    if(!take(':'))fail();o[key]=value(depth+1);
+    if(!take(',')){if(!take('}'))fail();break}
+   }return o;
+  }
+  const quote=source[i];
+  if(["'",'"',String.fromCharCode(96)].includes(quote)){
+   i++;let s='';
+   while(i<source.length){
+    let c=source[i++];if(c===quote)return take('+')?s+value(depth+1):s;
+    if(c==='\\'){c=source[i++];c=({n:'\n',t:'\t',r:'\r'})[c]??c}
+    s+=c;
+   }fail();
+  }
+  const m=/^(null|true|false|-?\d+)/.exec(source.slice(i));
+  if(m){i+=m[0].length;return JSON.parse(m[0])}
+  // Blok respons lisan tanpa gambar.
+  const a=/^Array\.from\(\s*\{\s*length:\s*(14|16)\s*\},\s*\(_, i\) => \(\{[^)]*?\}\)\)/.exec(source.slice(i));
+  if(a){i+=a[0].length;return Array.from({length:+a[1]},()=>({}))}
+  fail();
+ }
+ return value();
+}
+function parseExam(src,id){
+ const fg=id.includes('n5'),jft=id.startsWith('tojft');
+ if(id.startsWith('choukai')){
+  const key=readData(src,'answerKey'),audio=src.match(/<source\s+src="([^"]+)"/i)?.[1];
+  let n=0;
+  return readData(src,'examSections').flatMap(s=>s.questions.map(q=>{
+   n++;
+   return {section:s.name,intro:s.intro,text:q.text||(q.type==='image'?'':q.content)||'Simak rekaman.',image:q.type==='image'?q.content:null,
+    options:q.options||Array.from({length:n<=(fg?7:12)?4:3},(_,i)=>String(i+1)),answer:key[n]-1,audio};
+  }));
+ }
+ let passage='';
+ return readData(src,'questions').map((q,i)=>{
+  if((fg?[25,35,45]:[30,46]).includes(i))passage='';
+  passage=q.passage||q.instruction||(jft?'':passage);
+  const section=jft?q.section:fg?(i<25?'Bunpou & Goi':i<35?'Dokkai':i<45?'Kanji':'Kijutsu'):(i<30?'Bunpou & Goi':i<46?'Dokkai':i<56?'Kanji':i<66?'Yomikata':i<70?'Sinonim':'Susun kalimat');
+  const answer=typeof q.answer==='string'?q.options.findIndex(o=>String(o).trim()===q.answer.trim()):q.answer;
+  return {...q,text:q.fullText||q.text,passage,section,answer};
+ });
+}
+const $=id=>document.getElementById(id);
+const kinds={ton5v:'J.TEST F-G (N5)',ton4_v:'J.TEST D-E (N4)',tojft_v:'JFT Basic',choukain5v:'Choukai F-G (N5)',choukain4v:'Choukai D-E (N4)'};
+function label(id){
+ const m=/^(ton5v|ton4_v|tojft_v|choukain[45]v)([1-9]|1[01])$/.exec(id);
+ return m?kinds[m[1]]+' · Versi '+m[2]:'';
+}
+let pin='',groups=new Map(),questions=[],pos=0,epoch=0,session=null,watch;
+function stopAudio(){$("media").querySelector("audio")?.pause()}
+function clearReview(){
+ stopAudio();clearInterval(watch);session=null;questions=[];
+ for(const id of ['media','grid','bodyQ','key','title','part'])$(id).replaceChildren();
+ $('review').hidden=true;
+}
+function logout(){
+ epoch++;pin='';clearReview();groups.clear();
+ try{sessionStorage.removeItem('pgw_pin')}catch{}
+ $('login').hidden=false;$('exit').hidden=$('picker').hidden=true;
+ $('group').replaceChildren();$('exam').replaceChildren();
+ $('who').textContent=$('msg').textContent=$('pin').value='';
+ busy(false);
+}
+function busy(b){for(const id of ['enter','refresh','group','exam','start'])$(id).disabled=b}
+async function roster(){
+ const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'pantauDaftar',pin}),signal:AbortSignal.timeout(30000)});
+ const d=await r.json();
+ if(!d.ok||!d.user)throw Error(d.error||'Periksa PIN Sensei.');
+ const list=new Map();
+ for(const s of d.siswa||[]){
+  if(!(d.user.admin===true||s.kelasSaya===true)||!s.kelas||!label(s.halaman))continue;
+  if(!list.has(s.kelas))list.set(s.kelas,new Map());
+  const g=list.get(s.kelas);
+  if(!g.has(s.halaman))g.set(s.halaman,{total:0,done:0});
+  const item=g.get(s.halaman);item.total++;if(s.status==='Selesai')item.done++;
+ }
+ return {name:d.user.nama,list};
+}
+function updateStatus(){
+ const v=groups.get($('group').value)?.get($('exam').value);
+ $('start').disabled=!v||v.total!==v.done;
+ $('status').textContent=v?v.done+' dari '+v.total+' peserta terpantau selesai.'+(v.total===v.done?'':' Tunggu peserta lain, lalu tekan Perbarui.'):'Belum ada sesi TO untuk kelas Anda di Pemantau Ujian.';
+}
+function packages(preferred){
+ const ids=[...(groups.get($('group').value)?.keys()||[])].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+ $('exam').replaceChildren(...ids.map(id=>new Option(label(id),id)));
+ if(ids.includes(preferred))$('exam').value=preferred;
+ updateStatus();
+}
+async function load(open=false){
+ const token=++epoch,room=$('group').value,id=$('exam').value;
+ clearReview();busy(true);$('msg').textContent='Memeriksa sesi ujian…';
+ try{
+  const {name,list}=await roster();if(token!==epoch)return;
+  groups=list;$('who').textContent=name;$('login').hidden=true;$('pin').value='';
+  $('picker').hidden=$('exit').hidden=false;
+  $('group').replaceChildren(...[...groups.keys()].sort().map(k=>new Option(k,k)));
+  if(groups.has(room))$('group').value=room;
+  packages(id);$('msg').textContent='';
+  if(!open)return;
+  const v=groups.get(room)?.get(id);
+  if(!v||v.done!==v.total)throw Error('Sesi berubah atau masih ada peserta yang belum selesai.');
+  busy(true);$('msg').textContent='Memuat soal…';
+  const r=await fetch(id+'.html',{cache:'no-cache',signal:AbortSignal.timeout(25000)});
+  if(!r.ok)throw Error('File soal belum tersedia untuk paket ini.');
+  const src=await r.text();if(token!==epoch)return;
+  const data=parseExam(src,id);
+  if(!data.length||data.some(q=>!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length))throw Error('Periksa kunci pada sumber soal.');
+  questions=data;session={room,id};$('picker').hidden=true;$('review').hidden=false;
+  $('msg').textContent='';$('title').textContent=room+' · '+label(id);
+  questions.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>render(i);$('grid').append(b)});
+  render(0);
+  watch=setInterval(async()=>{
+   if(!session||document.hidden)return;
+   try{
+    const {list}=await roster();if(token!==epoch)return;
+    const current=list.get(room)?.get(id);
+    if(!current||current.done!==current.total)throw Error();
+   }catch{if(token===epoch){logout();$('msg').textContent='Pembahasan ditutup. Periksa kembali akses dan status peserta.'}}
+  },30000);
+ }catch(e){
+  if(token!==epoch)return;
+  if($('login').hidden===false)logout();
+  $('msg').textContent=e.name==='Error'?e.message:'Gagal memuat data. Periksa koneksi dan coba lagi.';
+ }finally{if(token===epoch){busy(false);updateStatus()}}
+}
+// Salin hanya format teks pelajaran dan gambar lokal.
+function localURL(path){
+ const u=new URL(path,location.href);
+ if(u.origin!==location.origin||!u.href.startsWith(new URL('.',location.href).href))throw Error('Alamat media tidak sesuai.');
+ return u.href;
+}
+function rich(parent,text,css=''){
+ const box=document.createElement('div');box.className=css;
+ const t=document.createElement('template');t.innerHTML=String(text||'');
+ function copy(from,to){
+  for(const el of from.childNodes){
+   if(el.nodeType===3){to.append(el.data);continue}
+   if(!/^(B|I|EM|STRONG|RUBY|RT|RP|U|BR|P|DIV|SPAN|H[1-6]|IMG|TABLE|TR|TD|TH|TBODY|PRE|UL|LI|OL)$/.test(el.tagName)){copy(el,to);continue}
+   const x=document.createElement(el.localName);
+   if(el.tagName==='IMG'){x.src=localURL(el.getAttribute('src'));x.alt='Gambar soal'}
+   copy(el,x);to.append(x);
+  }
+ }
+ copy(t.content,box);parent.append(box);return box;
+}
+function render(i){
+ if(!session||!questions[i])return;
+ pos=i;const q=questions[i],root=$('bodyQ'),m=$('media');
+ root.replaceChildren();$('key').textContent='';$('show').textContent='Tampilkan kunci';
+ $('part').textContent='Soal '+(i+1)+' / '+questions.length+'  ·  '+q.section;
+ $('prev').disabled=i===0;$('next').disabled=i===questions.length-1;
+ [...$('grid').children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+ const audio=m.querySelector('audio');
+ if(!q.audio){stopAudio();m.replaceChildren()}
+ else if(!audio||audio.src!==localURL(q.audio)){
+  stopAudio();const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=localURL(q.audio);
+  const replay=document.createElement('button');replay.textContent='↶ 10 detik';replay.onclick=()=>a.currentTime=Math.max(0,a.currentTime-10);
+  m.replaceChildren(a,replay);
+ }
+ if(q.intro&&session.id.startsWith('choukai')){
+  const d=document.createElement('details');d.innerHTML='<summary>Petunjuk & contoh</summary>';rich(d,q.intro);root.append(d);
+ }else if(q.intro)rich(root,q.intro);
+ if(q.passage)rich(root,q.passage,'reading');
+ if(q.image){const img=new Image();img.alt='Gambar soal '+(i+1);img.src=localURL(q.image);root.append(img)}
+ rich(root,q.text);
+ q.options.forEach((o,j)=>{
+  const row=document.createElement('div');row.className='choice';
+  if(!session.id.startsWith('choukai')||String(o)!==String(j+1)){
+   const num=document.createElement('b');num.textContent=String(j+1)+'.';row.append(num);
+  }
+  rich(row,o);root.append(row);
+ });
+ window.scrollTo(0,0);
+}
+$('show').onclick=()=>{
+ const n=questions[pos].answer;
+ const visible=$('bodyQ').querySelectorAll('.choice')[n].classList.toggle('right');
+ $('key').textContent=visible?'✓ Jawaban benar · Pilihan '+(n+1):'';
+ $('show').textContent=visible?'Sembunyikan kunci':'Tampilkan kunci';
+};
+$('login').onsubmit=e=>{e.preventDefault();pin=$('pin').value.trim();if(pin)load()};
+$('group').onchange=()=>packages();$('exam').onchange=updateStatus;
+$('refresh').onclick=$('back').onclick=()=>load();
+$('start').onclick=()=>load(true);$('exit').onclick=logout;
+$('prev').onclick=()=>render(pos-1);$('next').onclick=()=>render(pos+1);
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Kecilkan':'Layar penuh'};
+document.onkeydown=e=>{
+ if(!session||e.target.tagName==='AUDIO')return;
+ if(e.key==='ArrowLeft')render(pos-1);
+ if(e.key==='ArrowRight')render(pos+1);
+};
+window.addEventListener('pagehide',()=>{clearReview();epoch++});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+try{pin=sessionStorage.getItem('pgw_pin')||'';if(pin)load()}catch{}
+</script>
+</html>
