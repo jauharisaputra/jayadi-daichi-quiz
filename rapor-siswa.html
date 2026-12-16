@@ -62,6 +62,7 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .pantau th{text-align:left;color:#64748b;font-weight:600;padding:7px 8px;background:#f8fafc}.pantau td{padding:7px 8px;border-bottom:1px solid #eef1f6;vertical-align:top}
 .ptab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ptab button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-weight:700;font-size:.8rem;cursor:pointer}.ptab button.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .uj{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.uj .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.uj .n{font-weight:800;color:var(--navy)}.uj .d{font-size:.84rem;color:#64748b;margin-top:3px}.uj textarea{width:100%;min-height:44px;margin-top:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.85rem}.uj .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stj{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:800}.stj.Menunggu{background:#fef3c7;color:#92400e}.stj.Disetujui{background:#dcfce7;color:#166534}.stj.Ditolak{background:#fee2e2;color:#b91c1c}.uj .rek{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:.85rem;font-weight:700;color:var(--navy)}.uj .rek input{margin-top:3px;width:18px;height:18px}.uj .stop{color:#b91c1c;font-weight:700}.to-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.to-row .n{font-weight:800;color:var(--navy);min-width:150px}.to-row input[type=date]{padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;font:inherit}.to-row .d{font-size:.82rem;color:#64748b;flex-basis:100%}
+.pk-cari{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pk-cari input{flex:1;min-width:200px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit}.pk-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.pk-form label{font-size:.8rem;font-weight:700;color:#64748b;display:block;margin-bottom:3px}.pk-form select,.pk-form input{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.88rem}.pk-konf{margin-top:10px;border:2px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:10px 12px;font-size:.9rem}.stj.Aktif{background:#dcfce7;color:#166534}.stj.Dibatalkan{background:#e2e8f0;color:#475569}
 @media print{.uj .act,.uj textarea{display:none}}
 .tg{display:inline-block;border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;margin:1px}.tg.k{background:#fef3c7;color:#92400e}.tg.r{background:#fee2e2;color:#b91c1c}.tg.a{background:#e0e7ff;color:#3730a3}.tg.ok{background:#dcfce7;color:#166534}
 @media print{.pantau{display:none}}
@@ -196,12 +197,14 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><button class="btn ghost" id="t-ujian-btn" disabled>📝 Pendaftaran Ujian</button></div>
         <div><button class="btn ghost" id="t-to-btn" disabled>📅 Jadwal TO N4</button></div>
         <div><button class="btn ghost" id="t-cuti-btn" disabled>🗓️ Surat Cuti</button></div>
+        <div id="t-pindah-wrap" style="display:none"><button class="btn ghost" id="t-pindah-btn" title="Khusus Admin: pindahkan siswa ke kelas lain tanpa menghapus data kelas lama">🔁 Pindah Kelas</button></div>
         <div><button class="btn ghost" id="t-pgw-btn" title="Video langsung siswa yang sedang Try Out atau Fukushuu">📹 Pemantau Ujian</button></div>
       </div>
       <div class="nisbox" id="t-nis" style="display:none"></div>
       <div class="pantau" id="t-ujian" style="display:none"></div>
       <div class="pantau" id="t-to" style="display:none"></div>
       <div class="pantau" id="t-cuti" style="display:none"></div>
+      <div class="pantau" id="t-pindah" style="display:none"></div>
       <div class="pantau" id="t-pantau" style="display:none"></div>
       <div class="list" id="t-list"></div>
     </div>
@@ -510,13 +513,103 @@ document.addEventListener('click', async e => {
     msg(`Surat cuti ${u.nama} sudah diunduh.`, 'ok');
   } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
 });
+/* ===== PINDAH KELAS (khusus Admin): ubah kelas siswa di Kode Siswa, data kelas lama tetap ada, tercatat & bisa dibatalkan ===== */
+let PK = { siswa: [], kelas: [], riwayat: [], pilih: null };
+const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const pkKelasLabel = k => `${k.kelas} · ${k.level}${k.cabang ? ' · ' + k.cabang : ''}${k.sensei ? ' — ' + k.sensei : ''}`;
+async function muatPindah() {
+  const [k, r] = await Promise.all([apiPost({ action: 'pindahKelas', pin: PIN }), apiPost({ action: 'pindahRiwayat', pin: PIN })]);
+  PK.kelas = k.kelas || []; PK.riwayat = r.riwayat || [];
+  tampilPindah();
+}
+function tampilPindah() {
+  const box = $('#t-pindah'), s = PK.pilih;
+  const asalOpsi = s ? [...new Set(s.baris.map(b => b.kelas).filter(Boolean))] : [];
+  box.innerHTML = `<h4>🔁 Pindah Kelas Siswa</h4>
+    <div class="hint" style="margin:0">Khusus Admin. Yang berubah hanya <b>kelas dan Sensei Utama di tab Kode Siswa</b>, sehingga siswa bisa masuk worksheet dan tugas dengan kelas barunya. <b>Kode Akses tetap sama.</b> Nilai, absensi, rapor, dan worksheet kelas lama <b>tidak dihapus</b>, dan Sensei kelas lama tetap bisa melihat worksheet lama siswa itu. Sheet Absensi dan Raport tetap diisi Admin seperti biasa.</div>
+    <div class="pk-cari"><input id="pk-q" placeholder="Cari nama atau NIS siswa (min. 3 huruf)" value="${esc(PK.q || '')}"><button type="button" class="mini wa" data-pk="cari">🔎 Cari</button></div>
+    ${s ? '' : PK.siswa.map((x, i) => `<div class="uj"><div class="h"><span class="n">${esc(x.nama)} <span style="font-weight:600;color:#64748b">· ${esc(x.nis)}</span></span><button type="button" class="mini" data-pk="pilih" data-i="${i}">Pilih</button></div>
+        <div class="d">${x.baris.map(b => esc(b.level) + ': <b>' + esc(b.kelas || '-') + '</b>' + (b.sensei ? ' (' + esc(b.sensei) + ')' : '')).join(' · ')}</div>
+        ${x.terakhir ? `<div class="d">🔁 Terakhir dipindah ${esc(tglUj(x.terakhir.tanggal))}: ${esc(x.terakhir.kelasLama)} → ${esc(x.terakhir.kelasBaru)}</div>` : ''}</div>`).join('')}
+    ${s ? `<div class="uj"><div class="h"><span class="n">${esc(s.nama)} <span style="font-weight:600;color:#64748b">· ${esc(s.nis)}</span></span><button type="button" class="mini" data-pk="ganti">Ganti siswa</button></div>
+        <div class="d">Tercatat sekarang: ${s.baris.map(b => esc(b.level) + ' <b>' + esc(b.kelas || '-') + '</b>' + (b.sensei ? ' (' + esc(b.sensei) + ')' : '')).join(' · ')}</div>
+        <div class="pk-form">
+          <div><label for="pk-asal">Kelas lama</label><select id="pk-asal">${asalOpsi.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select></div>
+          <div><label for="pk-baru">Kelas baru</label><select id="pk-baru"><option value="">— pilih kelas —</option>${PK.kelas.map((k, i) => `<option value="${i}">${esc(pkKelasLabel(k))}</option>`).join('')}</select></div>
+          <div><label for="pk-tgl">Tanggal pindah</label><input type="date" id="pk-tgl" value="${hariIni()}"></div>
+          <div><label for="pk-cat">Catatan (opsional)</label><input id="pk-cat" maxlength="300" placeholder="mis. ikut kelas Numata online"></div>
+        </div>
+        <div class="act"><button type="button" class="mini wa" data-pk="lanjut">Lanjut</button></div>
+        <div id="pk-konf"></div></div>` : ''}
+    <h4 style="margin-top:14px">Riwayat Pindah Kelas <button type="button" class="mini" data-pk="muat" title="Muat ulang">↻</button></h4>
+    ${PK.riwayat.length ? PK.riwayat.map((r, i) => `<div class="uj"><div class="h"><span class="n">${esc(r.nama)} <span style="font-weight:600;color:#64748b">· ${esc(r.nis)}</span></span><span class="stj ${esc(r.status)}">${esc(r.status)}</span></div>
+        <div class="d"><b>${esc(r.kelasLama)}</b>${r.senseiLama ? ' (' + esc(r.senseiLama) + ')' : ''} → <b>${esc(r.kelasBaru)}</b> ${esc(r.level)}${r.senseiBaru ? ' (' + esc(r.senseiBaru) + ')' : ''} · pindah ${esc(tglUj(r.tanggal))}</div>
+        <div class="d">Dicatat ${esc(r.oleh)} ${esc(r.waktu)}${r.catatan ? ' · 💬 ' + esc(r.catatan) : ''}${r.status === 'Dibatalkan' ? ' · dibatalkan ' + esc(r.dibatalkanOleh) + ' ' + esc(r.waktuBatal) : ''}</div>
+        ${r.bisaBatal ? `<div class="act"><button type="button" class="mini" data-pk="batal" data-i="${i}">↩️ Batalkan</button></div>` : ''}</div>`).join('') : '<div class="hint">Belum ada perpindahan kelas.</div>'}`;
+  box.style.display = '';
+}
+async function cariPindah() {
+  const q = ($('#pk-q') || {}).value || '';
+  PK.q = q.trim(); PK.pilih = null;
+  const d = await apiPost({ action: 'pindahCari', pin: PIN, q: PK.q });
+  PK.siswa = d.siswa || [];
+  tampilPindah();
+  if (!PK.siswa.length) msg('Tidak ada siswa yang cocok di tab Kode Siswa.');
+}
+$('#t-pindah-btn').onclick = () => busy($('#t-pindah-btn'), async () => { await muatPindah(); $('#t-pindah').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+document.addEventListener('change', e => { if (e.target && /^pk-(asal|baru|tgl|cat)$/.test(e.target.id) && $('#pk-konf')) $('#pk-konf').innerHTML = ''; });   // isi berubah: konfirmasi diulang
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'pk-q') { e.preventDefault(); cariPindah().catch(err => msg(err.message)); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-pk]'); if (!b) return;
+  const aksi = b.dataset.pk;
+  try {
+    if (aksi === 'cari') { b.disabled = true; await cariPindah(); return; }
+    if (aksi === 'muat') { await muatPindah(); return; }
+    if (aksi === 'pilih') { PK.pilih = PK.siswa[+b.dataset.i]; tampilPindah(); return; }
+    if (aksi === 'ganti') { PK.pilih = null; tampilPindah(); return; }
+    if (aksi === 'lanjut' || aksi === 'konfirmasi') {
+      const s = PK.pilih, asal = $('#pk-asal').value, k = PK.kelas[+$('#pk-baru').value], tanggal = $('#pk-tgl').value, catatan = $('#pk-cat').value.trim();
+      if (!s || !asal) { msg('Pilih siswa dan kelas lamanya dulu.'); return; }
+      if ($('#pk-baru').value === '' || !k) { msg('Pilih kelas baru dulu.'); return; }
+      if (!tanggal) { msg('Isi tanggal pindah.'); return; }
+      if (aksi === 'lanjut') {
+        $('#pk-konf').innerHTML = `<div class="pk-konf">Pindahkan <b>${esc(s.nama)}</b> (${esc(s.nis)}) dari <b>${esc(asal)}</b> ke <b>${esc(k.kelas)}</b> ${esc(k.level)}${k.sensei ? ' (Sensei ' + esc(k.sensei) + ')' : ''} mulai ${esc(tglUj(tanggal))}?<br>
+          Kode Akses siswa tetap sama, dan data kelas lama tidak dihapus.
+          <div class="act"><button type="button" class="mini wa" data-pk="konfirmasi">✅ Konfirmasi Pindah</button><button type="button" class="mini" data-pk="tutupKonf">Batal</button></div></div>`;
+        return;
+      }
+      b.disabled = true; b.textContent = '⏳ Menyimpan…';
+      const d = await apiPost({ action: 'pindahSimpan', pin: PIN, nis: s.nis, asal, level: k.level, kelas: k.kelas, tanggal, catatan });
+      PK.riwayat = d.riwayat || PK.riwayat; PK.siswa = d.siswa || []; PK.pilih = null;
+      tampilPindah();
+      msg(d.pesan || 'Perpindahan kelas tersimpan.', 'ok');
+      return;
+    }
+    if (aksi === 'tutupKonf') { $('#pk-konf').innerHTML = ''; return; }
+    if (aksi === 'batal') {
+      const r = PK.riwayat[+b.dataset.i]; if (!r) return;
+      if (b.dataset.yakin !== '1') { b.dataset.yakin = '1'; b.textContent = 'Yakin batalkan? Kelas kembali ke ' + r.kelasLama; return; }
+      b.disabled = true; b.textContent = '⏳';
+      const d = await apiPost({ action: 'pindahBatal', pin: PIN, id: r.id });
+      PK.riwayat = d.riwayat || PK.riwayat; PK.siswa = []; PK.pilih = null;
+      tampilPindah();
+      msg(d.pesan || 'Perpindahan dibatalkan.', 'ok');
+    }
+  } catch (err) { b.disabled = false; msg(err.message); if (aksi === 'konfirmasi') b.textContent = '✅ Konfirmasi Pindah'; if (aksi === 'batal') b.textContent = '↩️ Batalkan'; }
+});
 const DEMO_PDF = 'JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNTk1IDg0Ml0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9G';
 const DEMO_TO = { 'Kelas Contoh': '2027-01-05' };
+const DEMO_PK = [];
 function demoUjian(b) {
   if (b.action === 'jadwalTo' || b.action === 'simpanTo') {
     if (b.action === 'simpanTo') { if (b.tanggal) DEMO_TO[b.kelas] = b.tanggal; else delete DEMO_TO[b.kelas]; }
     return { ok: true, kelas: ['Kelas Contoh', 'Kelas Contoh N4 B'].map(k => ({ kelas: k, sensei: 'Sensei Contoh', cabang: 'Online', siswa: 12, berjalan: true, tanggal: DEMO_TO[k] || '', oleh: DEMO_TO[k] ? 'Sensei Contoh' : '', waktu: DEMO_TO[k] ? 'baru saja' : '' })) };
   }
+  if (b.action === 'pindahKelas') return { ok: true, kelas: [{ level: 'N5', kelas: 'Kelas Contoh', cabang: 'Online', sensei: 'Sensei Contoh', siswa: 12 }, { level: 'N4', kelas: 'Kelas Contoh N4 B', cabang: 'Online', sensei: 'Sensei Contoh Dua', siswa: 9 }] };
+  if (b.action === 'pindahRiwayat') return { ok: true, riwayat: DEMO_PK };
+  if (b.action === 'pindahCari') return { ok: true, siswa: [{ nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', baris: [{ level: 'N5', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh' }] }].filter(x => (x.nama + ' ' + x.nis).toLowerCase().includes(String(b.q).toLowerCase())) };
+  if (b.action === 'pindahSimpan') { DEMO_PK.forEach(x => { if (x.nis === b.nis) x.bisaBatal = false; }); DEMO_PK.unshift({ id: 'PK' + Date.now(), waktu: 'baru saja', tanggal: b.tanggal, nis: b.nis, nama: 'Siswa Contoh Dua', kelasLama: b.asal, senseiLama: 'Sensei Contoh', level: b.level, kelasBaru: b.kelas, cabang: 'Online', senseiBaru: 'Sensei Contoh Dua', oleh: 'Admin Contoh', catatan: b.catatan, status: 'Aktif', bisaBatal: true }); return { ok: true, pesan: 'Siswa Contoh Dua dipindah dari ' + b.asal + ' ke ' + b.kelas + ' (' + b.level + '). Kode Akses tetap.', siswa: [], riwayat: DEMO_PK }; }
+  if (b.action === 'pindahBatal') { const r = DEMO_PK.find(x => x.id === b.id); r.status = 'Dibatalkan'; r.bisaBatal = false; r.dibatalkanOleh = 'Admin Contoh'; r.waktuBatal = 'baru saja'; return { ok: true, pesan: 'Perpindahan dibatalkan. Kelas kembali ke ' + r.kelasLama + '.', riwayat: DEMO_PK }; }
   if (b.action === 'daftarCuti') return { ok: true, daftar: [
     { id: 'C1', waktu: '2026-12-10 20:15', status: 'Baru', level: 'N5', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-12-20', selesai: '2027-01-19', hari: 31, alasan: 'contoh: membantu orang tua bekerja di luar kota', ada: true },
     { id: 'C2', waktu: '2026-11-02 09:00', status: 'Dibuka', level: 'N5', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-11-05', selesai: '2026-11-19', hari: 15, alasan: 'contoh: acara keluarga', dibukaOleh: 'Sensei Contoh', waktuDibuka: '2026-11-02 13:40', ada: true }] };
@@ -660,6 +753,8 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   muatUjian(true).catch(() => {});
   muatTo(true).catch(() => {});
   muatCuti(true).catch(() => {});
+  $('#t-pindah-wrap').style.display = d.user && d.user.admin ? '' : 'none';
+  if (!(d.user && d.user.admin)) $('#t-pindah').style.display = 'none';
   $('#menuUtama').style.display = '';
   msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
   muatTanpaNis();
@@ -744,7 +839,7 @@ function demo(p) {
       catatan: 'Contoh catatan: belum mengikuti TO dan sebagian besar tugas belum dikerjakan, sehingga belum memenuhi syarat kelulusan.', latihan: { kuisSelesai: 3, kuisTotal: 22, fukushuuSelesai: 0, fukushuuTotal: 6, rataRata: 50 } }
   ].map(s => ({ ...base, ...s }));
   const meta = { kepalaSekolah: 'Desie Triaryani', kota: 'Jakarta' };
-  if (p.action === 'classes') return { ok: true, user: { nama: 'Sensei Contoh' }, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
+  if (p.action === 'classes') return { ok: true, user: { nama: 'Sensei Contoh', admin: true }, classes: [{ kelas: 'Kelas Contoh', jumlah: S.length }] };
   if (p.action === 'tanpaNis') return { ok: true, siswa: [{ level: p.level, tab: 'Online', row: 99, nama: 'Siswa Contoh Empat', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', cabang: 'Online', dinilai: false }] };
   if (p.action === 'pantau') return { ok: true, level: p.level, kelas: 'Kelas Contoh', tab: 'Online', sensei: 'Sensei Contoh', babAkhir: 8, sumberBab: 'absensi', progresBab: 'Bab 8', siswa: [
     { nama: 'Siswa Contoh Satu', nis: 'CONTOH-0001', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 92, rata: 88.5, rendah: [], hadir: 100, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], jft: { terbaik: 215, kali: 2, terakhir: '2026-11-28', lulus: true }, choukai: [{ bab: '1-4', terbaik: 86, terakhir: 82, kali: 3, waktu: '2026-12-11 16:13' }, { bab: '5-8', terbaik: 77, terakhir: 77, kali: 1, waktu: '2026-12-15 15:50' }], tanda: { belumKuis: false, rendah: false, absen: false } },
