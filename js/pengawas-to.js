@@ -57,7 +57,9 @@
     '#pgw-status.ok{color:#15803d} #pgw-status.err{color:#b91c1c}' +
     '.pgw-kunci{opacity:.45 !important;filter:grayscale(1)}' +
     '#pgw-video{position:fixed;left:10px;bottom:10px;width:168px;height:126px;z-index:2147483000;border-radius:12px;overflow:hidden;' +
-    'background:#0f172a;box-shadow:0 6px 20px rgba(0,0,0,.35);border:2px solid #22c55e}' +
+    'background:#0f172a;box-shadow:0 6px 20px rgba(0,0,0,.35);border:2px solid #22c55e;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}' +
+    '#pgw-video.geser{cursor:grabbing;opacity:.85;box-shadow:0 10px 28px rgba(0,0,0,.5)}' +
+    '#pgw-video b{position:absolute;right:5px;bottom:4px;font:700 10px/1.4 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:999px;pointer-events:none}' +
     '#pgw-video.putus{border-color:#ef4444}' +
     '#pgw-video iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}' +
     '#pgw-video span{position:absolute;left:6px;top:4px;font:700 11px/1.4 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:999px;pointer-events:none}' +
@@ -188,14 +190,52 @@
     return VDO_ORIGIN + '/?' + q.join('&');
   }
 
+  // Kotak kamera bisa digeser siswa (jari atau mouse) bila menutupi soal atau tombol.
+  // Posisi diingat di perangkat itu, dan kotak selalu dijaga tetap di dalam layar.
+  function bisaDigeser(el) {
+    var KUNCI = 'pgw_pos_kamera', seret = null;
+    function jepit(x, y) {
+      var w = el.offsetWidth || 168, h = el.offsetHeight || 126;
+      var vw = window.innerWidth || document.documentElement.clientWidth;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      x = Math.max(0, Math.min(x, vw - w)); y = Math.max(0, Math.min(y, vh - h));
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.bottom = 'auto'; el.style.right = 'auto';
+    }
+    try { var pos = JSON.parse(localStorage.getItem(KUNCI) || 'null'); if (pos && isFinite(pos.x) && isFinite(pos.y)) jepit(pos.x, pos.y); } catch (e) {}
+    el.addEventListener('pointerdown', function (e) {
+      var r = el.getBoundingClientRect();
+      seret = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { el.setPointerCapture(e.pointerId); } catch (er) {}
+      el.classList.add('geser');
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!seret || e.pointerId !== seret.id) return;
+      jepit(e.clientX - seret.dx, e.clientY - seret.dy);
+      e.preventDefault();
+    });
+    function lepas(e) {
+      if (!seret || (e && e.pointerId !== seret.id)) return;
+      seret = null; el.classList.remove('geser');
+      var x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+      if (isFinite(x) && isFinite(y)) try { localStorage.setItem(KUNCI, JSON.stringify({ x: Math.round(x), y: Math.round(y) })); } catch (er) {}
+    }
+    el.addEventListener('pointerup', lepas);
+    el.addEventListener('pointercancel', lepas);
+    window.addEventListener('resize', function () {
+      if (el.style.top && el.style.top !== 'auto') { var r = el.getBoundingClientRect(); jepit(r.left, r.top); }
+    });
+  }
+
   function pasangVideo() {
     hentikanFrame();
     st.kamera = false; st.seeding = false; st.videoMati = false;
     if (!wadah) {
       wadah = document.createElement('div');
       wadah.id = 'pgw-video';
-      wadah.innerHTML = '<span>📹 Diawasi Sensei</span>';
+      wadah.innerHTML = '<span>📹 Diawasi Sensei</span><b>✥ geser</b>';
       document.body.appendChild(wadah);
+      bisaDigeser(wadah);
     }
     frame = document.createElement('iframe');
     frame.setAttribute('allow', 'camera *; microphone *; autoplay; display-capture \'none\'');
