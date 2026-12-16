@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Pemantau Try Out — Jayadi Nihongo Learning Center</title>
+<title>Pemantau Ujian — Jayadi Nihongo Learning Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,8 +57,8 @@ input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-
 <div class="app">
   <div class="topbar">
     <div>
-      <h1>📹 Pemantau <span>Try Out</span></h1>
-      <p>Video langsung siswa yang sedang Try Out. Halaman ini memperbarui diri tiap 10 detik.</p>
+      <h1>📹 Pemantau <span>Ujian</span></h1>
+      <p>Video langsung siswa yang sedang Try Out atau Fukushuu. Halaman ini memperbarui diri tiap 10 detik.</p>
     </div>
     <div id="userBox" class="hidden" style="text-align:right">
       <div id="userNama" style="font-weight:700"></div>
@@ -78,7 +78,7 @@ input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-
   <div id="main" class="hidden">
     <div class="panel">
       <div class="row">
-        <div><label for="fTo">Try Out</label><select id="fTo"><option value="">Semua Try Out</option></select></div>
+        <div><label for="fTo">Ujian</label><select id="fTo"><option value="">Semua ujian</option></select></div>
         <div><label for="fKelas">Kelas</label><select id="fKelas"><option value="">Semua kelas</option></select></div>
         <div><label for="fTampil">Tampilkan</label>
           <select id="fTampil">
@@ -173,7 +173,7 @@ function isiFilter() {
     sel.innerHTML = '<option value="">' + label + '</option>' + vals.map(v => '<option>' + esc(v) + '</option>').join('');
     if (vals.includes(now)) sel.value = now;
   };
-  isi($('#fTo'), [...new Set(DATA.map(s => s.judul))].sort(), 'Semua Try Out');
+  isi($('#fTo'), [...new Set(DATA.map(s => s.judul))].sort(), 'Semua ujian');
   isi($('#fKelas'), [...new Set(DATA.map(s => s.kelas).filter(Boolean))].sort(), 'Semua kelas');
 }
 
@@ -202,7 +202,7 @@ function gambar() {
   const grid = $('#grid');
   if (!list.length) {
     grid.querySelectorAll('.tile').forEach(t => t.remove());
-    if (!grid.querySelector('.kosong-besar')) grid.innerHTML = '<div class="kosong-besar" style="grid-column:1/-1">Belum ada siswa di ruang pengawas. Siswa muncul di sini setelah menyalakan kamera di halaman Try Out.</div>';
+    if (!grid.querySelector('.kosong-besar')) grid.innerHTML = '<div class="kosong-besar" style="grid-column:1/-1">Belum ada siswa di ruang pengawas. Siswa muncul di sini setelah menyalakan kamera di halaman Try Out atau Fukushuu.</div>';
     return;
   }
   const kb = grid.querySelector('.kosong-besar'); if (kb) kb.remove();
@@ -278,7 +278,7 @@ function beri(judul, isi) {
   }
   if (document.hidden) { document.title = '🔔 ' + judul; }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Pemantau Try Out — Jayadi Nihongo Learning Center'; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Pemantau Ujian — Jayadi Nihongo Learning Center'; });
 function aturTombolNotif() {
   const b = $('#btnNotif');
   if (!('Notification' in window)) { b.classList.add('hidden'); return; }
