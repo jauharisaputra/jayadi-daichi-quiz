@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Pemantau Try Out — Jayadi Nihongo Learning Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16305c;--ink:#1d2433;--muted:#667085;--line:#d9dee8;--soft:#f4f6fa;--brand:#ff9800;--brand-dark:#e68400;
+  --green:#15803d;--green-bg:#e7f5ee;--red:#b91c1c;--red-bg:#fbe9ec;--amber:#b45309;--amber-bg:#fef3c7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,Inter,'Segoe UI',system-ui,sans-serif;color:var(--ink);min-height:100vh;background:#f8fafc}
+.app{max-width:1400px;margin:0 auto;padding:22px 16px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.topbar h1{font:800 clamp(1.3rem,3vw,1.9rem) Inter,sans-serif}
+.topbar h1 span{color:var(--brand)}
+.topbar p{color:#475569;font-size:.95rem}
+.panel{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--brand);padding:20px;margin-bottom:16px}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 .95rem Inter,sans-serif;background:#fff}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:700 .9rem Inter,sans-serif;cursor:pointer;color:#fff;background:var(--brand);white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.small{padding:6px 11px;font-size:.78rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row > div{flex:1;min-width:160px}
+.msg{margin-top:10px;font-weight:600}
+.msg.err{color:var(--red)}
+.ringkas{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.88rem}
+.chip.ok{background:var(--green-bg);color:var(--green);border-color:#bbe5cd}
+.chip.bad{background:var(--red-bg);color:var(--red);border-color:#f3c3cb}
+.chip.warn{background:var(--amber-bg);color:var(--amber);border-color:#f8dc93}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tile{background:#fff;border:2px solid #e2e8f0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.tile.ok{border-color:#86efac}
+.tile.bad{border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
+.tile.done{opacity:.65}
+.tile .head{padding:10px 12px 6px}
+.tile .nama{font:800 1rem Inter,sans-serif}
+.tile .sub{font-size:.82rem;color:var(--muted)}
+.vid{position:relative;background:#0f172a;aspect-ratio:4/3}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid .kosong{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-weight:700;text-align:center;padding:10px}
+.tile .info{padding:8px 12px;font-size:.84rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.b{border-radius:999px;padding:2px 9px;font-weight:700;font-size:.76rem;background:var(--soft);color:var(--navy)}
+.b.ok{background:var(--green-bg);color:var(--green)} .b.bad{background:var(--red-bg);color:var(--red)} .b.warn{background:var(--amber-bg);color:var(--amber)}
+.tile .aksi{padding:0 12px 12px;display:flex;gap:6px;flex-wrap:wrap}
+.kosong-besar{text-align:center;color:var(--muted);padding:40px 10px;font-weight:600}
+.catatan{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:8px}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>📹 Pemantau <span>Try Out</span></h1>
+      <p>Video langsung siswa yang sedang Try Out. Halaman ini memperbarui diri tiap 10 detik.</p>
+    </div>
+    <div id="userBox" class="hidden" style="text-align:right">
+      <div id="userNama" style="font-weight:700"></div>
+      <button class="btn ghost small" id="btnKeluar" type="button">Keluar</button>
+    </div>
+  </div>
+
+  <div class="panel" id="loginPanel">
+    <div class="row">
+      <div><label for="pin">PIN Sensei</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN yang sama dengan Rapor Sensei"></div>
+      <div style="flex:0"><button class="btn" id="btnMasuk" type="button">Masuk</button></div>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+    <p class="catatan">Video tampil langsung dari kamera siswa (VDO.Ninja) dan tidak direkam. Siswa yang belum menyalakan kamera tidak bisa membuka soal.</p>
+  </div>
+
+  <div id="main" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <div><label for="fTo">Try Out</label><select id="fTo"><option value="">Semua Try Out</option></select></div>
+        <div><label for="fKelas">Kelas</label><select id="fKelas"><option value="">Semua kelas</option></select></div>
+        <div><label for="fTampil">Tampilkan</label>
+          <select id="fTampil">
+            <option value="aktif">Yang belum selesai</option>
+            <option value="semua">Semua (8 jam terakhir)</option>
+            <option value="saya">Kelas saya saja</option>
+          </select></div>
+        <div style="flex:0;display:flex;gap:8px">
+          <button class="btn ghost" id="btnNotif" type="button">🔔 Aktifkan notifikasi</button>
+          <button class="btn ghost" id="btnMuat" type="button">🔄 Muat ulang</button>
+        </div>
+      </div>
+      <div class="msg" id="mainMsg"></div>
+    </div>
+    <div class="ringkas" id="ringkas"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';   // Rapor JNLC
+const VDO = 'https://vdo.ninja/';
+const VDO_PASS = 'jnlc-pengawas-to';   // harus sama dengan js/pengawas-to.js
+const DEMO = new URLSearchParams(location.search).has('demo');
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let PIN = sessionStorage.getItem('pgw_pin') || '';
+let DATA = [], timer = null, pertama = true;
+const dikenal = {};        // id → status terakhir (untuk notifikasi)
+const dengar = {};         // id → true bila suara dinyalakan
+
+function apiPost(body) {
+  if (DEMO) return Promise.resolve(demoData());
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) })
+    .then(r => r.json(), () => { throw new Error('Gagal terhubung ke server. Periksa internet, lalu coba lagi.'); })
+    .then(d => { if (!d || !d.ok) throw new Error((d && d.error) || 'Gagal memproses'); return d; });
+}
+
+async function masuk() {
+  const pin = $('#pin').value.trim() || PIN || (DEMO ? 'demo' : '');
+  if (!pin) { $('#loginMsg').textContent = 'Isi PIN Sensei.'; $('#loginMsg').className = 'msg err'; return; }
+  $('#btnMasuk').disabled = true; $('#loginMsg').textContent = 'Memeriksa PIN…'; $('#loginMsg').className = 'msg';
+  try {
+    PIN = pin;
+    const d = await apiPost({ action: 'pantauDaftar', pin: PIN });
+    sessionStorage.setItem('pgw_pin', PIN);
+    $('#loginPanel').classList.add('hidden'); $('#main').classList.remove('hidden'); $('#userBox').classList.remove('hidden');
+    $('#userNama').textContent = d.user.nama;
+    if (!d.user.admin) $('#fTampil').value = 'aktif';
+    terima(d);
+    clearInterval(timer); timer = setInterval(muat, 10000);
+  } catch (e) {
+    PIN = ''; sessionStorage.removeItem('pgw_pin');
+    $('#loginMsg').textContent = e.message; $('#loginMsg').className = 'msg err';
+  } finally { $('#btnMasuk').disabled = false; }
+}
+
+async function muat() {
+  try {
+    const d = await apiPost({ action: 'pantauDaftar', pin: PIN });
+    $('#mainMsg').textContent = 'Diperbarui ' + d.sekarang + ' WIB'; $('#mainMsg').className = 'msg';
+    terima(d);
+  } catch (e) {
+    $('#mainMsg').textContent = '⚠️ ' + e.message; $('#mainMsg').className = 'msg err';
+    if (/PIN salah/i.test(e.message)) keluar();
+  }
+}
+
+function terima(d) {
+  DATA = d.siswa || [];
+  if (d.sekarang) { $('#mainMsg').textContent = 'Diperbarui ' + d.sekarang + ' WIB'; $('#mainMsg').className = 'msg'; }
+  // Notifikasi: siswa baru masuk, mulai ujian, atau kamera terputus saat ujian
+  DATA.forEach(s => {
+    const lama = dikenal[s.id], kunci = s.status + '|' + s.kamera;
+    if (!pertama && s.status !== 'Selesai') {
+      if (!lama) beri('📹 ' + s.nama + ' masuk ruang pengawas', s.judul + (s.kelas ? ' · ' + s.kelas : ''));
+      else if (lama.status !== 'Mengerjakan' && s.status === 'Mengerjakan') beri('📝 ' + s.nama + ' mulai ujian', s.judul);
+      else if (lama.kamera === 'ok' && s.kamera !== 'ok' && s.status === 'Mengerjakan') beri('⚠️ Kamera ' + s.nama + ' terputus', s.judul);
+      if (lama && s.pelanggaran > (lama.pel || 0)) beri('⚠️ Pelanggaran: ' + s.nama, s.pelTerakhir || s.judul);
+    }
+    dikenal[s.id] = { status: s.status, kamera: s.kamera, pel: s.pelanggaran, kunci };
+  });
+  pertama = false;
+  isiFilter();
+  gambar();
+}
+
+function isiFilter() {
+  const isi = (sel, vals, label) => {
+    const now = sel.value;
+    sel.innerHTML = '<option value="">' + label + '</option>' + vals.map(v => '<option>' + esc(v) + '</option>').join('');
+    if (vals.includes(now)) sel.value = now;
+  };
+  isi($('#fTo'), [...new Set(DATA.map(s => s.judul))].sort(), 'Semua Try Out');
+  isi($('#fKelas'), [...new Set(DATA.map(s => s.kelas).filter(Boolean))].sort(), 'Semua kelas');
+}
+
+function terlihat() {
+  const to = $('#fTo').value, kl = $('#fKelas').value, tp = $('#fTampil').value;
+  return DATA.filter(s => (!to || s.judul === to) && (!kl || s.kelas === kl) &&
+    (tp === 'semua' || (tp === 'saya' ? s.kelasSaya : s.status !== 'Selesai')));
+}
+
+function urlLihat(s) {
+  const q = ['view=' + encodeURIComponent(s.id), 'password=' + encodeURIComponent(VDO_PASS), 'cleanoutput', 'bitrate=400'];
+  if (!dengar[s.id]) q.push('noaudio');
+  return VDO + '?' + q.join('&');
+}
+
+function gambar() {
+  const list = terlihat();
+  const aktif = DATA.filter(s => s.status !== 'Selesai');
+  const putus = aktif.filter(s => s.kamera !== 'ok' && s.status === 'Mengerjakan');
+  $('#ringkas').innerHTML =
+    '<span class="chip">' + aktif.filter(s => s.status === 'Mengerjakan').length + ' sedang ujian</span>' +
+    '<span class="chip warn">' + aktif.filter(s => s.status !== 'Mengerjakan').length + ' belum mulai</span>' +
+    '<span class="chip ' + (putus.length ? 'bad' : 'ok') + '">' + putus.length + ' kamera terputus</span>' +
+    '<span class="chip">' + DATA.filter(s => s.status === 'Selesai').length + ' selesai</span>';
+
+  const grid = $('#grid');
+  if (!list.length) {
+    grid.querySelectorAll('.tile').forEach(t => t.remove());
+    if (!grid.querySelector('.kosong-besar')) grid.innerHTML = '<div class="kosong-besar" style="grid-column:1/-1">Belum ada siswa di ruang pengawas. Siswa muncul di sini setelah menyalakan kamera di halaman Try Out.</div>';
+    return;
+  }
+  const kb = grid.querySelector('.kosong-besar'); if (kb) kb.remove();
+  const ada = {};
+  list.forEach((s, i) => {
+    ada[s.id] = true;
+    let t = grid.querySelector('.tile[data-id="' + s.id + '"]');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'tile'; t.dataset.id = s.id;
+      t.innerHTML = '<div class="head"><div class="nama"></div><div class="sub"></div></div><div class="vid"><div class="kosong"></div></div>' +
+        '<div class="info"></div><div class="aksi">' +
+        '<button class="btn ghost small" data-a="suara" type="button"></button>' +
+        '<button class="btn ghost small" data-a="besar" type="button">⛶ Perbesar</button>' +
+        '<button class="btn ghost small" data-a="ulang" type="button">🔄 Video</button></div>';
+      t.querySelector('.aksi').onclick = e => aksi(s.id, e.target.closest('button') && e.target.closest('button').dataset.a, t);
+    }
+    if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
+    const kamOk = s.kamera === 'ok', selesai = s.status === 'Selesai';
+    t.className = 'tile ' + (selesai ? 'done' : kamOk ? 'ok' : 'bad');
+    t.querySelector('.nama').textContent = s.nama;
+    t.querySelector('.sub').textContent = (s.kelas || '-') + ' · ' + s.judul;
+    const tahap = selesai ? '<span class="b">Selesai ' + esc(s.selesai) + '</span>'
+      : s.status === 'Mengerjakan' ? '<span class="b ok">Mengerjakan sejak ' + esc(s.mulai) + '</span>'
+      : '<span class="b warn">Belum mulai (masuk ' + esc(s.masuk) + ')</span>';
+    const kam = selesai ? '' : kamOk ? '<span class="b ok">Kamera tersambung</span>'
+      : s.kamera === 'mati' ? '<span class="b bad">Kamera terputus</span>'
+      : '<span class="b bad">Tidak ada kabar ' + (s.denyutDetik != null ? Math.round(s.denyutDetik / 60) + ' menit' : '') + '</span>';
+    const pel = s.pelanggaran ? '<span class="b bad" title="' + esc(s.pelTerakhir) + '">⚠️ ' + s.pelanggaran + ' pelanggaran' + (s.pelTerakhir ? ': ' + esc(s.pelTerakhir) : '') + '</span>' : '';
+    t.querySelector('.info').innerHTML = tahap + kam + pel + (s.perangkat ? '<span class="b">' + esc(s.perangkat) + '</span>' : '') +
+      (s.catatan ? '<span class="b warn">' + esc(s.catatan) + '</span>' : '');
+    t.querySelector('[data-a="suara"]').textContent = dengar[s.id] ? '🔇 Matikan suara' : '🔊 Dengar';
+    // Video: hanya untuk siswa yang belum selesai (koneksi langsung, hemat kuota)
+    const vid = t.querySelector('.vid');
+    let f = vid.querySelector('iframe');
+    if (!selesai && !DEMO) {
+      if (!f) {
+        f = document.createElement('iframe');
+        f.setAttribute('allow', 'autoplay; fullscreen');
+        f.title = 'Video ' + s.nama;
+        f.src = urlLihat(s);
+        vid.appendChild(f);
+      }
+    } else if (f) f.remove();
+    vid.querySelector('.kosong').textContent = selesai ? 'Ujian selesai' : DEMO ? '(mode demo: video tidak dimuat)' : 'Menunggu video…';
+  });
+  grid.querySelectorAll('.tile').forEach(t => { if (!ada[t.dataset.id]) t.remove(); });
+}
+
+function aksi(id, a, t) {
+  if (!a) return;
+  const s = DATA.find(x => x.id === id); if (!s) return;
+  const f = t.querySelector('iframe');
+  if (a === 'suara') { dengar[id] = !dengar[id]; if (f) f.src = urlLihat(s); gambar(); }
+  if (a === 'ulang' && f) f.src = urlLihat(s);
+  if (a === 'besar') { const v = t.querySelector('.vid'); (v.requestFullscreen || v.webkitRequestFullscreen || function () {}).call(v); }
+}
+
+/* ---------- Notifikasi browser + bunyi ---------- */
+let ctxAudio = null;
+function bunyi() {
+  try {
+    ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(ctxAudio.destination);
+    o.start(); o.stop(ctxAudio.currentTime + 0.25);
+  } catch (e) {}
+}
+function beri(judul, isi) {
+  bunyi();
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try { const n = new Notification(judul, { body: isi, tag: judul }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
+  }
+  if (document.hidden) { document.title = '🔔 ' + judul; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Pemantau Try Out — Jayadi Nihongo Learning Center'; });
+function aturTombolNotif() {
+  const b = $('#btnNotif');
+  if (!('Notification' in window)) { b.classList.add('hidden'); return; }
+  if (Notification.permission === 'granted') { b.textContent = '🔔 Notifikasi aktif'; b.disabled = true; }
+  else if (Notification.permission === 'denied') { b.textContent = '🔕 Notifikasi diblokir browser'; b.disabled = true; }
+}
+$('#btnNotif').onclick = () => { bunyi(); Notification.requestPermission().then(aturTombolNotif); };
+aturTombolNotif();
+
+function keluar() {
+  clearInterval(timer); PIN = ''; sessionStorage.removeItem('pgw_pin');
+  $('#grid').innerHTML = '';
+  $('#main').classList.add('hidden'); $('#userBox').classList.add('hidden'); $('#loginPanel').classList.remove('hidden');
+}
+$('#btnMasuk').onclick = masuk;
+$('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
+$('#btnKeluar').onclick = keluar;
+$('#btnMuat').onclick = muat;
+['#fTo', '#fKelas', '#fTampil'].forEach(s => $(s).onchange = gambar);
+if (PIN || DEMO) masuk();
+
+/* ---------- Data contoh (?demo) untuk mencoba tampilan tanpa server ---------- */
+function demoData() {
+  const t = Math.floor(Date.now() / 10000) % 6;
+  const s = [
+    { id: 'jnlcdemo00001', masuk: '08:55', nama: 'Jose Yosafat Sitorus', kelas: 'Hakusan', judul: 'TRY OUT J.TEST D-E VERSI 2', halaman: 'ton4_v2', status: 'Mengerjakan', mulai: '09:00', selesai: '', pelanggaran: t > 3 ? 1 : 0, pelTerakhir: t > 3 ? 'Pindah tab / membuka aplikasi lain' : '', catatan: '', perangkat: 'Laptop/PC', kamera: 'ok', denyutDetik: 20, kelasSaya: true },
+    { id: 'jnlcdemo00002', masuk: '08:57', nama: 'Rizky Fiveman Sitorus', kelas: 'Hakusan', judul: 'TRY OUT J.TEST D-E VERSI 2', halaman: 'ton4_v2', status: 'Mengerjakan', mulai: '09:01', selesai: '', pelanggaran: 0, pelTerakhir: '', catatan: '', perangkat: 'HP', kamera: t === 2 ? 'mati' : 'ok', denyutDetik: 30, kelasSaya: true },
+    { id: 'jnlcdemo00003', masuk: '08:58', nama: 'Yoshikawa Lidya Dori Sitorus', kelas: 'Hakusan', judul: 'TRY OUT J.TEST D-E VERSI 2', halaman: 'ton4_v2', status: 'Kamera menyala', mulai: '', selesai: '', pelanggaran: 0, pelTerakhir: '', catatan: '', perangkat: 'HP', kamera: 'ok', denyutDetik: 10, kelasSaya: true }
+  ];
+  if (t === 5) s.push({ id: 'jnlcdemo00004', masuk: '09:20', nama: 'Siswa Contoh', kelas: 'Numata', judul: 'TRY OUT JFT BASIC VERSI 1', halaman: 'tojft_v1', status: 'Selesai', mulai: '09:21', selesai: '10:20', pelanggaran: 0, pelTerakhir: '', catatan: '', perangkat: 'Laptop/PC', kamera: 'selesai', denyutDetik: 5, kelasSaya: false });
+  return { ok: true, user: { nama: 'Mode demo', admin: true }, sekarang: new Date().toTimeString().slice(0, 8), siswa: s };
+}
+</script>
+</body>
+</html>

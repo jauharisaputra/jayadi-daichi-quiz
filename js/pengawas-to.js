@@ -1,0 +1,360 @@
+/*
+ * Pengawas Try Out — Jayadi Nihongo Learning Center
+ * Soal Try Out baru bisa dibuka setelah kamera siswa menyala dan tersambung ke ruang video pengawas
+ * (VDO.Ninja: gratis, tanpa akun, video langsung dari siswa ke Sensei, tidak direkam).
+ * Sensei memantau semua siswa di pemantau-to.html (dengan PIN Sensei).
+ *
+ * Cara kerja singkat:
+ *  1. Kotak "Kamera Pengawas" muncul di kotak login ujian. Tombol "Mulai Ujian" terkunci.
+ *  2. Siswa memilih nama, menekan "Nyalakan Kamera", dan mengizinkan kamera di browser.
+ *  3. Video siswa dikirim ke VDO.Ninja (jendela kecil di pojok kiri bawah). Setelah tersambung,
+ *     "Mulai Ujian" terbuka dan server Rapor JNLC mencatat siswa (Sensei mendapat email saat ujian dimulai).
+ *  4. Bila kamera terputus saat ujian, soal ditutup layar "Kamera terputus" sampai tersambung lagi.
+ *     Waktu ujian tetap berjalan.
+ *
+ * Halaman Try Out cukup memuat file ini setelah js/pilih-siswa.js. Tidak ada kode halaman yang diubah.
+ * Untuk mematikan kunci kamera sementara (mis. VDO.Ninja sedang bermasalah), ubah WAJIB menjadi false.
+ */
+(function () {
+  'use strict';
+  var WAJIB = true;
+  var API = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';   // Rapor JNLC
+  var VDO_ORIGIN = 'https://vdo.ninja';
+  var VDO_PASS = 'jnlc-pengawas-to';   // harus sama dengan pemantau-to.html
+  var BATAS_SAMBUNG_MS = 35000;        // batas tunggu kamera tersambung
+  var DENYUT_MS = 45000;               // laporan "masih tersambung" ke server
+
+  if (!WAJIB || window.__pengawasTO) return;
+  var box = document.getElementById('loginBox');
+  if (!box) return;
+  window.__pengawasTO = true;
+
+  var $id = function (x) { return document.getElementById(x); };
+  var inNama = $id('studentName') || $id('nama') || $id('nama-siswa');
+  var inKelas = $id('className') || $id('kelas') || $id('studentClass');
+  var halaman = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '') || 'tryout';
+  var judul = String(document.title || halaman).replace(/\s+/g, ' ').trim().slice(0, 80);
+  var norm = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  var st = {
+    id: '', nama: '', kelas: '', tanpaMic: false,
+    kamera: false, seeding: false, videoMati: false,
+    live: false, ujian: false, selesai: false, pernahLive: false,
+    pel: 0, pelTerakhir: '', putusSejak: 0
+  };
+  var frame = null, wadah = null, tirai = null, timerSambung = null, timerDenyut = null, timerUlang = null;
+
+  /* ---------------- Tampilan ---------------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '#pgw-panel{background:#eef6ff;border:1.5px solid #3b82f6;border-radius:12px;padding:14px 16px;margin:12px 0;text-align:left;font-size:14px;line-height:1.55;color:#0f172a}' +
+    '#pgw-panel b.t{display:block;font-size:15px;margin-bottom:4px}' +
+    '#pgw-panel .kecil{font-size:12.5px;color:#475569;margin-top:4px}' +
+    '#pgw-btn{margin-top:10px;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer}' +
+    '#pgw-btn:disabled{opacity:.6;cursor:wait}' +
+    '#pgw-status{margin-top:8px;font-weight:600}' +
+    '#pgw-status.ok{color:#15803d} #pgw-status.err{color:#b91c1c}' +
+    '.pgw-kunci{opacity:.45 !important;filter:grayscale(1)}' +
+    '#pgw-video{position:fixed;left:10px;bottom:10px;width:168px;height:126px;z-index:2147483000;border-radius:12px;overflow:hidden;' +
+    'background:#0f172a;box-shadow:0 6px 20px rgba(0,0,0,.35);border:2px solid #22c55e}' +
+    '#pgw-video.putus{border-color:#ef4444}' +
+    '#pgw-video iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}' +
+    '#pgw-video span{position:absolute;left:6px;top:4px;font:700 11px/1.4 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:999px;pointer-events:none}' +
+    '#pgw-tirai{position:fixed;inset:0;z-index:2147482999;background:rgba(15,23,42,.92);display:none;align-items:center;justify-content:center;padding:20px}' +
+    '#pgw-tirai .kotak{background:#fff;border-radius:16px;max-width:430px;padding:22px;text-align:center;font:15px/1.6 system-ui,sans-serif;color:#0f172a}' +
+    '#pgw-tirai button{margin-top:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}';
+  document.head.appendChild(css);
+
+  var panel = document.createElement('div');
+  panel.id = 'pgw-panel';
+  panel.innerHTML =
+    '<b class="t">📹 Kamera Pengawas (wajib)</b>' +
+    'Try Out ini diawasi Sensei lewat kamera. Tombol <b>Mulai Ujian</b> terbuka setelah kamera Anda menyala dan tersambung.' +
+    '<ol style="margin:6px 0 0 20px;padding:0">' +
+    '<li>Pilih kelas dan nama Anda.</li>' +
+    '<li>Tekan <b>Nyalakan Kamera</b>, lalu pilih <b>Izinkan</b> saat browser meminta izin kamera dan mikrofon.</li>' +
+    '<li>Tunggu sampai muncul tanda ✅, lalu mulai ujian.</li></ol>' +
+    '<div class="kecil">Wajah Anda tampil langsung ke Sensei selama ujian. Video tidak direkam. Pastikan wajah terlihat jelas dan jangan menutup kamera.</div>' +
+    '<button type="button" id="pgw-btn">📹 Nyalakan Kamera</button>' +
+    '<div id="pgw-status"></div>';
+  var tombolMulai = [].slice.call(box.querySelectorAll('button')).filter(function (b) {
+    return /startExam/.test(b.getAttribute('onclick') || '') || /mulai/i.test(b.textContent || '');
+  })[0] || null;
+  if (tombolMulai && tombolMulai.parentNode) tombolMulai.parentNode.insertBefore(panel, tombolMulai);
+  else box.appendChild(panel);
+  var btn = $id('pgw-btn'), statusEl = $id('pgw-status');
+
+  function status(teks, jenis) {
+    statusEl.className = jenis || '';
+    statusEl.innerHTML = teks;
+  }
+  function kunciMulai(k) {
+    if (!tombolMulai) return;
+    tombolMulai.classList.toggle('pgw-kunci', !!k);
+    tombolMulai.title = k ? 'Nyalakan kamera pengawas dulu' : '';
+  }
+  kunciMulai(true);
+
+  /* ---------------- Server (catatan untuk Pemantau Sensei) ---------------- */
+  function kirim(action, extra) {
+    if (!st.id) return;
+    var body = { action: action, id: st.id, nama: st.nama, kelas: st.kelas, halaman: halaman, judul: judul,
+                 kamera: st.live ? 'ok' : 'mati', tahap: st.selesai ? 'selesai' : st.ujian ? 'ujian' : 'menunggu',
+                 pel: st.pel, pelTerakhir: st.pelTerakhir, perangkat: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Laptop/PC' };
+    if (extra) for (var k in extra) body[k] = extra[k];
+    try {
+      fetch(API, { method: 'POST', body: JSON.stringify(body), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function mulaiDenyut() {
+    clearInterval(timerDenyut);
+    timerDenyut = setInterval(function () {
+      if (st.selesai) { clearInterval(timerDenyut); return; }
+      kirim('pantauDenyut');
+    }, DENYUT_MS);
+  }
+
+  /* ---------------- Kamera & ruang video ---------------- */
+  function idBaru() {
+    var a = 'abcdefghijkmnpqrstuvwxyz23456789', s = '', r = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(r);
+    for (var i = 0; i < r.length; i++) s += a.charAt(r[i] % a.length);
+    return 'jnlc' + s;
+  }
+  function kunciId() { return 'pgw_id_' + halaman + '_' + norm(st.nama); }
+  function ambilId() {
+    // Siswa yang me-refresh halaman di tengah ujian tetap memakai video yang sama di Pemantau.
+    try {
+      var x = JSON.parse(localStorage.getItem(kunciId()) || 'null');
+      if (x && x.id && /^[a-z0-9]{8,24}$/.test(x.id) && Date.now() - x.t < 6 * 3600 * 1000) return x.id;
+    } catch (e) {}
+    var id = idBaru();
+    try { localStorage.setItem(kunciId(), JSON.stringify({ id: id, t: Date.now() })); } catch (e) {}
+    return id;
+  }
+
+  function pesanGagal(e) {
+    var n = (e && e.name) || '';
+    if (n === 'NotAllowedError' || n === 'SecurityError')
+      return '❌ Izin kamera ditolak. Ketuk ikon gembok/kamera di kolom alamat browser, pilih <b>Izinkan</b> untuk kamera dan mikrofon, muat ulang halaman, lalu coba lagi.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError')
+      return '❌ Kamera tidak ditemukan. Pakai HP atau laptop yang punya kamera.';
+    if (n === 'NotReadableError' || n === 'AbortError')
+      return '❌ Kamera sedang dipakai aplikasi lain (Zoom, Meet, WhatsApp, dll). Tutup aplikasi itu, lalu coba lagi.';
+    return '❌ Kamera tidak bisa dibuka (' + esc(n || 'tidak diketahui') + '). Pakai Google Chrome terbaru, lalu coba lagi.';
+  }
+
+  function nyalakan() {
+    var nama = inNama ? inNama.value.trim().replace(/\s+/g, ' ') : '';
+    var kelas = inKelas ? inKelas.value.trim().replace(/\s+/g, ' ') : '';
+    if (!nama) { status('Pilih kelas dan nama Anda dulu, lalu tekan tombol ini lagi.', 'err'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status('❌ Browser ini tidak bisa membuka kamera. Pakai Google Chrome terbaru di HP atau laptop.', 'err');
+      return;
+    }
+    if (st.nama && norm(st.nama) !== norm(nama)) hentikanVideo();   // ganti nama: video lama ditutup
+    st.nama = nama.slice(0, 80); st.kelas = kelas.slice(0, 60);
+    btn.disabled = true;
+    status('Meminta izin kamera… pilih <b>Izinkan</b> di browser.');
+    var gum = function (c) { return navigator.mediaDevices.getUserMedia(c); };
+    gum({ video: true, audio: true }).then(null, function (e) {
+      // Tanpa mikrofon masih boleh, asal kamera ada.
+      if (e && (e.name === 'NotFoundError' || e.name === 'NotReadableError' || e.name === 'OverconstrainedError'))
+        return gum({ video: true }).then(function (s) { st.tanpaMic = true; return s; });
+      throw e;
+    }).then(function (s) {
+      s.getTracks().forEach(function (t) { t.stop(); });   // izin sudah didapat; kamera dibuka ulang oleh ruang video
+      st.id = ambilId();
+      pasangVideo();
+    }, function (e) {
+      btn.disabled = false;
+      status(pesanGagal(e), 'err');
+    });
+  }
+
+  function urlVideo() {
+    var q = [
+      'push=' + encodeURIComponent(st.id),
+      'password=' + encodeURIComponent(VDO_PASS),
+      'label=' + encodeURIComponent((st.nama + (st.kelas ? ' · ' + st.kelas : '')).slice(0, 90)),
+      'webcam', 'autostart', 'q=2', 'fps=15', 'facing=user',
+      'cleanoutput', 'nosettings', 'novideobutton', 'nomicbutton', 'nohangupbutton',
+      'iframetarget=' + encodeURIComponent(location.origin)
+    ];
+    if (st.tanpaMic) q.push('audiodevice=0');
+    return VDO_ORIGIN + '/?' + q.join('&');
+  }
+
+  function pasangVideo() {
+    hentikanFrame();
+    st.kamera = false; st.seeding = false; st.videoMati = false;
+    if (!wadah) {
+      wadah = document.createElement('div');
+      wadah.id = 'pgw-video';
+      wadah.innerHTML = '<span>📹 Diawasi Sensei</span>';
+      document.body.appendChild(wadah);
+    }
+    frame = document.createElement('iframe');
+    frame.setAttribute('allow', 'camera *; microphone *; autoplay; display-capture \'none\'');
+    frame.setAttribute('title', 'Kamera pengawas');
+    frame.src = urlVideo();
+    wadah.insertBefore(frame, wadah.firstChild);
+    status('Menyambungkan kamera ke Sensei…');
+    clearTimeout(timerSambung);
+    timerSambung = setTimeout(function () {
+      if (st.live) return;
+      btn.disabled = false;
+      btn.textContent = '🔄 Coba Lagi';
+      status('❌ Kamera belum tersambung. Periksa internet dan izin kamera, lalu tekan <b>Coba Lagi</b>.', 'err');
+      if (st.ujian && !st.selesai) tampilTirai();
+    }, BATAS_SAMBUNG_MS);
+  }
+
+  function hentikanFrame() {
+    if (frame) {
+      try { frame.contentWindow.postMessage({ close: true }, VDO_ORIGIN); } catch (e) {}
+      var f = frame; frame = null;
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 300);
+    }
+  }
+  function hentikanVideo() {
+    hentikanFrame();
+    if (wadah && wadah.parentNode) wadah.parentNode.removeChild(wadah);
+    wadah = null;
+    st.live = false; st.kamera = false; st.seeding = false;
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== VDO_ORIGIN || !frame || ev.source !== frame.contentWindow) return;
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || typeof d.action !== 'string') return;
+    switch (d.action) {
+      case 'started-camera': st.kamera = true; break;
+      case 'camera-share': st.kamera = d.value !== false; break;
+      case 'seeding-started': st.seeding = true; break;
+      case 'seeding': st.seeding = d.value === true; break;
+      case 'video-mute-state': if (typeof d.value === 'boolean') st.videoMati = d.value; break;
+      case 'hungup': st.seeding = false; st.kamera = false; break;
+      default: return;
+    }
+    periksa();
+  });
+
+  function periksa() {
+    var ok = st.kamera && st.seeding && !st.videoMati;
+    if (ok && !st.live) {
+      st.live = true;
+      clearTimeout(timerSambung); clearTimeout(timerUlang);
+      if (wadah) wadah.classList.remove('putus');
+      btn.disabled = false;
+      btn.textContent = '📹 Sambungkan Ulang Kamera';
+      kunciMulai(false);
+      status('✅ Kamera menyala dan tersambung ke Sensei. Silakan mulai ujian.', 'ok');
+      sembunyikanTirai();
+      if (!st.pernahLive) { st.pernahLive = true; kirim('pantauMasuk'); mulaiDenyut(); }
+      else kirim('pantauDenyut');
+    } else if (!ok && st.live) {
+      st.live = false;
+      if (wadah) wadah.classList.add('putus');
+      if (st.selesai) return;
+      kunciMulai(true);
+      status('❌ Kamera terputus. Tekan <b>Sambungkan Ulang Kamera</b>.', 'err');
+      kirim('pantauDenyut');
+      if (st.ujian) {
+        tampilTirai();
+        // coba sambung ulang otomatis bila belum pulih dalam 8 detik
+        clearTimeout(timerUlang);
+        timerUlang = setTimeout(function () { if (!st.live && !st.selesai) pasangVideo(); }, 8000);
+      }
+    }
+  }
+
+  function tampilTirai() {
+    if (!tirai) {
+      tirai = document.createElement('div');
+      tirai.id = 'pgw-tirai';
+      tirai.innerHTML = '<div class="kotak"><b style="font-size:18px">📹 Kamera terputus</b><br>' +
+        'Soal dikunci sampai kamera Anda tersambung lagi ke Sensei. <b>Waktu ujian tetap berjalan.</b><br>' +
+        'Pastikan internet menyala dan kamera tidak dipakai aplikasi lain.' +
+        '<br><button type="button" id="pgw-ulang">🔄 Sambungkan Ulang</button><div id="pgw-tirai-st" style="margin-top:8px;font-size:13px;color:#475569"></div></div>';
+      document.body.appendChild(tirai);
+      $id('pgw-ulang').onclick = function () {
+        $id('pgw-tirai-st').textContent = 'Menyambungkan…';
+        pasangVideo();
+      };
+    }
+    tirai.style.display = 'flex';
+  }
+  function sembunyikanTirai() { if (tirai) tirai.style.display = 'none'; }
+
+  btn.onclick = function () { if (st.live && frame) { pasangVideo(); return; } nyalakan(); };
+
+  /* ---------------- Kunci "Mulai Ujian" ---------------- */
+  // Fungsi halaman (startExam, finishExam/submitExam, pelanggaran/acStrike) dibungkus tanpa mengubah isinya.
+  function bungkus(nama, sebelum, sesudah) {
+    var asli = window[nama];
+    if (typeof asli !== 'function') return;
+    window[nama] = function () {
+      if (sebelum && sebelum.apply(this, arguments) === false) return;
+      var r = asli.apply(this, arguments);
+      if (sesudah) sesudah.apply(this, arguments);
+      return r;
+    };
+  }
+
+  function namaCocok() {
+    var n = inNama ? inNama.value.trim().replace(/\s+/g, ' ') : '';
+    return !n || norm(n) === norm(st.nama);
+  }
+
+  bungkus('startExam', function () {
+    if (!st.live) {
+      status('Nyalakan kamera pengawas dulu. Tombol <b>Mulai Ujian</b> terbuka setelah tanda ✅ muncul.', 'err');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    if (!namaCocok()) {
+      hentikanVideo(); kunciMulai(true);
+      btn.textContent = '📹 Nyalakan Kamera';
+      status('Nama berubah. Tekan <b>Nyalakan Kamera</b> lagi untuk nama yang baru.', 'err');
+      return false;
+    }
+  }, function () {
+    // Ujian benar-benar dimulai bila kotak login sudah tersembunyi
+    var cek = function () {
+      var tampil = box.offsetParent !== null && getComputedStyle(box).display !== 'none';
+      if (!tampil && !st.ujian) { st.ujian = true; kirim('pantauMulai'); }
+    };
+    setTimeout(cek, 600); setTimeout(cek, 3000);
+  });
+
+  function selesai() {
+    if (st.selesai || !st.id) return;
+    st.selesai = true;
+    sembunyikanTirai();
+    clearInterval(timerDenyut); clearTimeout(timerUlang); clearTimeout(timerSambung);
+    kirim('pantauSelesai');
+    try { localStorage.removeItem(kunciId()); } catch (e) {}
+    // beri waktu Sensei melihat siswa menutup ujian, lalu matikan kamera
+    setTimeout(hentikanVideo, 20000);
+  }
+  bungkus('finishExam', null, function () { if (st.ujian || st.live) selesai(); });
+  bungkus('submitExam', null, function () { if (st.ujian || st.live) selesai(); });
+
+  var pelWaktu = 0;
+  function catatPelanggaran(jenis) {
+    if (!st.ujian || st.selesai) return;
+    if (Date.now() - pelWaktu < 3000) return;   // blur + pindah tab sering terjadi bersamaan
+    pelWaktu = Date.now();
+    st.pel++;
+    st.pelTerakhir = String(jenis || '').slice(0, 80);
+    kirim('pantauDenyut');
+  }
+  bungkus('pelanggaran', function (j) { catatPelanggaran(j); });
+  bungkus('acStrike', function (j) { catatPelanggaran(j); });
+
+  window.addEventListener('pagehide', function () {
+    if (st.id && !st.selesai) kirim('pantauDenyut', { kamera: 'mati', catatan: 'Halaman ditutup / dimuat ulang' });
+  });
+})();
