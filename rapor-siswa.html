@@ -196,6 +196,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><button class="btn ghost" id="t-ujian-btn" disabled>📝 Pendaftaran Ujian</button></div>
         <div><button class="btn ghost" id="t-to-btn" disabled>📅 Jadwal TO N4</button></div>
         <div><button class="btn ghost" id="t-cuti-btn" disabled>🗓️ Surat Cuti</button></div>
+        <div><button class="btn ghost" id="t-pgw-btn" title="Video langsung siswa yang sedang Try Out atau Fukushuu">📹 Pemantau Ujian</button></div>
       </div>
       <div class="nisbox" id="t-nis" style="display:none"></div>
       <div class="pantau" id="t-ujian" style="display:none"></div>
@@ -664,6 +665,12 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   muatTanpaNis();
 });
 $('#t-pin').addEventListener('keydown', e => e.key === 'Enter' && $('#t-login').click());
+// Pemantau Ujian (video langsung Try Out & Fukushuu) dibuka di tab baru; PIN yang sudah dipakai masuk ikut terbawa.
+$('#t-pgw-btn').onclick = () => {
+  try { if (PIN) sessionStorage.setItem('pgw_pin', PIN); } catch (e) {}
+  const w = window.open('pemantau-to.html', '_blank');
+  if (!w) location.href = 'pemantau-to.html';
+};
 $('#t-level').onchange = () => { $('#t-nis').style.display = 'none'; $('#t-pantau').style.display = 'none'; $('#t-pantau-btn').disabled = true; $('#t-kelas').disabled = true; $('#t-load').disabled = true; $('#t-kelas').innerHTML = '<option>— masuk dulu —</option>'; $('#t-list').classList.remove('show'); };
 $('#t-load').onclick = () => busy($('#t-load'), async () => {
   const d = await api({ action: 'class', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
