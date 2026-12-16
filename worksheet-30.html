@@ -1,9 +1,9 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Worksheet 30 · JNLC</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#16334b;font:16px/1.6 system-ui,sans-serif}main{margin:auto;max-width:850px;padding:18px}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#046f69;text-decoration:none;font-weight:650}article,section{border-radius:20px;padding:clamp(16px,4vw,32px);background:white;margin:18px 0;box-shadow:0 4px 18px #1232}article{background:linear-gradient(120deg,#103653,#096862);color:white;position:relative;overflow:hidden}article:after{content:'30';position:absolute;font:bold 165px/1 Georgia;right:-6px;bottom:-25px;color:#ffffff12;pointer-events:none}small{font-weight:650;letter-spacing:.06em}h1,h2,p{margin:6px 0 12px;line-height:1.45}h1{font-size:clamp(25px,5vw,38px)}button,input,textarea,select{font:inherit;padding:11px 14px;border-radius:11px;border:1px solid #b9cbd3;background:white;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{border-color:teal}button:disabled{opacity:.55;cursor:default}.primary,button[aria-pressed=true]{background:#046d65;color:white;border-color:#046d65}textarea,input,progress{width:100%;accent-color:#09877b}progress{display:block;height:10px;margin:12px 0}label{display:block;margin-bottom:14px}fieldset{border:0;border-top:1px solid #dde6ec;padding:18px 0;margin:0;min-width:0}b{color:#08766b}fieldset button{margin:4px 6px 4px 0}fieldset p,aside{font-size:18px;line-height:1.9}aside{background:#eaf6f4;padding:15px;border-left:4px solid #148477;white-space:pre-line;margin-bottom:18px}#msg{color:#a53723}#saved{font-size:14px}select{width:min(100%,360px)}[hidden]{display:none}
-#roster .ps-wrap{max-width:none;margin:12px 0}#roster .ps-note{display:none}#roster select{font-size:16px;max-width:100%}#roster label{font-size:16px;font-weight:500}#switchMode{margin:4px 0 14px;padding:5px 0;border:0;color:#046d65;text-decoration:underline;font-size:15px}#roster{min-width:0;overflow:hidden}#roster select{min-width:0}#rosterMsg{font-size:14px;color:#516678}ruby{ruby-position:over}rt{font-size:.59em;color:#047167}body.plain rt{display:none}fieldset button[aria-pressed=true] rt{color:white}aside,fieldset p,fieldset button{line-height:2.2}#furi{font-size:14px;padding:7px 10px}</style><main><header><a href="./">← JNLC</a><a href="bahan-ajar-30.html" target="_blank" rel="noopener">Bahan Ajar ↗</a></header>
+#roster .ps-wrap{max-width:none;margin:12px 0}#roster .ps-note{display:none}#roster select{font-size:16px;max-width:100%}#roster label{font-size:16px;font-weight:500}#switchMode{margin:4px 0 14px;padding:5px 0;border:0;color:#046d65;text-decoration:underline;font-size:15px}#roster{min-width:0;overflow:hidden}#roster select{min-width:0}#rosterMsg{font-size:14px;color:#516678}ruby{ruby-position:over}rt{font-size:.59em;color:#047167}body.plain rt{display:none}fieldset button[aria-pressed=true] rt{color:white}aside,fieldset p,fieldset button{line-height:2.2}#furi{font-size:14px;padding:7px 10px}#result{overflow-wrap:anywhere}#result h3{border-top:1px solid #ccdeda;padding-top:1em;color:#05665c}#result blockquote{margin:0;padding:12px 16px;border-left:4px solid #168579;background:#eef8f6;white-space:pre-wrap}</style><main><header><a href="./">← JNLC</a><a href="bahan-ajar-30.html" target="_blank" rel="noopener">Bahan Ajar ↗</a></header>
 <article><small>DAICHI 2　 /　 N4　 /　 第30課</small><h1>Ajakan, niat, dan tujuan</h1>Worksheet 30　·　45 soal　·　Tanpa batas waktu</article>
-<section id="gate"><h2>Tugas harian</h2><p>40 soal × 2 poin. Sensei menilai 4 jawaban singkat × 3 poin dan 1 karangan × 8 poin. Satu pengumpulan per siswa.</p>
+<section id="gate"><h2>Tugas harian</h2><p>40 soal × 2 poin. ChatGPT mengoreksi uraian setiap jam. Ada 4 jawaban singkat × 3 poin dan 1 karangan × 8 poin. Satu pengumpulan per siswa.</p>
 <form id="login" hidden><div id="roster"><input type="hidden" id="studentName"><input type="hidden" id="studentClass"></div>
 <label id="manual" hidden>NIS<input id="nis" disabled maxlength="40" autocomplete="username"></label>
 <div id="rosterMsg" role="status">Pilih kelas dan nama. Siswa Numata memakai kode rapor N5 Numata.</div>
@@ -124,7 +124,18 @@ async function request(action){
  $('msg').textContent='';$('kode').value='';$('gate').hidden=true;$('exit').hidden=false;
  if(r.done){
  $('work').hidden=true;$('result').hidden=false;
- $('result').textContent='Tugas sudah terkirim. Skor otomatis '+r.auto+'/80. '+(r.final==null?'Menunggu koreksi Sensei (20 poin). Masuk lagi untuk cek nilai.':'Nilai tugas harian '+r.final+'/100.');
+ const panel=$('result');
+ panel.replaceChildren();
+ const line=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;panel.append(node)};
+ line('h2',r.final==null?'Tugas sudah terkirim':'Nilai tugas harian · '+r.final+'/100');
+ line('p','Soal 1–40 · '+r.auto+'/80'+(r.final==null?'':'   ·   Uraian '+(r.final-r.auto)+'/20'));
+ if(r.final==null)line('p','ChatGPT memeriksa tugas baru setiap jam. Keluar lalu pilih Mulai / cek nilai lagi setelah koreksi selesai.');
+ else if(Array.isArray(r.review))r.review.slice(0,5).forEach(({score,answer,feedback},i)=>{
+ line('h3','Soal '+(41+i)+' · '+score+'/'+(i===4?8:3));
+ line('p',parts[10][2][i]);
+ if(answer)line('blockquote',answer);
+ if(feedback)line('p','Catatan ChatGPT · '+feedback);
+ });
  user={};try{sessionStorage.removeItem(key)}catch{}scrollTo(0,0)
  }else{
  try{let d=JSON.parse(sessionStorage.getItem(key));if(Array.isArray(d)&&d.length===45&&d.every(x=>typeof x==='string'))answers=d}catch{}
