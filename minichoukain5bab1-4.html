@@ -282,8 +282,13 @@
         document.getElementById('quizForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
-            const studentName = document.getElementById('studentName').value;
-            const studentClass = document.getElementById('studentClass').value;
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentClass = document.getElementById('studentClass').value.trim();
+            if (!studentName || !studentClass) {
+                alert('Pilih kelas dan nama Anda dulu di bagian Data Siswa (paling atas).');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
             const formData = new FormData(this);
             let correctAnswersCount = 0;
             let qIdx = 0;
