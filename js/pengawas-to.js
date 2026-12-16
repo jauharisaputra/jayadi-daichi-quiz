@@ -70,7 +70,7 @@
   panel.id = 'pgw-panel';
   panel.innerHTML =
     '<b class="t">📹 Kamera Pengawas (wajib)</b>' +
-    'Try Out ini diawasi Sensei lewat kamera. Tombol <b>Mulai Ujian</b> terbuka setelah kamera Anda menyala dan tersambung.' +
+    'Ujian ini diawasi Sensei lewat kamera. Tombol <b>Mulai Ujian</b> terbuka setelah kamera Anda menyala dan tersambung.' +
     '<ol style="margin:6px 0 0 20px;padding:0">' +
     '<li>Pilih kelas dan nama Anda.</li>' +
     '<li>Tekan <b>Nyalakan Kamera</b>, lalu pilih <b>Izinkan</b> saat browser meminta izin kamera dan mikrofon.</li>' +
@@ -148,6 +148,8 @@
   function nyalakan() {
     var nama = inNama ? inNama.value.trim().replace(/\s+/g, ' ') : '';
     var kelas = inKelas ? inKelas.value.trim().replace(/\s+/g, ' ') : '';
+    // Halaman tanpa kolom kelas (mis. Fukushuu): ambil dari pilihan kelas di js/pilih-siswa.js
+    if (!kelas && $id('psKelas')) kelas = String($id('psKelas').value || '').trim().replace(/\s+/g, ' ');
     if (!nama) { status('Pilih kelas dan nama Anda dulu, lalu tekan tombol ini lagi.', 'err'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       status('❌ Browser ini tidak bisa membuka kamera. Pakai Google Chrome terbaru di HP atau laptop.', 'err');
@@ -289,6 +291,29 @@
   function sembunyikanTirai() { if (tirai) tirai.style.display = 'none'; }
 
   btn.onclick = function () { if (st.live && frame) { pasangVideo(); return; } nyalakan(); };
+
+  /* ---------------- Kamera milik halaman sendiri ---------------- */
+  // Beberapa halaman (mis. Fukushuu Bab 1-4, 35-38, 39-42) membuka kamera sendiri untuk foto acak.
+  // Di sebagian HP kamera tidak bisa dibuka dua kali sekaligus, sehingga halaman menolak ujian.
+  // Bila kamera pengawas sudah menyala, kegagalan itu diganti video kosong agar ujian tetap bisa dimulai;
+  // Sensei tetap melihat wajah siswa di Pemantau.
+  (function () {
+    var md = navigator.mediaDevices;
+    if (!md || typeof md.getUserMedia !== 'function') return;
+    var asli = md.getUserMedia.bind(md);
+    md.getUserMedia = function (c) {
+      return asli(c).catch(function (err) {
+        if (!st.live) throw err;
+        try {
+          var cv = document.createElement('canvas'); cv.width = 320; cv.height = 240;
+          var g = cv.getContext('2d'); g.fillStyle = '#111827'; g.fillRect(0, 0, 320, 240);
+          g.fillStyle = '#fff'; g.font = '14px sans-serif'; g.fillText('Kamera dipakai pengawas Sensei', 40, 125);
+          if (cv.captureStream) return cv.captureStream(1);
+        } catch (e) {}
+        throw err;
+      });
+    };
+  })();
 
   /* ---------------- Kunci "Mulai Ujian" ---------------- */
   // Fungsi halaman (startExam, finishExam/submitExam, pelanggaran/acStrike) dibungkus tanpa mengubah isinya.
