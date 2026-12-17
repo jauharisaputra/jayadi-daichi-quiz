@@ -23,12 +23,15 @@ aside{padding:15px}#part{font-weight:700;color:#006c64}#bodyQ{font-size:clamp(20
 .choice b:first-child{font:700 17px system-ui;color:#48617a}.right{border-color:#00826c;background:#e1faf1;color:#005945}
 #key{color:#006659;font-weight:750}audio{width:100%}#controls{position:sticky;bottom:0;background:white;padding:12px 0}main{padding-bottom:30px}
 [hidden]{display:none!important}@media(max-width:760px){#workspace{display:block}#grid{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}#controls button{font-size:14px;padding:8px}.row{gap:6px}}
+#bodyQ table{border-collapse:collapse;width:100%;white-space:normal;font-size:.92em;overflow-wrap:normal}
+#bodyQ td,#bodyQ th{border:1px solid #aabac9;padding:8px;vertical-align:top}
+#bodyQ th{background:#dfebf4}#bodyQ .choice>div{min-width:0;overflow:auto}
 </style>
 <header><div><a href="index.html">JNLC</a><span class="push">Ruang Sensei</span><span id="who"></span><button hidden id="exit">Keluar</button></div></header>
 <main>
-<h1>Mode Pembahasan TO</h1>
+<h1 id="heading">Mode Pembahasan TO</h1>
 <form id="login">
-<strong>J.TEST F-G (N5) · D-E (N4) · JFT Basic</strong>
+<strong id="subject">J.TEST F-G (N5) · D-E (N4) · JFT Basic</strong>
 <p>Gunakan PIN Rapor Sensei. Setelah ujian selesai, bagikan layar ini kepada siswa untuk membahas soal bersama.</p>
 <label>PIN Sensei<input id="pin" type="password" required inputmode="numeric" autocomplete="off"></label>
 <button class="primary" id="enter">Masuk</button>
@@ -37,7 +40,7 @@ aside{padding:15px}#part{font-weight:700;color:#006c64}#bodyQ{font-size:clamp(20
 <section hidden id="picker">
 <div class="row"><strong class="push">Ujian kelas</strong><button id="refresh">Perbarui</button></div>
 <p>Hanya sesi yang tercatat di <a href="pemantau-to.html">Pemantau Ujian</a> yang muncul. Pastikan semua peserta sudah selesai sebelum berbagi layar.</p>
-<div class="row"><label>Kelas<select id="group"></select></label><label>Paket ujian<select id="exam"></select></label></div>
+<div class="row"><label>Kelas<select id="group"></select></label><label><span id="packageLabel">Paket ujian</span><select id="exam"></select></label></div>
 <p id="status"></p><button class="primary" id="start">Mulai pembahasan</button>
 </section>
 <div hidden id="review">
@@ -97,7 +100,32 @@ function readData(source,name){
  }
  return value();
 }
+// Nama berkas mengikuti menu Fukushuu N5 dan N4 di beranda.
+const fukuMode=new URL(location.href).searchParams.get('mode')==='fukushuu';
+const chapters=new Map([
+ ['fukushuu-1-4','Fukushuu N5 · Bab 1–4'],
+ ['fukushuu-5-8','Fukushuu N5 · Bab 5–8'],
+ ['fukushuu-9-12','Fukushuu N5 · Bab 9–12'],
+ ['fukushuu-13-16','Fukushuu N5 · Bab 13–16'],
+ ['fukushuu-17-20','Fukushuu N5 · Bab 17–20'],
+ ['fukushuu-21-22','Fukushuu N5 · Bab 21–22'],
+ ['fukushuubab23-26','Fukushuu N4 · Bab 23–26'],
+ ['fukushuubab27-30','Fukushuu N4 · Bab 27–30'],
+ ['fukushuubab31-34','Fukushuu N4 · Bab 31–34'],
+ ['fukushuubab35-38','Fukushuu N4 · Bab 35–38'],
+ ['fukushuubab39-42','Fukushuu N4 · Bab 39–42']
+]);
 function parseExam(src,id){
+ if(chapters.has(id)){
+  let reading='';
+  return readData(src,'questions').map((q,i)=>{
+   // Bacaan Bab 13–16 berakhir di soal 36. Nomor 37 mulai susun kata.
+   if(id==='fukushuu-13-16'&&i===36)reading='';
+   reading=q.passage||q.instruction||reading;
+   return {...q,section:q.section||'Fukushuu',passage:reading,text:q.fullText||q.text,
+    answer:Array.isArray(q.answer)?q.answer[0]:q.answer};
+  });
+ }
  const fg=id.includes('n5'),jft=id.startsWith('tojft');
  if(id.startsWith('choukai')){
   const key=readData(src,'answerKey'),audio=src.match(/<source\s+src="([^"]+)"/i)?.[1];
@@ -119,7 +147,14 @@ function parseExam(src,id){
 }
 const $=id=>document.getElementById(id);
 const kinds={ton5v:'J.TEST F-G (N5)',ton4_v:'J.TEST D-E (N4)',tojft_v:'JFT Basic',choukain5v:'Choukai F-G (N5)',choukain4v:'Choukai D-E (N4)'};
+if(fukuMode){
+ document.title='Pembahasan Fukushuu · JNLC';
+ $('heading').textContent='Mode Pembahasan Fukushuu';
+ $('subject').textContent='N5 · Bab 1–22 dan N4 · Bab 23–42';
+ $('packageLabel').textContent='Paket Fukushuu';
+}
 function label(id){
+ if(fukuMode)return chapters.get(id)||'';
  const m=/^(ton5v|ton4_v|tojft_v|choukain[45]v)([1-9]|1[01])$/.exec(id);
  return m?kinds[m[1]]+' · Versi '+m[2]:'';
 }
@@ -156,10 +191,10 @@ async function roster(){
 function updateStatus(){
  const v=groups.get($('group').value)?.get($('exam').value);
  $('start').disabled=!v||v.total!==v.done;
- $('status').textContent=v?v.done+' dari '+v.total+' peserta terpantau selesai.'+(v.total===v.done?'':' Tunggu peserta lain, lalu tekan Perbarui.'):'Belum ada sesi TO untuk kelas Anda di Pemantau Ujian.';
+ $('status').textContent=v?v.done+' dari '+v.total+' peserta terpantau selesai.'+(v.total===v.done?'':' Tunggu peserta lain, lalu tekan Perbarui.'):'Belum ada sesi '+(fukuMode?'Fukushuu':'TO')+' untuk kelas Anda di Pemantau Ujian.';
 }
 function packages(preferred){
- const ids=[...(groups.get($('group').value)?.keys()||[])].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+ const ids=[...(groups.get($('group').value)?.keys()||[])].sort((a,b)=>label(a).localeCompare(label(b),'id',{numeric:true}));
  $('exam').replaceChildren(...ids.map(id=>new Option(label(id),id)));
  if(ids.includes(preferred))$('exam').value=preferred;
  updateStatus();
@@ -216,6 +251,7 @@ function rich(parent,text,css=''){
    if(!/^(B|I|EM|STRONG|RUBY|RT|RP|U|BR|P|DIV|SPAN|H[1-6]|IMG|TABLE|TR|TD|TH|TBODY|PRE|UL|LI|OL)$/.test(el.tagName)){copy(el,to);continue}
    const x=document.createElement(el.localName);
    if(el.tagName==='IMG'){x.src=localURL(el.getAttribute('src'));x.alt='Gambar soal'}
+   if(el.tagName==='TD'||el.tagName==='TH'){x.colSpan=el.colSpan;x.rowSpan=el.rowSpan}
    copy(el,x);to.append(x);
   }
  }
@@ -225,7 +261,7 @@ function render(i){
  if(!session||!questions[i])return;
  pos=i;const q=questions[i],root=$('bodyQ'),m=$('media');
  root.replaceChildren();$('key').textContent='';$('show').textContent='Tampilkan kunci';
- $('part').textContent='Soal '+(i+1)+' / '+questions.length+'  ·  '+q.section;
+ $('part').textContent='Soal '+(i+1)+' / '+questions.length+(q.section==='Fukushuu'?'':'  ·  '+q.section);
  $('prev').disabled=i===0;$('next').disabled=i===questions.length-1;
  [...$('grid').children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
  const audio=m.querySelector('audio');
