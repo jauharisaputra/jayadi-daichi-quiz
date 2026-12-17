@@ -1,7 +1,7 @@
 <!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kaiwa · JNLC</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#17334a;font:16px/1.55 system-ui}main{width:min(960px,94%);margin:auto;padding:24px 0}nav,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between}a,b{color:#076963}section,details{background:white;border:1px solid #dae4ea;border-radius:18px;padding:clamp(14px,3vw,26px);margin:16px 0}h1,h2,p{margin:4px 0 12px}h1{font-size:32px}button,input,select{font:inherit;max-width:100%;padding:10px;border-radius:10px;border:1px solid #bdcfd5;background:white;color:inherit}button,summary,select{cursor:pointer;font-weight:650}button{background:#096962;color:white;border:0;padding-inline:16px}button.alt{background:#e7f3f0;color:#075f58}label{display:block;min-width:0}label select{display:block;width:100%}.flex>label{flex:1 1 170px}fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}summary{color:#08645d}.line{margin:12px 0;padding:13px 18px;background:#ebf6f3;border-radius:3px 17px 17px;width:91%;overflow-wrap:anywhere}.other{margin-left:auto;background:#edf0fc;border-radius:17px 3px 17px 17px}.other b{color:#494c96}.jp{font-size:clamp(21px,3vw,29px);line-height:1.75}small{color:#496076}#people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:14px 0}input[type=checkbox]{accent-color:#08665d;width:18px;height:18px}#msg{position:sticky;bottom:8px;background:#17334a;color:white;padding:12px;border-radius:12px}#msg:empty,[hidden],.stage .private{display:none}#marks label{margin-bottom:12px}#marks input{width:105px;margin:5px}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #dae4ea;text-align:left}body.stage .jp{font-size:clamp(24px,4vw,36px)}
-</style>
+#voice{border-top:4px solid #08756b}#voice details{padding:12px}#voice button:disabled{opacity:.55}#voice .turn{border-top:1px solid #dfe7e5;padding:15px 0;overflow-wrap:anywhere}#voice .jp{margin:7px 0;font-size:22px}#voice mark{background:#ffe3aa;border-radius:3px}#feedback:not(:empty){position:sticky;bottom:8px;background:#17405b;color:white;padding:12px;border-radius:10px}#voice .scorecard{background:#e7f5ef;border-radius:14px;padding:16px;margin:12px 0}#voice button{margin:4px 0}#voice input[readonly]{width:100%}#voice small{display:block}#voice .activeMic{background:#a83042}body.studentVoice #teacher,body.studentVoice #cast,body.studentVoice #screen,body.studentVoice #grade{display:none}</style>
 <main><nav><a href="index.html">← JNLC</a><a href="rapor-siswa.html">Rapor Saya</a></nav>
 <fieldset id=box><section><b>会話　 /　 DAICHI</b><h1>Kaiwa</h1>
 <div class=flex><label>Level<select id=lv><option>N5</option><option>N4</option></select></label><label>Kelompok bab<select id=unit></select></label><label>Naskah<select id=scene></select></label></div>
@@ -10,8 +10,25 @@
 <p>Gunakan PIN Rapor Sensei. Centang siswa yang hadir hari ini. Pilihan ini hanya untuk sesi Kaiwa.</p>
 <div class=flex id=login><input type=password placeholder="PIN Sensei" aria-label="PIN Sensei" autocomplete=off id=pin><button id=enter>Masuk</button></div>
 <div hidden id=room><label>Kelas<select id=group></select></label><div id=people></div><div class=flex><button id=all>Semua hadir</button><button id=none class=alt>Kosongkan</button><button id=exit class=alt>Keluar</button></div></div></details>
+<section class=private hidden id=voice>
+<div class=flex style="justify-content:space-between"><b>発話練習　·　N4　 /　27–30</b><small id=voiceType></small></div>
+<h2>Latihan suara</h2>
+<div id=links hidden><p>Bagikan tautan secara pribadi kepada masing-masing pemeran. Tautan sekali kirim berlaku maksimal 60 menit. Pastikan pengirimnya benar sebelum menerima nilai.</p>
+<div class=flex><button id=issue>Buat tautan siswa</button><button class=alt id=check>Cek hasil siswa</button></div><div id=inbox></div></div>
+<div id=practice><small>Sensei dapat membuat tautan setelah memilih kedua pemeran di bawah.</small>
+<p>Pilih peran dan baca empat giliran satu per satu. Sapaan nama di awal tidak dinilai. Gunakan tempat tenang dan hentikan mikrofon Zoom jika berbenturan.</p>
+<div class=flex><label>Peran saya<select id=myRole><option value="0">A</option><option value="1">B</option></select></label><span id=count></span></div>
+<p><small>Dengan menekan Mulai bicara, Anda mengizinkan browser memproses suara, mungkin melalui server penyedianya. JNLC tidak menyimpan audio. Hanya transkrip dan data waktu yang dikirim ke Sensei jika Anda menekan Kirim.</small></p>
+<label><input checked type=checkbox id=meter> Ukur jeda dan tempo di perangkat</label>
+<div id=voiceLines></div>
+<div id=feedback role=status></div><div id=results></div>
+<button id=sendVoice hidden>Kirim ke Sensei</button>
+</div>
+<details><summary>Cara membaca skor</summary>
+<p>Estimasi latihan ini membandingkan bacaan kana dengan transkrip. Ketepatan 40% memperhitungkan perubahan dan tambahan bunyi tertulis. Kelengkapan 25% mengukur bagian yang cocok. Kelancaran 20% memakai jeda hening lebih dari 0,8 detik. Tempo 15% memakai rentang latihan 3–7 mora per detik.</p>
+<p>Bila kurang dari separuh bacaan cocok, poin jeda dan tempo dikurangi secara proporsional. Jika pengukur suara tidak tersedia, dua komponen teks dihitung ulang menjadi 100%. Pengucapan, aksen dan intonasi tetap perlu didengar Sensei. Kesalahan pengenalan suara dapat mengubah skor.</p></details></section>
 <section><div id=cast class=private hidden><div class=flex><label>Peran A<select id=first></select></label><label id=secondLabel>Peran B<select id=second></select></label></div><p></p>
-<div class=flex><button id=swap class=alt>Tukar A ↔ B</button><button id=next>Giliran berikutnya</button></div></div>
+<div class=flex><button id=swap class=alt>Tukar A ↔ B</button><button id=next>Giliran berikutnya</button><button id=jumpVoice hidden class=alt>Penilaian suara ↑</button></div></div>
 <div class=flex style="justify-content:space-between;margin-top:14px"><small id=hint></small><button class=alt id=screen>Mode tampil</button></div>
 <h2 id=topic></h2><div id=script></div>
 <small>Adaptasi latihan role-play Akademik Progres. Gunakan contoh sebagai panduan dan sesuaikan cerita dengan pengalaman sendiri.</small></section>
@@ -39,6 +56,7 @@ function render(){
  lines.forEach((line,j)=>{let i=solo()?0:j%2,e=node('div','','line'+(i?' other':'')),jp=node('div',line.replace(/[@%]/g,m=>names[m==='@'?i:1-i]),'jp');jp.lang='ja';e.append(node('b',ids[i]?'AB'[i]+'　'+names[i]:'Peran '+'AB'[i]),jp);$('script').append(e)});
  $('grade').hidden=!ids.every(Boolean)||new Set(ids).size!==ids.length;
  if(!$('grade').hidden)ids.forEach((n,i)=>{let s=find(n),l=node('label','AB'[i]+' · '+s.name),input=document.createElement('input');Object.assign(input,{type:'number',min:0,max:100,step:'0.01',placeholder:'0–100'});l.append(input,node('small','Tersimpan: '+(score(s)?.score??'—')));$('marks').append(l)})
+ voiceReset()
 }
 function recap(){
  $('report').hidden=!students.length;$('cap').textContent='Rekap '+level()+' · '+students.filter(score).length+' dari '+students.length+' sudah dinilai untuk bab ini';
@@ -48,7 +66,7 @@ function recap(){
 function attendance(){
  $('people').replaceChildren();students.forEach(s=>{let l=node('label',''),c=document.createElement('input');c.type='checkbox';c.checked=present.has(s.nis);c.onchange=()=>{if(!discard()){c.checked=!c.checked;return}c.checked?present.add(s.nis):present.delete(s.nis);roles()};l.append(c,document.createTextNode(s.name+' · '+s.nis));$('people').append(l)});$('cast').hidden=!students.length;roles();recap()
 }
-function discard(){return !dirty()||confirm('Buang nilai yang belum tersimpan?')}
+function discard(){return ((!dirty()&&(sent||!attempts.some(Boolean)))||confirm('Buang hasil latihan atau nilai yang belum disimpan?'))}
 async function request(mode,data,done){
  if(busy)return;busy=$('box').disabled=true;say('Memproses…');
  try{const res=await fetch(api,{method:'POST',body:JSON.stringify({action:'kaiwaWeb',pin,level:level(),unit:unit(),group:v('group'),mode,...data})});const r=await res.json();if(!r.ok)throw Error(r.error||'Layanan Kaiwa belum tersedia.');say('');done(r)}
@@ -66,15 +84,199 @@ for(let id of ['first','second'])change(id,()=>{if(!solo()&&v('first')===v('seco
 for(let id of ['all','none'])$(id).onclick=()=>{if(discard()){present=new Set(id==='all'?students.map(s=>s.nis):[]);attendance()}};
 $('swap').onclick=()=>{if(discard())roles(pair().reverse())};
 $('next').onclick=()=>{if(!discard())return;const count=solo()?1:2,list=active();if(list.length<count)return say('Pilih minimal '+count+' siswa yang hadir.');round.push(...pair().filter(Boolean));if(list.every(s=>round.includes(s.nis)))round=[];let rank=s=>2*Number(round.includes(s.nis))+Number(!!score(s));let ids=list.sort((a,b)=>rank(a)-rank(b)).slice(0,count).map(s=>s.nis);roles(ids);say('')};
-$('screen').onclick=()=>{let on=document.body.classList.toggle('stage');$('screen').textContent=on?'Tutup mode tampil':'Mode tampil';say('');$('screen').scrollIntoView({block:'start'})};
+$('screen').onclick=()=>{if(recording)return say('Selesaikan latihan suara dahulu.');let on=document.body.classList.toggle('stage');$('screen').textContent=on?'Tutup mode tampil':'Mode tampil';say('');$('screen').scrollIntoView({block:'start'})};
 $('save').onclick=()=>{const ids=pair(),marks=[];for(const [i,e] of [...$('marks').querySelectorAll('input')].entries()){if(!e.reportValidity())return;if(e.value!=='')marks.push({nis:ids[i],score:e.valueAsNumber,rev:score(find(ids[i]))?.rev||0})}
  if(!marks.length)return say('Isi minimal satu nilai.');
  if(!confirm('Simpan Bab '+v('unit')+'?\n'+marks.map(m=>find(m.nis).name+' · '+(m.rev?score(find(m.nis)).score+' → ':'')+m.score).join('\n')))return;
  request('save',{scene:+v('scene'),pair:ids,marks},r=>{students=r.students;attendance();say('Tersimpan · '+marks.map(m=>find(m.nis).name).join(', '))})};
-window.onbeforeunload=e=>{if(dirty()||busy){e.preventDefault();e.returnValue=true}};
+window.onbeforeunload=e=>{if(dirty()||busy||posting||recording||(!sent&&attempts.some(Boolean))){e.preventDefault();e.returnValue=true}};
+
+// Penilaian baca N4. Padanan kana khusus kedua naskah Bab 27–30.
+const readings=Object.entries({
+ '日本語':'にほんご','日本':'にほん','目的':'もくてき','教':'おし','介護':'かいご','現場':'げんば','働':'はたら','将来':'しょうらい','国':'くに','思':'おも','何です':'なんです','何':'なに','準備':'じゅんび','勉強':'べんきょう','毎月':'まいつき','少':'すこ','お金':'おかね','貯':'た','生活':'せいかつ','心配':'しんぱい','事':'こと','寒':'さむ','慣':'な','冬':'ふゆ','暖':'あたた','温かい':'あたたかい','服':'ふく','用意':'ようい','行く':'いく','前':'まえ','買':'か','夢':'ゆめ','地元':'じもと','料理':'りょうり','店':'みせ','開く':'ひらく','食':'た','物':'もの','人':'ひと','安心':'あんしん','注文':'ちゅうもん','出来':'でき','工夫':'くふう','材料':'ざいりょう','書':'か','学':'まな','客様':'きゃくさま','説明':'せつめい','仕方':'しかた','下さ':'くださ','為':'ため','良い':'いい','有難う':'ありがとう','溜め':'ため','心ぱい':'しんぱい'
+}).sort((a,b)=>b[0].length-a[0].length)
+function kana(s){
+ s=s.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+ for(const [k,y] of readings)s=s.replaceAll(k,y)
+ return s.replace(/にほんえ/g,'にほんへ')
+}
+function compareVoice(target,line){
+ const x=kana(target),y=kana(line.text),m=x.length,n=y.length
+ const d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i+j))
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(x[i-1]!==y[j-1]))
+ let i=m,j=n,matched=0,bad=new Set()
+ while(i||j){
+  if(i&&j&&x[i-1]===y[j-1]){matched++;i--;j--}
+  else if(i&&j&&d[i][j]===d[i-1][j-1]+1){bad.add(--i);j--}
+  else if(i&&d[i][j]===d[i-1][j]+1)bad.add(--i)
+  else j--
+ }
+ const accuracy=1-d[m][n]/Math.max(m,n),coverage=matched/m
+ const timed=line.meter&&line.ms>=500&&line.ms>line.pause
+ const rate=y.replace(/[ゃゅょぁぃぅぇぉ]/g,'').length*1000/Math.max(1,line.ms-line.pause)
+ const smooth=timed?Math.max(0,1-2*line.pause/line.ms):null
+ const pace=timed?Math.min(1,rate/3,7/Math.max(rate,.01)):null
+ return {x,bad,accuracy,coverage,smooth,pace,timed}
+}
+function evaluateVoice(targets,lines){
+ const details=lines.map((l,i)=>compareVoice(targets[i],l)),timed=details.every(d=>d.timed)
+ const avg=k=>details.reduce((s,d)=>s+d[k],0)/details.length
+ const acc=avg('accuracy'),cov=avg('coverage'),flu=avg('smooth'),pace=avg('pace')
+ const text=40*acc+25*cov
+ const value=Math.round(timed?text+(20*flu+15*pace)*Math.min(1,cov*2):text/0.65)
+ return {details,value,timed,acc,cov,flu,pace}
+}
+const invitation=location.hash.match(/^#suara=([12])\.([01])\.([a-f0-9-]{36})$/)
+const feedback=s=>$('feedback').textContent=s
+const voiceTargets=i=>choices().filter(x=>parseInt(x[0])===27)[+v('scene')-1].slice(2).filter((_,j)=>j%2===i).map(s=>s.replace(/^%さん、/,''))
+let attempts=[],recording=null,sent=false,posting=false
+function voiceDetails(host,target,line){
+ const d=compareVoice(target,line),ref=node('div',''),pct=Math.round(100*d.accuracy)
+ ref.lang='ja'
+ Array.from(d.x).forEach((c,i)=>ref.append(node(d.bad.has(i)?'mark':'span',c)))
+ host.append(node('small','Terdengar · '+line.text),node('b','Kecocokan '+pct+'%'),ref)
+ if(d.bad.size)host.append(node('small','Bagian kuning berbeda atau belum terdengar.'))
+ else if(pct<100)host.append(node('small','Ada bunyi tambahan pada transkrip.'))
+}
+function summaryCard(targets,lines){
+ const r=evaluateVoice(targets,lines),card=node('div','','scorecard'),pct=k=>Math.round(100*r[k])+'%'
+ card.append(node('h2','Usulan '+r.value+' / 100'),node('div','Ketepatan '+pct('acc')+' · Kelengkapan '+pct('cov')),node('div',r.timed?'Kelancaran '+pct('flu')+' · Tempo '+pct('pace'):'Skor teks saja · waktu bicara tidak terukur lengkap'),node('small','Belum masuk rapor. Sensei menentukan nilai akhir.'))
+ return {card,value:r.value}
+}
+function voiceReset(){
+ cancelVoice();attempts=[];sent=false;feedback('');$('inbox').replaceChildren()
+ $('jumpVoice').hidden=unit()!==27||$('grade').hidden;$('voice').hidden=unit()!==27
+ if(unit()!==27)return
+ const teach=!$('grade').hidden&&!invitation
+ $('links').hidden=!teach;$('practice').hidden=teach
+ $('voiceType').textContent=teach?'Sesi Sensei':invitation?'Tugas dari Sensei':'Latihan mandiri'
+ if(!teach)drawVoice()
+}
+function drawVoice(){
+ const t=voiceTargets(+v('myRole')),count=attempts.filter(Boolean).length
+ $('count').textContent=count+' / 4 giliran';$('voiceLines').replaceChildren();$('results').replaceChildren()
+ t.forEach((s,i)=>{
+  const card=node('div','','turn'),jp=node('div',s,'jp'),b=node('button',attempts[i]?'Ulangi':'Mulai bicara')
+  jp.lang='ja';b.disabled=sent||posting||!!recording;b.onclick=()=>startVoice(i,b)
+  card.append(node('b','Giliran '+(i+1)),jp,node('small',kana(s)),b)
+  if(attempts[i])voiceDetails(card,s,attempts[i])
+  $('voiceLines').append(card)
+ })
+ if(count===4)$('results').append(summaryCard(t,attempts).card)
+ $('sendVoice').hidden=!invitation||count!==4||sent;$('sendVoice').disabled=posting||!!recording
+ $('myRole').disabled=!!invitation||!!recording;$('meter').disabled=!!recording
+ if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){ $('voiceLines').querySelectorAll('button').forEach(btn=>btn.disabled=true);feedback('Pengenalan suara tidak tersedia. Buka lewat Chrome di HP atau gunakan penilaian manual Sensei.')}
+}
+function releaseVoice(r){
+ clearTimeout(r.limit);clearInterval(r.tick);r.stream?.getTracks().forEach(t=>t.stop());if(r.ctx)r.ctx.close().catch(()=>{})
+}
+function cancelVoice(){
+ const r=recording;if(!r)return;recording=null;releaseVoice(r);try{r.rec.abort()}catch{}
+}
+async function startVoice(i,b){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!SR||recording||posting||sent||busy)return
+ const rec=new SR(),r=recording={rec,first:null,last:null,pause:0,heard:0}
+ rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1
+ $('voiceLines').querySelectorAll('button').forEach(btn=>btn.disabled=true)
+ $('myRole').disabled=$('meter').disabled=$('sendVoice').disabled=true
+ b.disabled=false;b.classList.add('activeMic');b.textContent='Batalkan';b.onclick=()=>finish('Dibatalkan.')
+ feedback('Menyiapkan mikrofon…')
+ function finish(msg,line){
+  if(recording!==r)return
+  cancelVoice();if(line)attempts[i]=line;drawVoice();feedback(msg)
+ }
+ r.limit=setTimeout(()=>finish('Waktu habis. Ulangi giliran ini.'),55000)
+ rec.onerror=e=>finish(({'not-allowed':'Izinkan mikrofon di setelan browser.','audio-capture':'Mikrofon sibuk. Matikan mikrofon Zoom atau pengukur jeda lalu ulangi.','no-speech':'Suara belum terdengar. Coba lagi.',network:'Periksa koneksi internet lalu ulangi.','language-not-supported':'Pengenalan bahasa Jepang tidak tersedia.'})[e.error]||'Suara gagal dikenali. Ulangi atau gunakan nilai manual.')
+ rec.onstart=()=>{if(recording!==r)return;feedback('Silakan baca giliran '+(i+1)+' sekarang.');b.textContent='Selesai bicara';b.onclick=()=>{try{rec.stop()}catch{};b.disabled=true}}
+ rec.onresult=e=>{
+  if(recording!==r)return
+  const pieces=Array.from(e.results),text=pieces.map(q=>q[0].transcript).join('').trim()
+  if(!pieces.length||!pieces.every(q=>q.isFinal)){feedback('Mendengarkan… '+text);return}
+  if(!/[\u3040-\u30ff\u3400-\u9fff]/.test(text)||text.length>260)return finish('Tidak ada bacaan Jepang yang jelas. Ulangi.')
+  const ms=Math.max(0,Math.round(r.last-r.first))
+  finish('Giliran '+(i+1)+' selesai. Periksa transkrip.',{text,ms,pause:Math.round(r.pause),meter:r.heard>=6&&ms>=500})
+ }
+ rec.onend=()=>finish('Belum mendapat transkrip. Coba ulangi.')
+ if($('meter').checked&&navigator.mediaDevices?.getUserMedia&&window.AudioContext){
+  try{
+   const ctx=r.ctx=new AudioContext();await ctx.resume()
+   if(recording!==r)return
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+   if(recording!==r){stream.getTracks().forEach(t=>t.stop());return}
+   r.stream=stream
+   const analyser=ctx.createAnalyser(),data=new Uint8Array(1024);analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser)
+   r.tick=setInterval(()=>{
+    analyser.getByteTimeDomainData(data);let sum=0;for(const x of data)sum+=(x-128)**2
+    if(Math.sqrt(sum/data.length)<3)return
+    const now=performance.now();if(r.first===null)r.first=now
+    if(r.last!==null&&now-r.last>800)r.pause+=now-r.last
+    r.last=now;r.heard++
+   },50)
+  }catch(err){if(err.name==='NotAllowedError')return finish('Mikrofon tidak diizinkan. Periksa izin browser.')}
+ }
+ if(recording===r)try{rec.start()}catch{finish('Gagal memulai. Tutup aplikasi lain yang memakai mikrofon.')}
+}
+
+function teacherVoice(mode){
+ const ids=pair(),scene=+v('scene')
+ if(unit()!==27||$('grade').hidden||posting||recording)return
+ request(mode,{pair:ids,scene},data=>{
+  $('inbox').replaceChildren()
+  data.roles.forEach((entry,i)=>{
+   const box=node('div','','turn'),name=find(ids[i]).name,targets=voiceTargets(i)
+   box.append(node('b','Peran '+'AB'[i]+' · '+name))
+   $('inbox').append(box)
+   if(!entry){box.append(node('p','Belum ada sesi aktif. Buat tautan siswa.'));return}
+   if(!entry.lines){
+    const link=node('input',''),copy=node('button','Salin tautan '+'AB'[i])
+    link.readOnly=true;link.value=location.origin+location.pathname+'?bab=27#suara='+scene+'.'+i+'.'+entry.token
+    link.setAttribute('aria-label','Tautan peran '+'AB'[i])
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);copy.textContent='Tersalin'}catch{link.select();say('Salin tautan yang dipilih.')}}
+    box.append(node('small','Menunggu kiriman · sampai '+new Date(entry.until).toLocaleTimeString('id-ID')),link,copy);return
+   }
+   const {card,value}=summaryCard(targets,entry.lines),detail=node('details',''),apply=node('button','Gunakan usulan untuk '+name)
+   detail.append(node('summary','Periksa empat giliran'))
+   entry.lines.forEach((l,j)=>{detail.append(node('p',targets[j]));voiceDetails(detail,targets[j],l)})
+   apply.onclick=()=>{
+    if(+v('scene')!==scene||pair()[i]!==ids[i]||unit()!==27)return
+    const input=$('marks').querySelectorAll('input')[i]
+    if(input.value!==''&&!confirm('Ganti angka yang sudah diketik untuk '+name+'?'))return
+    input.value=value;input.focus();say('Usulan terisi. Tinjau dan sesuaikan sebelum menyimpan nilai.')
+   }
+   box.append(card,detail,apply)
+  })
+ })
+}
+$('jumpVoice').onclick=()=>$('voice').scrollIntoView({block:'start'})
+window.addEventListener('hashchange',()=>{if(invitation||location.hash.startsWith('#suara='))location.reload()})
+$('issue').onclick=()=>teacherVoice('voiceOpen')
+$('check').onclick=()=>teacherVoice('voiceReview')
+$('myRole').onchange=()=>{attempts=[];feedback('');drawVoice()}
+$('sendVoice').onclick=async()=>{
+ if(!invitation||sent||posting||recording||attempts.filter(Boolean).length!==4)return
+ if(!confirm('Kirim empat transkrip beserta waktu bicara ke Sensei? Satu kali kirim untuk tautan ini.'))return
+ posting=true;drawVoice();feedback('Mengirim…')
+ try{
+  const res=await fetch(api,{method:'POST',body:JSON.stringify({action:'voice27Submit',token:invitation[3],scene:+invitation[1],role:+invitation[2],lines:attempts})})
+  const data=await res.json();if(!data.ok)throw Error(data.error||'Gagal mengirim.')
+  sent=true;feedback('Terkirim. Minta Sensei memeriksa hasil sebelum sesi berakhir.')
+ }catch(e){feedback(e.message+' Jika perlu, tunjukkan hasil di layar kepada Sensei.')}
+ finally{posting=false;drawVoice()}
+}
+window.addEventListener('pagehide',cancelVoice)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording){cancelVoice();drawVoice();feedback('Mikrofon dihentikan saat halaman ditinggalkan.')}})
+
 if(location.hash==='#sensei')$('teacher').open=true;
-const requested=Number(new URLSearchParams(location.search).get('bab'));
+const requested=invitation?27:Number(new URLSearchParams(location.search).get('bab'));
 if(material.some(x=>parseInt(x[0])===requested)){
  $('lv').value=requested>=23?'N4':'N5';chapters();$('unit').value=String(requested);scenes()
 }else chapters()
+if(invitation){
+ $('practice').firstElementChild.hidden=true
+ document.body.classList.add('studentVoice')
+ $('scene').value=invitation[1];$('myRole').value=invitation[2]
+ $('lv').disabled=$('unit').disabled=$('scene').disabled=true
+ render()
+}
 </script></html>
