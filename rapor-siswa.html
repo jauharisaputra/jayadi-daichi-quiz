@@ -191,6 +191,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
           <select id="t-level"><option value="N5">N5</option><option value="N4">N4</option></select></div>
         <div><label for="t-pin">PIN Sensei</label><input id="t-pin" type="password" inputmode="numeric" placeholder="••••••"></div>
         <div><button class="btn" id="t-login">Masuk</button></div>
+        <div><button type="button" class="btn ghost" id="mhOpen">🎧 Hasil Mini Choukai</button></div>
         <div><label for="t-kelas">Kelas</label><select id="t-kelas" disabled><option>— masuk dulu —</option></select></div>
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
         <div><button class="btn ghost" id="t-pantau-btn" disabled>📊 Pantauan Kelas</button></div>
@@ -200,7 +201,17 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div id="t-pindah-wrap" style="display:none"><button class="btn ghost" id="t-pindah-btn" title="Khusus Admin: pindahkan siswa ke kelas lain tanpa menghapus data kelas lama">🔁 Pindah Kelas</button></div>
         <div><button class="btn ghost" id="t-pgw-btn" title="Video langsung siswa yang sedang Try Out atau Fukushuu">📹 Pemantau Ujian</button></div>
       </div>
-      <div class="nisbox" id="t-nis" style="display:none"></div>
+      <section id="mh" hidden aria-label="Hasil Mini Choukai">
+<style>
+#mh{margin:18px 0;border:1px solid #ded8ef;padding:16px;border-radius:16px;background:#f8f7ff;color:#282042;text-align:left;overflow-wrap:anywhere}#mh h3{margin:0 0 8px}#mh .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}#mh label{flex:1 1 150px;min-width:0}#mh select,#mh input{width:100%;min-width:0;background:white}#mh article{padding:12px;background:white;border:1px solid #e3def1;border-radius:12px;margin:8px 0}#mh .line{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}#mh .score{font-size:20px;color:#5032a3}#mh small{display:block;color:#514e64;margin:5px 0}#mh summary{cursor:pointer;color:#49328c;font-weight:600;padding:8px 0}#mh .answer{border-top:1px solid #edeaf5;padding:6px;font-size:14px}#mh .wrong{background:#fff1f1;color:#96233b}#mh h4{margin:12px 0 6px}#mh .mini{font-size:14px;cursor:pointer}#mh [hidden]{display:none!important}
+</style>
+<div class="line"><h3>🎧 Hasil Mini Choukai</h3><button type="button" class="mini" id="mhClose">Tutup ×</button></div>
+<small>Tugas Harian N4 · Nilai terbaik setiap siswa dihitung satu kali.</small>
+<div class="filters"><label>Kelas aktif<select id="mhClass"></select></label><label>Bab<select id="mhUnit"><option value="27">N4 · Bab 27–30</option></select></label><button class="btn" type="button" id="mhGo">Lihat hasil</button></div>
+<p id="mhInfo" role="status"></p>
+<div id="mhFilter" hidden class="filters"><label>Cari siswa<input id="mhQ" type="search" placeholder="Nama siswa"></label><label>Status<select id="mhStatus"><option value="">Semua siswa</option><option value="done">Sudah mengirim</option><option value="pending">Belum mengirim</option><option value="check">Perlu dicek</option></select></label></div>
+<div id="mhList"></div></section>
+<div class="nisbox" id="t-nis" style="display:none"></div>
       <div class="pantau" id="t-ujian" style="display:none"></div>
       <div class="pantau" id="t-to" style="display:none"></div>
       <div class="pantau" id="t-cuti" style="display:none"></div>
@@ -758,6 +769,7 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   $('#menuUtama').style.display = '';
   msg(`Berhasil masuk sebagai ${d.user && d.user.nama || 'Sensei'}. ${d.classes.length} kelas ditemukan untuk ${$('#t-level').value}.`, 'ok');
   muatTanpaNis();
+  if(location.hash==='#mini-choukai' && PIN===$('#t-pin').value.trim()) $('#mhOpen').click();
 });
 $('#t-pin').addEventListener('keydown', e => e.key === 'Enter' && $('#t-login').click());
 // Pemantau Ujian (video langsung Try Out & Fukushuu) dibuka di tab baru; PIN yang sudah dipakai masuk ikut terbawa.
@@ -802,6 +814,65 @@ $('#t-load').onclick = () => busy($('#t-load'), async () => {
 
 if (location.hash === '#sensei') document.querySelector('.tab[data-mode=sensei]').click();
 
+(()=>{
+ const meta={"titles":["Keadaan pegawai dan penyebabnya","Alasan kegiatan siswa","Masalah dan cara mengatasinya","Tempat belajar di Jepang","Nasihat guru","Kehidupan seorang kakek","Peringatan dari teman","Mengapa Santos segera pulang?","Menukar barang di toko","Kartu pos yang dibicarakan","Berita dan pengumuman","Informasi dari teman","Alasan perusahaan memilih","Rencana ke pameran","Rencana mulai bulan depan","Memilih judul berita"],"list":[[0,1,"どうですか。",["","","","",""],false],[0,1,"どうしてですか。",["","","","",""],true],[0,2,"どうですか。",["","","","",""],false],[0,2,"どうしてですか。",["","","","",""],true],[0,3,"どうですか。",["","","","",""],false],[0,3,"どうしてですか。",["","","","",""],true],[1,1,"ジャンさんは（　）から、早く帰ります。",["都合が悪いです","おなかが痛いです"],false],[1,2,"ミゲルさんは（　）から、急いでいます。",["遊びに行きます","柔道を練習します"],false],[1,3,"エドさんは（　）から、月曜日休みます。",["両親が来ます","漢字の試験があります"],false],[2,1,"どんな問題ですか。",["","","","",""],true],[2,1,"どうしますか。",["鈴木さんと行く","一人で行く"],false],[2,2,"どんな問題ですか。",["","","","",""],true],[2,2,"どうしますか。",["鈴木さんと探す","自分で探す"],false],[2,3,"どんな問題ですか。",["","","","",""],true],[2,3,"どうしますか。",["掃除の人に聞く","カレンダーを見る"],false],[3,1,"どこへ行ったらいいですか。",["a","b","c","d","e","f","g","h"],false],[3,1,"どうしたらいいですか。",["電話で申し込む","図書館で調べる","貸してもらう","紹介してもらう","買う","頼んでもらう"],true],[3,2,"どこへ行ったらいいですか。",["a","b","c","d","e","f","g","h"],false],[3,2,"どうしたらいいですか。",["電話で申し込む","図書館で調べる","貸してもらう","紹介してもらう","買う","頼んでもらう"],true],[3,3,"どこへ行ったらいいですか。",["a","b","c","d","e","f","g","h"],false],[3,3,"どうしたらいいですか。",["電話で申し込む","図書館で調べる","貸してもらう","紹介してもらう","買う","頼んでもらう"],true],[4,1,"どちらですか。",["",""],false],[4,2,"どちらですか。",["",""],false],[4,3,"どちらですか。",["",""],false],[5,1,"どちらですか。",["",""],false],[5,2,"どちらですか。",["",""],false],[5,3,"どちらですか。",["",""],false],[6,1,"どちらですか。",["",""],false],[6,2,"どちらですか。",["",""],false],[6,3,"どちらですか。",["",""],false],[7,1,"図書館は（　）から。",["休みだった","休みだと思った"],false],[7,2,"美術館ではどうでしたか。",["美術館ではピカソの絵が見られなかったから。","美術館は閉まっていたから。"],false],[8,1,"どちらですか。",["",""],false],[8,2,"どちらですか。",["",""],false],[8,3,"どちらですか。",["",""],false],[9,1,"どのはがきですか。",["先月、引っ越しました。小さいですが、二人のマイホームです。暇なとき、遊びに来てください。","結婚しました！ 若い二人ですが、よろしくお願いします。","こんにちは。４月に男の子が生まれました。名前は太郎です。顔を見に来てください。","先日はお見舞いに来てくださって、ありがとうございました。おかげさまで、先週退院しました。"],false],[9,2,"どのはがきですか。",["先月、引っ越しました。小さいですが、二人のマイホームです。暇なとき、遊びに来てください。","結婚しました！ 若い二人ですが、よろしくお願いします。","こんにちは。４月に男の子が生まれました。名前は太郎です。顔を見に来てください。","先日はお見舞いに来てくださって、ありがとうございました。おかげさまで、先週退院しました。"],false],[10,1,"正しく伝えているのはどちらですか。",["a","b"],false],[10,2,"正しく伝えているのはどちらですか。",["a","b"],false],[11,1,"（　）によると、",[],false],[11,1,"（　）で作られた橋で、",[],false],[11,1,"（　）でいちばん長いのが静岡県にある。",["日本","世界"],false],[11,1,"長さは（　）メートルだそうだ。",["1879","897"],false],[11,2,"（　）によると、",[],false],[11,2,"男の人が東京タワーから１万円札を100枚（　）。",["投げた","拾った"],false],[11,2,"警察が集めたが、（　）円しか集まらなかったそうだ。",[],false],[11,3,"（　）によると、",[],false],[11,3,"日本で（　）の人がいちばん歩くのが速い。",["大阪","東京"],false],[11,3,"電話をしながら歩いても、速さは（　）そうだ。",["20パーセントしか変わらない","同じ"],false],[12,1,"社員旅行",["北海道","沖縄"],false],[12,1,"①（　）がきれいだから。",["紅葉","海"],false],[12,1,"②（　）がおいしいから。",["肉","魚"],false],[12,2,"製品のコマーシャル",["ヤッホー","スキップ"],false],[12,2,"①（　）から。",["経験がある","ダンスと歌が上手だ"],false],[12,2,"②（　）があるから。",["人気","将来"],false],[13,1,"二人は（　）から、",["人が多い","よく見えない"],false],[13,1,"どうしますか。",["前へ行く","前へ行かない"],false],[13,2,"疲れたが、人が多いから、",["ちょっと休んで","全部見て"],false],[13,2,"どうしますか。",["休む","見る"],false],[13,3,"これから（　）に入る。",["喫茶店","美術館"],false],[14,1,"どれですか。",["","",""],false],[14,2,"どれですか。",["","",""],false],[14,3,"どれですか。",["","",""],false],[15,1,"見出しを選んでください。",["","","","","","",""],false],[15,2,"見出しを選んでください。",["","","","","","",""],false],[15,3,"見出しを選んでください。",["","","","","","",""],false]]};
+ const box=$('#mh'),cl=$('#mhClass'),go=$('#mhGo'),info=$('#mhInfo'),list=$('#mhList'),filter=$('#mhFilter'),q=$('#mhQ'),status=$('#mhStatus');
+ let rows=[],seq=0;
+ function clear(){seq++;rows=[];list.replaceChildren();info.textContent='';filter.hidden=true;go.disabled=!cl.value;go.textContent='Lihat hasil';q.value=status.value=''}
+ function close(){cl.replaceChildren();clear();box.hidden=true}
+ function detail(a){
+  if(a.answers.length!==meta.list.length||a.wrong.length!==a.incorrect)return '<p>Detail jawaban tidak lengkap.</p>';
+  return meta.list.map(([audio,num,label,choices,numeric],i)=>{
+    const v=a.answers[i],bad=a.wrong.includes(i+1),opt=choices[numeric?Number(v)-1:String(v).charCodeAt(0)-97];
+    return (i===0||meta.list[i-1][0]!==audio?'<h4>Audio '+(audio+1)+' · '+esc(meta.titles[audio])+'</h4>':'')+
+    '<div class="answer '+(bad?'wrong':'')+'">'+num+'. '+esc(label)+'<br><b>'+(bad?'✗ Salah':'✓ Benar')+'</b> · '+esc(v||'Kosong')+(opt?' — '+esc(opt):'')+'</div>';
+  }).join('')
+ }
+ function draw(){
+  list.replaceChildren();
+  rows.forEach(s=>{
+   const a=s.attempts,kind=s.ambiguous?'check':a.length?'done':'pending';
+   if((status.value&&status.value!==kind)||!s.name.toLowerCase().includes(q.value.trim().toLowerCase()))return;
+   const card=document.createElement('article'),best=a.reduce((b,x)=>!b||x.score>b.score?x:b,null);
+   card.innerHTML='<div class="line"><strong>'+esc(s.name)+'</strong><b class="score">'+(best?best.score+'/100':s.ambiguous?'Perlu dicek':'Belum mengirim')+'</b></div>';
+   if(s.ambiguous)card.append('Nama sama dalam satu kelas. Jawaban disembunyikan agar tidak tertukar.');
+   if(best){
+    card.insertAdjacentHTML('beforeend','<small>Terbaik · '+best.correct+' benar · '+best.incorrect+' salah dari 66 isian · '+a.length+' kiriman</small>');
+    a.forEach(x=>{const d=document.createElement('details');d.innerHTML='<summary>Detail jawaban · '+esc(x.date)+' WIB · '+x.score+'/100'+(x===best?' ★':'')+'</summary>';
+    d.ontoggle=()=>{if(d.open&&d.childElementCount===1)d.insertAdjacentHTML('beforeend',detail(x))};card.append(d)})
+   }
+   list.append(card)
+  });
+  if(!list.childElementCount)list.textContent='Tidak ada siswa yang cocok.'
+ }
+ async function request(mode){
+  const pin=$('#t-pin').value.trim();clear();const id=seq;go.disabled=true;
+  if(!pin){info.textContent='Masukkan PIN Sensei di atas, lalu pilih Hasil Mini Choukai.';return}
+  info.textContent=mode==='classes'?'Memuat kelas dari absensi aktif…':'Memuat hasil kelas…';
+  try{
+   const d=await apiPost({action:'hasilMini',pin,mode,group:cl.value,unit:Number($('#mhUnit').value)});
+   if(id!==seq)return;
+   if(mode==='classes'){
+    cl.replaceChildren(new Option('Pilih kelas',''));
+    d.classes.forEach(k=>{const [tab,c,t]=JSON.parse(k);cl.add(new Option(c+' · '+tab+' · '+t,k))});
+    info.textContent=d.classes.length?'Pilih kelas untuk melihat kiriman.':'Belum ada kelas aktif untuk PIN ini.';
+    const matches=d.classes.filter(k=>JSON.parse(k)[1]===$('#t-kelas').value);
+    if(matches.length===1||d.classes.length===1){cl.value=matches.length===1?matches[0]:d.classes[0];return request('results')}
+   }else{
+    rows=d.students;const done=rows.filter(s=>s.attempts.length).length,check=rows.filter(s=>s.ambiguous).length;
+    info.textContent=done+' dari '+rows.length+' siswa sudah mengirim · '+(rows.length-done-check)+' belum mengirim'+(check?' · '+check+' perlu dicek':'');
+    filter.hidden=false;go.textContent='Perbarui';draw()
+   }
+  }catch(e){if(id===seq)info.textContent=e.message}
+  finally{if(id===seq)go.disabled=!cl.value}
+ }
+ $('#mhOpen').onclick=()=>{close();box.hidden=false;request('classes');box.scrollIntoView({block:'nearest'})};
+ cl.onchange=()=>cl.value?request('results'):clear();go.onclick=()=>request('results');q.oninput=status.onchange=draw;
+ $('#mhClose').onclick=close;$('#t-pin').addEventListener('input',close);$('#t-login').addEventListener('click',close);
+ document.querySelectorAll('.tab[data-mode]').forEach(t=>t.addEventListener('click',close));
+ window.addEventListener('pagehide',close);
+ if(location.hash==='#mini-choukai'){document.querySelector('.tab[data-mode=sensei]').click();$('#t-level').value='N4';$('#mhOpen').click();$('#t-pin').focus()}
+})();
 /* ===== EKSPOR ===== */
 $('#b-print').onclick = () => {
   const old = document.title;
