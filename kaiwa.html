@@ -1,336 +1,76 @@
-<!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="UTF-8">
-    <title>Kaiwa JLPT Test</title>
-
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #eef2f7;
-            margin: 0;
-        }
-
-        header {
-            background: #1f2a44;
-            color: white;
-            padding: 20px;
-            text-align: center;
-            font-size: 24px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 30px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        }
-
-        input,
-        select {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-        }
-
-        .question {
-            font-size: 20px;
-            margin: 15px 0;
-        }
-
-        button {
-            padding: 12px 16px;
-            margin: 5px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .play {
-            background: #3498db;
-            color: white;
-        }
-
-        .record {
-            background: #e74c3c;
-            color: white;
-        }
-
-        .stop {
-            background: #2ecc71;
-            color: white;
-        }
-
-        .submit {
-            background: #9b59b6;
-            color: white;
-        }
-
-        .progress {
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .result {
-            margin-top: 15px;
-            font-size: 18px;
-        }
-    </style>
-</head>
-
-<body>
-
-    <header>Kaiwa JLPT Speaking Test</header>
-
-    <div class="container">
-
-        <input id="nama" placeholder="Nama">
-        <input id="kelas" placeholder="Kelas">
-
-        <select id="babSelect" onchange="startExam()">
-            <option value="">-- Pilih Bab --</option>
-            <option value="bab_31_34">Bab 31–34</option>
-        </select>
-
-        <div class="progress" id="progress"></div>
-
-        <audio id="audio"></audio>
-
-        <button class="play" onclick="playAudio()">▶ Play Full Audio</button>
-
-        <hr>
-
-        <div class="question" id="question"></div>
-
-        <button class="record" onclick="startRecording()">🎤 Record</button>
-        <button class="stop" onclick="stopRecording()">⏹ Stop</button>
-        <button class="submit" onclick="submitAnswer()">Submit Jawaban</button>
-
-        <div class="result" id="result"></div>
-
-    </div>
-
-    <script>
-        /* ================= CONFIG ================= */
-
-        const GOOGLE_SCRIPT_URL =
-            "https://script.google.com/macros/s/AKfycbzw4B0DbbCIujNHEp08a6ICyuG2FejKM1ybanVqT8geOtjZyluvHW52W8JckRUWMgbw/exec";
-
-        const OPENAI_API_KEY = "ISI_API_KEY_KAMU";
-
-        /* ================= DATA ================= */
-
-        const examData = {
-            "bab_31_34": {
-                audio: "bab31_34_full.mp3",
-                questions: [{
-                        text: "何かアルバイトの経験がありますか？",
-                        modelAnswer: "はい、レストランでアルバイトをしたことがあります"
-                    },
-                    {
-                        text: "どんな仕事をしていましたか？",
-                        modelAnswer: "注文を取ったり、料理を運んだりしました"
-                    },
-                    {
-                        text: "大変だったことはありますか？",
-                        modelAnswer: "忙しい時は大変でした"
-                    },
-                    {
-                        text: "楽しかったことは何ですか？",
-                        modelAnswer: "お客様に喜ばれたことです"
-                    }
-                ]
-            }
-        };
-
-        /* ================= STATE ================= */
-
-        let currentBab = null;
-        let currentQuestions = [];
-        let currentIndex = 0;
-
-        let scores = [];
-        let transcripts = [];
-
-        let mediaRecorder;
-        let audioChunks = [];
-        let streamGlobal;
-
-        /* ================= START EXAM ================= */
-
-        function startExam() {
-            const bab = document.getElementById("babSelect").value;
-            if (!bab) return;
-
-            currentBab = examData[bab];
-            currentQuestions = currentBab.questions;
-
-            currentIndex = 0;
-            scores = [];
-            transcripts = [];
-
-            document.getElementById("audio").src = currentBab.audio;
-
-            loadQuestion();
-        }
-
-        /* ================= AUDIO ================= */
-
-        function playAudio() {
-            document.getElementById("audio").play();
-        }
-
-        /* ================= QUESTION ================= */
-
-        function loadQuestion() {
-            const q = currentQuestions[currentIndex];
-
-            document.getElementById("question").innerText = q.text;
-
-            document.getElementById("progress").innerText =
-                `Soal ${currentIndex + 1} / ${currentQuestions.length}`;
-        }
-
-        /* ================= RECORD ================= */
-
-        async function startRecording() {
-            streamGlobal = await navigator.mediaDevices.getUserMedia({
-                audio: true
-            });
-
-            mediaRecorder = new MediaRecorder(streamGlobal);
-            audioChunks = [];
-
-            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-            mediaRecorder.start();
-
-            document.getElementById("result").innerText = "🎤 Recording...";
-        }
-
-        function stopRecording() {
-            if (mediaRecorder) mediaRecorder.stop();
-            if (streamGlobal) streamGlobal.getTracks().forEach(t => t.stop());
-
-            document.getElementById("result").innerText = "⏹ Stopped";
-        }
-
-        /* ================= SUBMIT ================= */
-
-        async function submitAnswer() {
-
-            if (!audioChunks.length) {
-                alert("Rekam dulu jawaban!");
-                return;
-            }
-
-            document.getElementById("result").innerText = "Processing...";
-
-            const blob = new Blob(audioChunks, {
-                type: 'audio/webm'
-            });
-
-            /* ========== 1. TRANSCRIBE (WHISPER) ========== */
-
-            const formData = new FormData();
-            formData.append("file", blob);
-            formData.append("model", "gpt-4o-transcribe");
-
-            const transRes = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${OPENAI_API_KEY}`
-                },
-                body: formData
-            });
-
-            const transData = await transRes.json();
-            const transcript = transData.text;
-
-            /* ========== 2. SCORING ========== */
-
-            const q = currentQuestions[currentIndex];
-
-            const scoreRes = await fetch("https://api.openai.com/v1/chat/completions", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${OPENAI_API_KEY}`
-                },
-                body: JSON.stringify({
-                    model: "gpt-4.1-mini",
-                    messages: [{
-                            role: "system",
-                            content: "Kamu penguji bahasa Jepang."
-                        },
-                        {
-                            role: "user",
-                            content: `
-Nilai 0-100.
-
-Jawaban siswa:
-${transcript}
-
-Jawaban model:
-${q.modelAnswer}
-
-Hanya angka.
-`
-                        }
-                    ]
-                })
-            });
-
-            const scoreData = await scoreRes.json();
-            const score = parseInt(scoreData.choices[0].message.content);
-
-            scores.push(score);
-            transcripts.push(transcript);
-
-            document.getElementById("result").innerText =
-                `Skor: ${score}`;
-
-            currentIndex++;
-
-            audioChunks = [];
-
-            if (currentIndex < currentQuestions.length) {
-                setTimeout(loadQuestion, 1200);
-            } else {
-                finishExam();
-            }
-        }
-
-        /* ================= FINISH ================= */
-
-        async function finishExam() {
-
-            const nama = document.getElementById("nama").value;
-            const kelas = document.getElementById("kelas").value;
-            const bab = document.getElementById("babSelect").value;
-
-            const finalScore =
-                scores.reduce((a, b) => a + b, 0) / scores.length;
-
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                body: JSON.stringify({
-                    nama,
-                    kelas,
-                    bab,
-                    scores,
-                    finalScore,
-                    transcript: transcripts
-                })
-            });
-
-            document.getElementById("result").innerHTML =
-                `✅ Selesai!<br><b>Nilai: ${finalScore.toFixed(1)}</b>`;
-        }
-    </script>
-
-</body>
-
-</html>
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kaiwa · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#17334a;font:16px/1.55 system-ui}main{width:min(960px,94%);margin:auto;padding:24px 0}nav,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between}a,b{color:#076963}section,details{background:white;border:1px solid #dae4ea;border-radius:18px;padding:clamp(14px,3vw,26px);margin:16px 0}h1,h2,p{margin:4px 0 12px}h1{font-size:32px}button,input,select{font:inherit;max-width:100%;padding:10px;border-radius:10px;border:1px solid #bdcfd5;background:white;color:inherit}button,summary,select{cursor:pointer;font-weight:650}button{background:#096962;color:white;border:0;padding-inline:16px}button.alt{background:#e7f3f0;color:#075f58}label{display:block;min-width:0}label select{display:block;width:100%}.flex>label{flex:1 1 170px}fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}summary{color:#08645d}.line{margin:12px 0;padding:13px 18px;background:#ebf6f3;border-radius:3px 17px 17px;width:91%;overflow-wrap:anywhere}.other{margin-left:auto;background:#edf0fc;border-radius:17px 3px 17px 17px}.other b{color:#494c96}.jp{font-size:clamp(21px,3vw,29px);line-height:1.75}small{color:#496076}#people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:14px 0}input[type=checkbox]{accent-color:#08665d;width:18px;height:18px}#msg{position:sticky;bottom:8px;background:#17334a;color:white;padding:12px;border-radius:12px}#msg:empty,[hidden],.stage .private{display:none}#marks label{margin-bottom:12px}#marks input{width:105px;margin:5px}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #dae4ea;text-align:left}body.stage .jp{font-size:clamp(24px,4vw,36px)}
+</style>
+<main><nav><a href="index.html">← JNLC</a><a href="rapor-siswa.html">Rapor Saya</a></nav>
+<fieldset id=box><section><b>会話　 /　 DAICHI</b><h1>Kaiwa</h1>
+<div class=flex><label>Level<select id=lv><option>N5</option><option>N4</option></select></label><label>Kelompok bab<select id=unit></select></label><label>Naskah<select id=scene></select></label></div>
+</section>
+<details id=teacher class=private><summary>Sesi Sensei · Kelas dan kehadiran</summary>
+<p>Gunakan PIN Rapor Sensei. Centang siswa yang hadir hari ini. Pilihan ini hanya untuk sesi Kaiwa.</p>
+<div class=flex id=login><input type=password placeholder="PIN Sensei" aria-label="PIN Sensei" autocomplete=off id=pin><button id=enter>Masuk</button></div>
+<div hidden id=room><label>Kelas<select id=group></select></label><div id=people></div><div class=flex><button id=all>Semua hadir</button><button id=none class=alt>Kosongkan</button><button id=exit class=alt>Keluar</button></div></div></details>
+<section><div id=cast class=private hidden><div class=flex><label>Peran A<select id=first></select></label><label id=secondLabel>Peran B<select id=second></select></label></div><p></p>
+<div class=flex><button id=swap class=alt>Tukar A ↔ B</button><button id=next>Giliran berikutnya</button></div></div>
+<div class=flex style="justify-content:space-between;margin-top:14px"><small id=hint></small><button class=alt id=screen>Mode tampil</button></div>
+<h2 id=topic></h2><div id=script></div>
+<small>Adaptasi latihan role-play Akademik Progres. Gunakan contoh sebagai panduan dan sesuaikan cerita dengan pengalaman sendiri.</small></section>
+<section class=private hidden id=grade><h2>Nilai Kaiwa</h2><p>Isi 0–100 hanya untuk siswa yang tampil. Kosongkan jika belum dinilai. Revisi menggantikan nilai kelompok bab ini.</p><div id=marks></div><button id=save>Simpan nilai</button></section>
+<details id=report class=private hidden><summary id=cap></summary><p>Rata-rata memakai nilai terbaru tiap kelompok bab yang sudah dinilai. Tanda — berarti belum dinilai.</p><div style="overflow:auto"><table id=table></table></div></details></fieldset><div id=msg role=status></div></main>
+<script>
+const api='https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec', material=[["1–4", "Perkenalan", "はじめまして。わたしは@です。おなまえは？", "@です。よろしくおねがいします。", "どこからきましたか。", "バンドンからきました。%さんは？", "メダンからきました。ごかぞくはなんにんですか。", "よにんです。ちちとははといもうととわたしです。", "いもうとさんはなんさいですか。", "じゅうごさいです。%さんはきょうだいがいますか。", "はい、あにがひとりいます。", "そうですか。こんど、しゃしんをみせてください。"], ["1–4", "Hobi dan kegiatan", "%さん、しゅみはなんですか。", "えいがをみることです。%さんは？", "バスケットボールです。まいしゅうれんしゅうします。", "どこでれんしゅうしますか。", "がっこうのたいいくかんです。えいがはよくみますか。", "はい、いっしゅうかんににかいみます。", "きょうもみますか。", "いいえ、きょうはとしょかんでほんをよみます。"], ["5–8", "Belajar bahasa Jepang", "%さん、いつからにほんごをべんきょうしていますか。", "さんかげつまえからです。", "まいにちなんじかんぐらいべんきょうしますか。", "にじかんぐらいです。あさ、ぶんぽうのほんをよみます。", "よるはなにをしますか。", "ともだちとかいわのれんしゅうをします。%さんは？", "わたしはにほんごでアニメをみます。", "いいですね。おすすめのアニメはなんですか。"], ["5–8", "Sifat keluarga", "%さんはきょうだいがいますか。", "はい、あねとおとうとがいます。", "おねえさんはどんなひとですか。", "しずかで、やさしいひとです。よくいっしょにりょうりをします。", "おとうとさんもりょうりがすきですか。", "いいえ、スポーツがすきです。%さんは？", "わたしもすきです。よくこうえんではしります。", "じゃあ、こんどいっしょにはしりましょう。"], ["9–12", "Festival dan kebiasaan", "にほんでどんなおまつりにいきたいですか。", "はなびたいかいにいきたいです。%さんは？", "わたしはおはなみがしたいです。", "さくらのしたでおべんとうをたべませんか。", "いいですね。ごみはどこにすてますか。", "ここにごみばこはありませんよ。", "じゃあ、ふくろをもっていきます。", "そうですね。ごみはうちにもってかえりましょう。"], ["9–12", "Rencana perjalanan", "%さん、にほんでどこにいきたいですか。", "きょうとです。ふるいおてらのしゃしんをとりたいです。", "きょうとでなにをたべたいですか。", "まっちゃのパフェです。%さんはどこがいいですか。", "ほっかいどうです。ゆきがすきですから。", "スキーもしますか。", "はい。それから、おんせんにはいりたいです。", "いいですね。わたしもいきたいです。"], ["13–16", "Impian membuka restoran", "にほんでどんなしごとをしたいですか。", "レストランではたらきたいです。", "どんなことをまなびたいですか。", "りょうりのつくりかたとサービスです。", "しょうらい、どうしたいですか。", "くににかえって、じぶんのみせをひらきたいです。", "まいつきいくらちょきんしますか。", "よんまんえんぐらいです。ゆめのためにがんばります。"], ["13–16", "Cita-cita di bidang kaigo", "%さんはどうしてかいごのしごとをしたいですか。", "おとしよりとはなすのがすきですから。", "なんねんぐらいにほんではたらきたいですか。", "ごねんぐらいです。そのあと、くににかえりたいです。", "くにでなにをしたいですか。", "かいごのがっこうをつくりたいです。", "そこでなにをおしえたいですか。", "にほんでまなんだことをわかいひとにおしえたいです。"], ["17–20", "Pengalaman kerja", "%さんはアルバイトをしたことがありますか。", "はい、カフェではんとしはたらきました。", "どんなしごとをしましたか。", "ちゅうもんをきいたり、のみものをはこんだりしました。", "いそがしいときはどうでしたか。", "たいへんでしたが、おきゃくさんがよろこんだときはうれしかったです。", "ほかのしごとをしたこともありますか。", "はい、ぎんこうでしりょうをコピーしたことがあります。"], ["17–20", "Merawat keluarga", "おとしよりのおせわをしたことがありますか。", "はい、がくせいのとき、そぼのおせわをしました。", "たとえば、どんなことをしましたか。", "ごはんをつくったり、いっしょにさんぽしたりしました。", "いちばんうれしかったことはなんですか。", "そぼが「おいしい」といって、わらったことです。", "いまもいっしょにすんでいますか。", "いいえ。でも、まいしゅうでんわをしています。"], ["21–22", "Perkenalan diri · Restoran", "はじめまして。@ともうします。", "インドネシアのジョグジャカルタしゅっしんです。", "かぞくはよにんです。しゅみはサッカーです。", "レストランでアルバイトをしたことがあります。", "やさいをきったり、おきゃくさまをあんないしたりしました。", "しょうらいはじぶんのみせをひらきたいです。どうぞよろしくおねがいします。"], ["21–22", "Perkenalan diri · Kaigo", "こんにちは。わたしは@です。", "バンドンからきました。かぞくはさんにんです。", "しゅみはどくしょで、とくにしょうせつがすきです。", "がくせいのとき、そぼのおせわをしました。", "そぼのえがおをみたとき、とてもうれしかったです。", "にほんでかいごのしごとをしたいです。よろしくおねがいします。"], ["23–26", "Wawancara kaigo", "%さんの長所は何ですか。", "人の話を最後まで聞けることです。", "その長所を生かした経験がありますか。", "はい。祖母の世話をしたとき、毎日ゆっくり話を聞きました。", "では、短所は何ですか。", "初めて会う人と話すのが苦手です。毎朝、自分からあいさつするようにしています。", "日本で何を学びたいですか。", "利用者さんが安心できる話し方を学びたいです。"], ["23–26", "Wawancara restoran", "%さんの長所を教えてください。", "明るい声でお客様を迎えられることです。", "仕事で得意なことは何ですか。", "注文を聞いて、料理を早く運ぶことです。", "心配なこともありますか。", "はい。日本語で注文を間違えないように、メニューを読んで練習しています。", "ほかに何を学びたいですか。", "丁寧な言葉の使い方や接客のマナーを学びたいです。"], ["27–30", "Tujuan ke Jepang", "%さん、日本へ行く目的を教えてください。", "介護の現場で働いて、将来は国で介護を教えたいと思っています。", "そのために、何を準備していますか。", "日本語を勉強しながら、毎月少しずつお金を貯めています。", "日本の生活で心配なことはありますか。", "寒さに慣れていないので、冬が少し心配です。", "暖かい服を用意しておくといいですよ。", "ありがとうございます。行く前にコートを買っておきます。"], ["27–30", "Membuka usaha kuliner", "%さん、将来の夢は何ですか。", "地元で日本料理の店を開くことです。", "どんな店にしたいですか。", "食べられない物がある人も安心して注文できる店にしたいです。", "そのために、どんな工夫をしますか。", "メニューに材料を書いておこうと思っています。", "日本では何を学ぶつもりですか。", "料理だけでなく、お客様への説明の仕方も学びたいです。"], ["31–34", "Pengalaman melayani tamu", "今までにどんな仕事をしたことがありますか。", "レストランで注文を受けたり、テーブルを片付けたりしていました。", "うれしかったことを教えてください。", "お客様に「また来ます」と言われたときです。", "忙しい時間にはどうしましたか。", "仲間と声をかけ合って、仕事を分けました。", "その経験をどう生かせますか。", "忙しくても落ち着いて、周りの人と協力できます。"], ["31–34", "Pengalaman mendampingi lansia", "%さん、家でどんな手伝いをしましたか。", "祖母のために買い物に行ったり、食事を作ったりしました。", "おばあさんと一緒に何をするのが好きでしたか。", "昔の写真を見ながら話すのが好きでした。", "大変なこともありましたか。", "はい。一人では手伝えないときは、姉に頼みました。", "その経験から何を学びましたか。", "相手の気持ちを聞くことと、周りに相談することの大切さを学びました。"], ["35–38", "Menangani kesalahan pesanan", "どうして外食の仕事を選んだのですか。", "自分のサービスでお客様に喜んでいただきたいからです。", "注文を受けるとき、何に気をつけますか。", "聞き間違えないように、注文を繰り返して確認します。", "違う料理を出してしまったら、どうしますか。", "まずお客様に謝って、すぐに店長に報告します。", "同じ間違いをしないために、どうしますか。", "料理を運ぶ前に、伝票とテーブルの番号を確認します。"], ["35–38", "Komunikasi dalam kaigo", "介護の仕事を選んだ理由は何ですか。", "家族の世話をして、人を支える仕事に興味を持ったからです。", "利用者さんと話すとき、何を大切にしますか。", "相手の話を最後まで聞きます。急がせないようにします。", "仕事で分からないことがあったらどうしますか。", "自分だけで決めずに、先輩に相談します。", "ミスをした場合はどうしますか。", "すぐに上司に報告して、原因を考えます。"], ["39–42", "Jikoshoukai · Restoran", "本日は面接の時間をいただき、ありがとうございます。", "インドネシアから参りました、@と申します。", "私の長所は、周りを見て素早く行動できることです。", "以前、レストランで働いていたとき、仲間と協力してお客様をお迎えしました。", "その経験を生かして、御社でも丁寧なサービスを心がけたいと思います。", "将来は地元で日本料理の店を開くのが夢です。どうぞよろしくお願いいたします。"], ["39–42", "Jikoshoukai · Kaigo", "本日はお時間をいただき、ありがとうございます。", "初めまして。@と申します。趣味は読書です。", "私の長所は、人の気持ちを考えて行動できることです。", "学生のとき、祖母の食事の準備をしたり、話し相手になったりしました。", "祖母の笑顔を見て、介護の仕事に興味を持ちました。", "利用者さんに安心していただけるように努力いたします。よろしくお願いいたします。"]];
+const $=id=>document.getElementById(id),v=id=>$(id).value,unit=()=>+v('unit'),solo=()=>[21,39].includes(unit()),level=()=>v('lv'),choices=()=>material.filter(x=>(parseInt(x[0])<23)===(level()==='N5')),units=()=>[...new Set(choices().map(x=>x[0]))];
+let students=[],present=new Set(),pin='',round=[],busy=false;
+const say=s=>$('msg').textContent=s, active=()=>students.filter(s=>present.has(s.nis)),pair=()=>[v('first'),v('second')].slice(0,solo()?1:2),find=n=>students.find(s=>s.nis===n),score=s=>s.units[unit()],dirty=()=>[...$('marks').querySelectorAll('input')].some(el=>el.value!==''||el.validity.badInput);
+function options(id,items){$(id).replaceChildren(...items.map(([key,title])=>new Option(title,key)))}
+function chapters(){options('unit',units().map(x=>[parseInt(x),'Bab '+x]));scenes()}
+function scenes(){options('scene',choices().filter(x=>parseInt(x[0])===unit()).map((x,i)=>[i+1,(i+1)+' · '+x[1]]));round=[];roles([]);recap()}
+function roles(ids=pair()){
+ const list=active();for(const [i,id] of ['first','second'].entries()){
+ options(id,[['','Pilih siswa'],...list.map(s=>[s.nis,s.name+' · '+s.nis])]);$(id).value=list.some(s=>s.nis===ids[i])?ids[i]:''
+ }
+ $('secondLabel').hidden=$('swap').hidden=solo();render()
+}
+function node(tag,str,cls=''){const e=document.createElement(tag);e.textContent=str;e.className=cls;return e}
+function render(){
+ const ids=pair(), names=ids.map((n,i)=>find(n)?.name||'AB'[i]),[,title,...lines]=choices().filter(x=>parseInt(x[0])===unit())[+v('scene')-1];
+ $('hint').textContent='Bab '+v('unit')+' · '+(solo()?(unit()===21?'Solo · 1 menit':'Solo · 1–1½ menit'):unit()===13?'Berpasangan · 2–3 menit':'Berpasangan · 3–5 menit');
+ $('topic').textContent=title;$('script').replaceChildren();$('marks').replaceChildren();
+ lines.forEach((line,j)=>{let i=solo()?0:j%2,e=node('div','','line'+(i?' other':'')),jp=node('div',line.replace(/[@%]/g,m=>names[m==='@'?i:1-i]),'jp');jp.lang='ja';e.append(node('b','AB'[i]+'　'+names[i]),jp);$('script').append(e)});
+ $('grade').hidden=!ids.every(Boolean)||new Set(ids).size!==ids.length;
+ if(!$('grade').hidden)ids.forEach((n,i)=>{let s=find(n),l=node('label','AB'[i]+' · '+s.name),input=document.createElement('input');Object.assign(input,{type:'number',min:0,max:100,step:'0.01',placeholder:'0–100'});l.append(input,node('small','Tersimpan: '+(score(s)?.score??'—')));$('marks').append(l)})
+}
+function recap(){
+ $('report').hidden=!students.length;$('cap').textContent='Rekap '+level()+' · '+students.filter(score).length+' dari '+students.length+' sudah dinilai untuk bab ini';
+ $('table').replaceChildren();function row(arr,t){let tr=document.createElement('tr');arr.forEach(x=>tr.append(node(t,x)));$('table').append(tr)}
+ row(['Siswa',...units(),'Rerata'],'th');students.forEach(s=>{let a=units().map(u=>s.units[parseInt(u)]?.score),b=a.filter(Number.isFinite);row([s.name,...a.map(x=>x??'—'),b.length?Math.round(b.reduce((x,y)=>x+y,0)*100/b.length)/100:'—'],'td')})
+}
+function attendance(){
+ $('people').replaceChildren();students.forEach(s=>{let l=node('label',''),c=document.createElement('input');c.type='checkbox';c.checked=present.has(s.nis);c.onchange=()=>{if(!discard()){c.checked=!c.checked;return}c.checked?present.add(s.nis):present.delete(s.nis);roles()};l.append(c,document.createTextNode(s.name+' · '+s.nis));$('people').append(l)});$('cast').hidden=!students.length;roles();recap()
+}
+function discard(){return !dirty()||confirm('Buang nilai yang belum tersimpan?')}
+async function request(mode,data,done){
+ if(busy)return;busy=$('box').disabled=true;say('Memproses…');
+ try{const res=await fetch(api,{method:'POST',body:JSON.stringify({action:'kaiwaWeb',pin,level:level(),unit:unit(),group:v('group'),mode,...data})});const r=await res.json();if(!r.ok)throw Error(r.error||'Layanan Kaiwa belum tersedia.');say('');done(r)}
+ catch(e){say(e.message+' Periksa kembali sebelum melanjutkan.')}
+ finally{busy=$('box').disabled=false}
+}
+function reset(){students=[];present.clear();round=[];attendance()}
+function logout(){pin='';$('pin').value='';options('group',[]);reset();$('room').hidden=true;$('login').hidden=false;say('')}
+$('enter').onclick=()=>{pin=v('pin').trim();if(!pin)return say('Masukkan PIN Sensei.');request('classes',{},r=>{if(!r.classes.length)return say('Tidak ada kelas pada level ini.');$('pin').value='';$('room').hidden=false;$('login').hidden=true;options('group',[['','Pilih kelas'],...r.classes.map(x=>{let [t,k,s]=JSON.parse(x);return [x,k+' · '+t+' · '+s]})])})};
+$('exit').onclick=()=>{if(discard())logout()};
+function change(id,fn){let el=$(id);el.onfocus=()=>el.old=el.value;el.onchange=()=>{if(!discard()){el.value=el.old??'';return}say('');fn();el.old=el.value}}
+change('group',()=>{reset();if(v('group'))request('list',{},r=>{students=r.students;attendance();say('Centang siswa yang hadir, lalu pilih pemeran.')})});
+change('lv',()=>{logout();chapters()});change('unit',scenes);change('scene',render);
+for(let id of ['first','second'])change(id,()=>{if(!solo()&&v('first')===v('second'))$(id==='first'?'second':'first').value='';render()});
+for(let id of ['all','none'])$(id).onclick=()=>{if(discard()){present=new Set(id==='all'?students.map(s=>s.nis):[]);attendance()}};
+$('swap').onclick=()=>{if(discard())roles(pair().reverse())};
+$('next').onclick=()=>{if(!discard())return;const count=solo()?1:2,list=active();if(list.length<count)return say('Pilih minimal '+count+' siswa yang hadir.');round.push(...pair().filter(Boolean));if(list.every(s=>round.includes(s.nis)))round=[];let rank=s=>2*Number(round.includes(s.nis))+Number(!!score(s));let ids=list.sort((a,b)=>rank(a)-rank(b)).slice(0,count).map(s=>s.nis);roles(ids);say('')};
+$('screen').onclick=()=>{let on=document.body.classList.toggle('stage');$('screen').textContent=on?'Tutup mode tampil':'Mode tampil';say('');$('screen').scrollIntoView({block:'start'})};
+$('save').onclick=()=>{const ids=pair(),marks=[];for(const [i,e] of [...$('marks').querySelectorAll('input')].entries()){if(!e.reportValidity())return;if(e.value!=='')marks.push({nis:ids[i],score:e.valueAsNumber,rev:score(find(ids[i]))?.rev||0})}
+ if(!marks.length)return say('Isi minimal satu nilai.');
+ if(!confirm('Simpan Bab '+v('unit')+'?\n'+marks.map(m=>find(m.nis).name+' · '+(m.rev?score(find(m.nis)).score+' → ':'')+m.score).join('\n')))return;
+ request('save',{scene:+v('scene'),pair:ids,marks},r=>{students=r.students;attendance();say('Tersimpan · '+marks.map(m=>find(m.nis).name).join(', '))})};
+window.onbeforeunload=e=>{if(dirty()||busy){e.preventDefault();e.returnValue=true}};
+if(location.hash==='#sensei')$('teacher').open=true;chapters()
+</script></html>
