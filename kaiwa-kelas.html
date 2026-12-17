@@ -34,9 +34,9 @@ function roles(ids=pair()){
 function node(tag,str,cls=''){const e=document.createElement(tag);e.textContent=str;e.className=cls;return e}
 function render(){
  const ids=pair(), names=ids.map((n,i)=>find(n)?.name||'AB'[i]),[,title,...lines]=choices().filter(x=>parseInt(x[0])===unit())[+v('scene')-1];
- $('hint').textContent='Bab '+v('unit')+' · '+(solo()?(unit()===21?'Solo · 1 menit':'Solo · 1–1½ menit'):unit()===13?'Berpasangan · 2–3 menit':'Berpasangan · 3–5 menit');
+ $('hint').textContent=$('unit').selectedOptions[0].textContent+' · '+(solo()?(unit()===21?'Solo · 1 menit':'Solo · 1–1½ menit'):unit()===13?'Berpasangan · 2–3 menit':'Berpasangan · 3–5 menit');
  $('topic').textContent=title;$('script').replaceChildren();$('marks').replaceChildren();
- lines.forEach((line,j)=>{let i=solo()?0:j%2,e=node('div','','line'+(i?' other':'')),jp=node('div',line.replace(/[@%]/g,m=>names[m==='@'?i:1-i]),'jp');jp.lang='ja';e.append(node('b','AB'[i]+'　'+names[i]),jp);$('script').append(e)});
+ lines.forEach((line,j)=>{let i=solo()?0:j%2,e=node('div','','line'+(i?' other':'')),jp=node('div',line.replace(/[@%]/g,m=>names[m==='@'?i:1-i]),'jp');jp.lang='ja';e.append(node('b',ids[i]?'AB'[i]+'　'+names[i]:'Peran '+'AB'[i]),jp);$('script').append(e)});
  $('grade').hidden=!ids.every(Boolean)||new Set(ids).size!==ids.length;
  if(!$('grade').hidden)ids.forEach((n,i)=>{let s=find(n),l=node('label','AB'[i]+' · '+s.name),input=document.createElement('input');Object.assign(input,{type:'number',min:0,max:100,step:'0.01',placeholder:'0–100'});l.append(input,node('small','Tersimpan: '+(score(s)?.score??'—')));$('marks').append(l)})
 }
@@ -61,7 +61,7 @@ $('enter').onclick=()=>{pin=v('pin').trim();if(!pin)return say('Masukkan PIN Sen
 $('exit').onclick=()=>{if(discard())logout()};
 function change(id,fn){let el=$(id);el.onfocus=()=>el.old=el.value;el.onchange=()=>{if(!discard()){el.value=el.old??'';return}say('');fn();el.old=el.value}}
 change('group',()=>{reset();if(v('group'))request('list',{},r=>{students=r.students;attendance();say('Centang siswa yang hadir, lalu pilih pemeran.')})});
-change('lv',()=>{logout();chapters()});change('unit',scenes);change('scene',render);
+change('lv',()=>{chapters();logout()});change('unit',scenes);change('scene',render);
 for(let id of ['first','second'])change(id,()=>{if(!solo()&&v('first')===v('second'))$(id==='first'?'second':'first').value='';render()});
 for(let id of ['all','none'])$(id).onclick=()=>{if(discard()){present=new Set(id==='all'?students.map(s=>s.nis):[]);attendance()}};
 $('swap').onclick=()=>{if(discard())roles(pair().reverse())};
@@ -72,5 +72,9 @@ $('save').onclick=()=>{const ids=pair(),marks=[];for(const [i,e] of [...$('marks
  if(!confirm('Simpan Bab '+v('unit')+'?\n'+marks.map(m=>find(m.nis).name+' · '+(m.rev?score(find(m.nis)).score+' → ':'')+m.score).join('\n')))return;
  request('save',{scene:+v('scene'),pair:ids,marks},r=>{students=r.students;attendance();say('Tersimpan · '+marks.map(m=>find(m.nis).name).join(', '))})};
 window.onbeforeunload=e=>{if(dirty()||busy){e.preventDefault();e.returnValue=true}};
-if(location.hash==='#sensei')$('teacher').open=true;chapters()
+if(location.hash==='#sensei')$('teacher').open=true;
+const requested=Number(new URLSearchParams(location.search).get('bab'));
+if(material.some(x=>parseInt(x[0])===requested)){
+ $('lv').value=requested>=23?'N4':'N5';chapters();$('unit').value=String(requested);scenes()
+}else chapters()
 </script></html>
