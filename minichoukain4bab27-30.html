@@ -31,11 +31,11 @@ dialog{width:min(95vw,840px);border:none;border-radius:15px}dialog::backdrop{bac
 footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-top:145px}
 @media(max-width:570px){.gallery.five{grid-template-columns:repeat(3,1fr)}article,fieldset,details{padding:12px}#list{grid-template-columns:1fr}.choices:not(.gallery):not(.short){grid-template-columns:1fr}.short{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}#dock{font-size:14px;padding:11px}#dock button{padding:7px}label.option{padding:7px}}
 @media(max-height:460px){#dock{position:static}}
-</style></head><body><main>
+#submitExam{width:100%;background:#08735d;margin:10px 0}#summary,#student{scroll-margin-top:150px}#outcome{white-space:pre-line;overflow-wrap:anywhere;color:#9f2525}#outcome.success{background:#e1f8ec;color:#075843;padding:16px;text-align:center;border-radius:14px;font-weight:600}#outcome strong{font-size:32px;display:block}#who{font-weight:650}#questions[aria-busy=true]{opacity:.75}</style></head><body><main>
 <header><a href="index.html#menu">← Menu JNLC</a><small>日本語 ・ 聴解 N4</small></header>
 <h1>Mini Choukai · Bab 27–30</h1>
 <div class="row"><small>16 audio · 44 nomor</small><strong id="meter"></strong></div><progress id="bar" max="66" value="0"></progress>
-<details id="student"><summary id="identity">Pilih kelas dan nama</summary>
+<details id="student" open><summary id="identity">Pilih kelas dan nama</summary>
 <p><small>Gunakan profil sendiri agar jawaban di perangkat ini terpisah. Pilih sebelum mulai.</small></p>
 <div><input id="studentName" placeholder="Nama lengkap" aria-label="Nama lengkap" maxlength="90"><input id="studentClass" placeholder="Kelas" aria-label="Kelas" maxlength="60"></div>
 <p class="row"><button id="use">Gunakan profil</button><button class="light" id="guest">Latihan mandiri</button></p>
@@ -49,15 +49,9 @@ footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-t
 <p id="message" role="status"></p>
 <article id="summary"><h2>Rekap jawaban</h2><p id="status"></p>
 <button id="missing" class="light">Lanjutkan yang kosong</button>
-<p><small>Bagikan jawaban kepada Sensei untuk diperiksa. Jawaban tidak dikirim otomatis.</small></p>
-<textarea readonly id="report" aria-label="Rekap jawaban"></textarea>
-<div class="row"><button id="copy">Salin jawaban</button><button id="share">Bagikan</button><button id="download" class="light">Unduh jawaban</button></div>
-<p id="notice" role="status"></p></article>
-<details><summary>Koreksi Sensei di perangkat ini</summary>
-<p>Isi semua jawaban acuan pada profil latihan mandiri, lalu unduh jawabannya. Pilih berkas acuan tersebut dan berkas jawaban siswa di bawah. Perbandingan tiap kolom bernilai sama. Periksa variasi isian sebelum menetapkan nilai.</p>
-<label>Berkas acuan (.txt)<input type="file" id="key" accept=".txt"></label>
-<label>Jawaban siswa (.txt)<input type="file" id="files" multiple accept=".txt"></label>
-<button id="grade">Bandingkan jawaban</button><div id="results" aria-live="polite"></div></details>
+<p id="who"></p><p><small>Lengkapi semua jawaban. Setelah dikirim, nilai langsung tampil di sini dan hasil tersimpan di rekap Sensei.</small></p>
+<button id="submitExam">Kirim Jawaban</button>
+<div id="outcome" role="status" aria-live="polite"></div></article>
 <footer><small>JNLC · Materi JGEC Akademik, Choukai N4 Bab 27–30</small></footer>
 <dialog id="zoom"><form method="dialog"><button>Tutup ×</button></form><img alt="Gambar soal diperbesar" class="large" loading="eager"><a id="fullSize" target="_blank" rel="noopener">Buka gambar asli ↗</a></dialog>
 </main>
@@ -109,10 +103,11 @@ function put(parent,tag,caption,cls){
 const keyName=()=> 'jnlc:mc2730:v2:'+JSON.stringify(profile);
 function save(){
  try{localStorage.setItem(keyName(),JSON.stringify({part,answers}));saveOK=true}catch{saveOK=false}
- $('message').textContent=saveOK?'Jawaban tersimpan di browser ini.':'Penyimpanan browser tidak tersedia. Unduh rekap sebelum menutup halaman.'
+ $('message').textContent=saveOK?'Jawaban tersimpan di browser ini.':'Penyimpanan browser tidak tersedia. Jangan tutup halaman sebelum mengirim.'
 }
 function use(name){
- profile=name;answers={};part=0;
+ if(busy)return;
+ profile=name;answers={};part=0;try{sessionStorage.setItem('mc2730:profile',name)}catch{}
  try{
  let x=JSON.parse(localStorage.getItem(keyName())||'{}');
  if(Number.isInteger(x.part)&&sets[x.part])part=x.part;
@@ -122,6 +117,7 @@ function use(name){
  $('student').open=false;show(part,false);
 }
 function chooseProfile(){
+ if(busy)return;
  const n=$('studentName').value.trim(),c=$('studentClass').value.trim();
  if(!n||!c){alert('Pilih kelas dan nama terlebih dahulu.');return}
  const target=c+' · '+n;
@@ -134,25 +130,23 @@ const cards=titles.map((t,i)=>{const btn=put($('list'),'button');btn.onclick=()=
 function refresh(){
  let filled=fields.filter(f=>answers[f.id]).length;
  $('meter').textContent=filled+' / '+total+' terisi';$('bar').value=filled;
- $('status').textContent=filled===total?'Semua jawaban terisi. Periksa kembali sebelum membagikan.':(total-filled)+' kolom masih kosong.';
+ $('status').textContent=filled===total?'Semua jawaban terisi. Periksa kembali sebelum mengirim.':(total-filled)+' kolom masih kosong.';
  $('missing').hidden=filled===total;
- const lines=['JNLC • Mini Choukai N4 Bab 27–30',profile||'Latihan mandiri',filled+' / '+total+' terisi',''];
  cards.forEach((btn,i)=>{
  const fs=forPart(i),n=fs.filter(f=>answers[f.id]).length,done=n===fs.length;
  btn.className=done?'done':'';btn.setAttribute('aria-current',String(i===part));
  btn.textContent=(done?'✓ ':'')+pad(i+1)+' · '+titles[i]+' ('+n+'/'+fs.length+')';
- lines.push('Audio '+pad(i+1)+' · '+titles[i]);
- fs.forEach(f=>lines.push(f.id+' = '+(answers[f.id]||'—')))
  });
- $('report').value=lines.join('\n');$('notice').textContent='';
+ renderSubmit();
 }
 function show(i,scroll=true){
+ if(busy)return;
  if(!sets[i])return;
  const changed=i!==part;part=i;$('menu').open=false;
  const [title,help,groups,ref]=sets[i];
  $('now').textContent=pad(i+1)+' · '+titles[i];
  $('prev').disabled=$('back').disabled=i===0;$('forward').disabled=i===15;
- $('next').textContent=i===15?'Lihat rekap ↓':'Berikutnya →';
+ $('next').textContent=i===15?'Lihat rekap & kirim ↓':'Berikutnya →';
  if(changed||!player.getAttribute('src')){
  $('failed').hidden=true;player.src=$('mp3').href='mini_choukai/27-30/'+pad(i+1)+'.mp3'
  }else if(!scroll)player.pause();
@@ -171,7 +165,7 @@ function show(i,scroll=true){
  for(const f of forPart(i).filter(f=>f.j===j)){
  const wrap=put(card,'div');wrap.id='q'+f.id;
  let prompt=put(wrap,'div',f.label,'prompt');prompt.lang='ja';prompt.id='label'+f.id;
- const set=value=>{answers[f.id]=value;save();refresh()};
+ const set=value=>{if(busy)return;answers[f.id]=value;save();refresh()};
  if(!f.choices){
  const input=put(wrap,'input');input.placeholder='Ketik jawaban';input.lang='ja';input.maxLength=80;input.autocomplete='off';input.setAttribute('aria-labelledby',prompt.id);input.value=answers[f.id]||'';input.oninput=()=>set(input.value.trim());continue
  }
@@ -206,32 +200,58 @@ $('prev').onclick=$('back').onclick=()=>show(part-1);
 $('forward').onclick=()=>show(part+1);
 $('next').onclick=()=>part===15?$('summary').scrollIntoView({block:'center'}):show(part+1);
 $('missing').onclick=()=>{let f=fields.find(f=>!answers[f.id]);if(f){show(f.i);$('q'+f.id).scrollIntoView({block:'center'})}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').value);$('notice').textContent='Rekap disalin.'}catch{$('report').select();$('notice').textContent='Tekan Salin pada teks yang dipilih.'}};
-function file(){return new File([$('report').value],'Choukai-27-30-'+(profile||'Mandiri').replace(/[^\p{L}\d]+/gu,'-')+'.txt',{type:'text/plain'})}
-$('download').onclick=()=>{let a=document.createElement('a'),f=file();a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
-$('share').hidden=!navigator.share;
-$('share').onclick=async()=>{try{const files=[file()];await navigator.share(navigator.canShare?.({files})?{files}:{text:$('report').value})}catch(e){if(e.name!=='AbortError')$('notice').textContent='Unduh berkas untuk dibagikan kepada Sensei.'}};
-async function read(f){
- if(!f||f.size>60000)throw Error('Pilih berkas jawaban yang sesuai.');
- let lines=(await f.text()).split(/\r?\n/);
- if(lines[0]!=='JNLC • Mini Choukai N4 Bab 27–30')throw Error('Format tidak sesuai: '+f.name);
- let a={};for(const line of lines.slice(3)){
- let m=line.match(/^(\d\d\.\d\.\d) = (.+)$/);if(m)a[m[1]]=m[2]==='—'?'':m[2].normalize('NFKC').trim()
- }
- if(fields.some(x=>!(x.id in a)))throw Error('Berkas tidak lengkap: '+f.name);return {name:lines[1],a}
+const endpoint='https://script.google.com/macros/s/AKfycbx30oQSqgd6JwWLc3aOoqDROAy88iltejySh0yVckqb2Ys7jS5sbeqb7B4hnNir9HjfRg/exec';
+let busy=false,attempt=null;
+function currentAnswers(){return fields.map(f=>answers[f.id]||'')}
+function signature(){return JSON.stringify([profile,currentAnswers()])}
+function receiptKey(){return keyName()+':submit'}
+function rememberAttempt(){try{localStorage.setItem(receiptKey(),JSON.stringify(attempt))}catch{}}
+function resultText(message){
+ const el=$('outcome');el.className='';el.textContent=message;
 }
-$('grade').onclick=async()=>{
- const out=$('results');out.replaceChildren();
- try{
- const key=await read($('key').files[0]);
- if(fields.some(f=>!key.a[f.id]))throw Error('Lengkapi seluruh kolom acuan.');
- if(!$('files').files.length)throw Error('Pilih berkas siswa.');
- for(const file of $('files').files){
- let {name,a}=await read(file),diff=fields.filter(f=>a[f.id]!==key.a[f.id]),hits=total-diff.length;
- put(out,'h2',name+' · '+hits+'/'+total+' ('+Math.round(hits/total*100)+'/100)');
- diff.forEach(f=>put(out,'p',f.id+' · '+(a[f.id]||'kosong')+' → '+key.a[f.id]))
+function renderSubmit(){
+ if(busy)return;
+ const sig=signature();
+ if(!attempt||attempt.sig!==sig){
+ try{attempt=JSON.parse(localStorage.getItem(receiptKey()))}catch{attempt=null}
+ if(attempt?.sig!==sig)attempt=null
  }
- }catch(e){put(out,'p',e.message)}
+ $('who').textContent=profile?'Profil pengiriman · '+profile:'Pilih kelas dan nama sebelum mengirim.';
+ const done=attempt?.result;
+ $('submitExam').disabled=!!done;
+ $('submitExam').textContent=done?'Jawaban sudah terkirim':'Kirim Jawaban';
+ resultText('');
+ if(done){
+ const el=$('outcome');el.className='success';put(el,'strong','Nilai '+done.score+' / 100');
+ put(el,'div',done.correct+' benar · '+(total-done.correct)+' salah dari '+total+' jawaban');
+ put(el,'small','Tersimpan di rekap Sensei.')
+ }
+}
+function lockForm(v){
+ busy=v;$('questions').setAttribute('aria-busy',String(v));
+ for(const id of ['questions','student','menu'])$(id).inert=v;
+ for(const id of ['back','prev','forward','next','submitExam','missing'])$(id).disabled=v;
+ if(!v){$('prev').disabled=$('back').disabled=part===0;$('forward').disabled=part===15}
+}
+$('submitExam').onclick=async()=>{
+ if(busy||attempt?.result)return;
+ if(!profile){$('student').open=true;$('student').scrollIntoView({block:'center'});resultText('Pilih kelas dan nama, lalu tekan Gunakan profil.');return}
+ if(currentAnswers().some(v=>!v.trim())){$('missing').click();return}
+ const split=profile.indexOf(' · '),kelas=profile.slice(0,split),nama=profile.slice(split+3);
+ if(split<1||!nama){resultText('Pilih profil kembali.');return}
+ 
+ const sig=signature();
+ if(!attempt||attempt.sig!==sig){attempt={sig,id:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')};rememberAttempt()}
+ lockForm(true);$('submitExam').textContent='Mengoreksi…';resultText('Mohon tunggu, nilai sedang dihitung dan disimpan.');
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
+ try{
+ const res=await fetch(endpoint,{method:'POST',body:JSON.stringify({exam:'mc2730',id:attempt.id,kelas,nama,answers:currentAnswers()}),signal:ctrl.signal});
+ const r=await res.json();
+ if(!res.ok||!r.ok||r.id!==attempt.id||r.total!==total||!Number.isInteger(r.correct)||r.correct<0||r.correct>total||r.score!==Math.round(100*r.correct/total))throw Error();
+ attempt.result={score:r.score,correct:r.correct};rememberAttempt();lockForm(false);renderSubmit();
+ }catch{
+ lockForm(false);$('submitExam').textContent='Coba kirim lagi';resultText('Penyimpanan belum terkonfirmasi. Periksa koneksi lalu coba kirim lagi. Jawaban tetap tersedia.');
+ }finally{clearTimeout(timer);$('outcome').scrollIntoView({block:'center'})}
 };
-use('');
+let previous='';try{previous=sessionStorage.getItem('mc2730:profile')||''}catch{}use(previous);$('student').open=!previous;
 </script></body></html>
