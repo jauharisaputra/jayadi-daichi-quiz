@@ -25,7 +25,7 @@ label.option{display:flex;gap:7px;align-items:center;padding:10px;border:2px sol
 .option b{color:#583b9d}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery label{flex-wrap:wrap;align-content:start;padding:7px}
 img{max-width:100%;height:auto;display:block;margin:auto;border-radius:4px}.gallery img{width:100%}
 .gallery.five{grid-template-columns:repeat(5,1fr)}.wide{grid-template-columns:1fr}.wide img{max-width:540px}
-#ref img{width:auto;max-height:440px}#ref{background:white;display:block;padding:6px;margin:12px auto}#ref span{color:#5637a6;font-size:14px}
+#figure{text-align:center;margin:14px 0}#ref{display:block;background:white;width:100%;padding:0;margin:0 auto;color:#5637a6}#ref img{display:block;width:100%;height:auto;max-width:490px;margin:0 auto 10px}#figure a,#ref span{display:inline-block;padding:8px;font-size:14px}#zoom{max-height:90dvh;overflow:auto}#zoom form{position:sticky;top:0;left:0;width:fit-content}#zoom img{display:block;width:100%;height:auto;max-width:none}#zoom .large{min-width:640px}
 [hidden]{display:none!important}#report{font-size:14px;min-height:235px}#message{color:#584297;font-size:14px}#error{color:#aa2a34}
 dialog{width:min(95vw,840px);border:none;border-radius:15px}dialog::backdrop{background:#211934b0}dialog img{width:100%;margin-top:12px}
 footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-top:145px}
@@ -43,7 +43,7 @@ footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-t
 <details id="menu"><summary>Daftar 16 audio & progres</summary><div id="list"></div></details>
 <div id="dock"><nav><button id="back" aria-label="Audio sebelumnya">←</button><strong id="now" aria-live="polite"></strong><button id="forward" aria-label="Audio berikutnya">→</button></nav>
 <audio controls preload="metadata"></audio><p hidden id="failed">Audio belum termuat. <a id="mp3">Buka MP3 ↗</a></p></div>
-<article id="intro"><h2 lang="ja" id="jp"></h2><p id="help"></p><button id="ref" hidden><img alt=""><span>Perbesar gambar</span></button></article>
+<article id="intro"><h2 lang="ja" id="jp"></h2><p id="help"></p><div id="figure" hidden><button type="button" id="ref"><img alt="" loading="eager"><span>Perbesar gambar</span></button><a id="original" target="_blank" rel="noopener">Buka gambar di tab baru ↗</a><p hidden id="noImage" role="alert">Gambar belum termuat. <a id="sourcePage" target="_blank" rel="noopener">Lihat halaman asli</a></p></div></article>
 <div id="questions"></div>
 <nav><button class="light" id="prev">← Sebelumnya</button><button id="next">Berikutnya →</button></nav>
 <p id="message" role="status"></p>
@@ -59,7 +59,7 @@ footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-t
 <label>Jawaban siswa (.txt)<input type="file" id="files" multiple accept=".txt"></label>
 <button id="grade">Bandingkan jawaban</button><div id="results" aria-live="polite"></div></details>
 <footer><small>JNLC · Materi JGEC Akademik, Choukai N4 Bab 27–30</small></footer>
-<dialog id="zoom"><form method="dialog"><button>Tutup ×</button></form><img alt="Gambar soal diperbesar"></dialog>
+<dialog id="zoom"><form method="dialog"><button>Tutup ×</button></form><img alt="Gambar soal diperbesar" class="large" loading="eager"><a id="fullSize" target="_blank" rel="noopener">Buka gambar asli ↗</a></dialog>
 </main>
 <script src="js/pilih-siswa.js"></script>
 <script>
@@ -157,8 +157,14 @@ function show(i,scroll=true){
  $('failed').hidden=true;player.src=$('mp3').href='mini_choukai/27-30/'+pad(i+1)+'.mp3'
  }else if(!scroll)player.pause();
  $('jp').textContent=title;$('help').textContent=help;
- $('ref').hidden=!ref;
- if(ref){$('ref').querySelector('img').src=art[ref];$('ref').querySelector('img').alt=titles[i]}
+ $('figure').hidden=!ref;
+ if(ref){
+ const src='mini_choukai/27-30/'+ref+'.png';
+ $('original').href=$('fullSize').href=src;
+ $('sourcePage').href='mini_choukai/27-30/soal.pdf#page='+refs[ref][2];
+ $('noImage').hidden=true;
+ showPicture($('ref').querySelector('img'),ref,src)
+ }
  $('questions').replaceChildren();
  groups.forEach((group,j)=>{
  const card=put($('questions'),'fieldset');put(card,'legend','Nomor '+(j+1));
@@ -182,7 +188,19 @@ function show(i,scroll=true){
  });
  save();refresh();if(scroll)$('dock').scrollIntoView({block:'start'})
 }
-$('ref').onclick=()=>{$('zoom').querySelector('img').src=art[sets[part][3]];$('zoom').showModal()};
+const refs={map:[865,790,2,'Denah tempat belajar di Jepang'],jp:[542,547,5,'Peta Jepang'],singers:[530,292,7,'Dua penyanyi untuk iklan']};
+function showPicture(img,key,src){
+ const [w,h,,desc]=refs[key];
+ img.width=w;img.height=h;img.alt=desc;
+ img.onerror=()=>{img.onerror=()=>{$('noImage').hidden=false};img.src=art[key]};
+ img.src=src;
+}
+$('ref').onclick=()=>{
+ const modal=$('zoom'),img=modal.querySelector('img');
+ if(!modal.showModal){$('original').click();return}
+ showPicture(img,sets[part][3],$('original').href);
+ modal.showModal();modal.scrollTop=0;modal.scrollLeft=0;
+};
 player.onerror=()=>{$('failed').hidden=false};
 $('prev').onclick=$('back').onclick=()=>show(part-1);
 $('forward').onclick=()=>show(part+1);
