@@ -212,7 +212,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       stat(nilai != null ? fmt(nilai) : '–', perk ? 'Perkiraan nilai rapor' : 'Nilai rapor', nilai);
     $('catatanNilai').textContent = L.dinilai ? (L.rapor.lulus ? '✅ Rapor ' + lv + ' sudah terbit — dinyatakan LULUS.' : 'Rapor ' + lv + ' sudah terbit.') :
       (nilai == null ? 'Perkiraan nilai rapor muncul setelah ada nilai Try Out (TO). ' : 'Perkiraan dihitung dari nilai yang sudah ada; bisa berubah sampai rapor terbit. ') +
-      'Tugas = rata-rata nilai terbaik semua kuis bab & Fukushuu (yang belum dikerjakan dihitung 0).';
+      'Kuis bab dan Fukushuu yang belum dikerjakan dihitung 0. Untuk setiap latihan, sistem memakai nilai terbaik.' +
+      (L.level === 'N4' ? ' Mini Choukai Bab 27–30 dihitung sebagai satu Tugas Harian setelah kiriman terhubung ke rapor N4.' : '');
     $('lnkRapor').style.display = L.adaRapor ? '' : 'none';
 
     $('tilesBab').innerHTML = L.bab.map(function (x) {
