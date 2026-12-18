@@ -41,7 +41,7 @@ aside{padding:15px}#part{font-weight:700;color:#006c64}#bodyQ{font-size:clamp(20
 <div class="row"><strong class="push">Ujian kelas</strong><button id="refresh">Perbarui</button></div>
 <p>Hanya sesi yang tercatat di <a href="pemantau-to.html">Pemantau Ujian</a> yang muncul. Pastikan semua peserta sudah selesai sebelum berbagi layar.</p>
 <div class="row"><label>Kelas<select id="group"></select></label><label><span id="packageLabel">Paket ujian</span><select id="exam"></select></label></div>
-<p id="status"></p><button class="primary" id="start">Mulai pembahasan</button>
+<p id="status"></p><button class="primary" id="start">Mulai pembahasan</button> <button hidden id="force">Mulai tetap</button>
 </section>
 <div hidden id="review">
 <div class="row"><strong id="title" class="push"></strong><button id="back">Ganti paket</button><button id="full">Layar penuh</button></div>
@@ -173,7 +173,7 @@ function logout(){
  $('who').textContent=$('msg').textContent=$('pin').value='';
  busy(false);
 }
-function busy(b){for(const id of ['enter','refresh','group','exam','start'])$(id).disabled=b}
+function busy(b){for(const id of ['enter','refresh','group','exam','start','force'])$(id).disabled=b}
 async function roster(){
  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'pantauDaftar',pin}),signal:AbortSignal.timeout(30000)});
  const d=await r.json();
@@ -191,7 +191,8 @@ async function roster(){
 function updateStatus(){
  const v=groups.get($('group').value)?.get($('exam').value);
  $('start').disabled=!v||v.total!==v.done;
- $('status').textContent=v?v.done+' dari '+v.total+' peserta terpantau selesai.'+(v.total===v.done?'':' Tunggu peserta lain, lalu tekan Perbarui.'):'Belum ada sesi '+(fukuMode?'Fukushuu':'TO')+' untuk kelas Anda di Pemantau Ujian.';
+ $('force').hidden=!v||v.total===v.done;
+ $('status').textContent=v?v.done+' dari '+v.total+' peserta terpantau selesai.'+(v.total===v.done?'':' Tunggu peserta lain lalu tekan Perbarui, atau tekan Mulai tetap.'):'Belum ada sesi '+(fukuMode?'Fukushuu':'TO')+' untuk kelas Anda di Pemantau Ujian.';
 }
 function packages(preferred){
  const ids=[...(groups.get($('group').value)?.keys()||[])].sort((a,b)=>label(a).localeCompare(label(b),'id',{numeric:true}));
@@ -199,7 +200,7 @@ function packages(preferred){
  if(ids.includes(preferred))$('exam').value=preferred;
  updateStatus();
 }
-async function load(open=false){
+async function load(open=false,force=false){
  const token=++epoch,room=$('group').value,id=$('exam').value;
  clearReview();busy(true);$('msg').textContent='Memeriksa sesi ujian…';
  try{
@@ -211,7 +212,7 @@ async function load(open=false){
   packages(id);$('msg').textContent='';
   if(!open)return;
   const v=groups.get(room)?.get(id);
-  if(!v||v.done!==v.total)throw Error('Sesi berubah atau masih ada peserta yang belum selesai.');
+  if(!v||(!force&&v.done!==v.total))throw Error('Sesi berubah atau masih ada peserta yang belum selesai.');
   busy(true);$('msg').textContent='Memuat soal…';
   const r=await fetch(id+'.html',{cache:'no-cache',signal:AbortSignal.timeout(25000)});
   if(!r.ok)throw Error('File soal belum tersedia untuk paket ini.');
@@ -227,7 +228,7 @@ async function load(open=false){
    try{
     const {list}=await roster();if(token!==epoch)return;
     const current=list.get(room)?.get(id);
-    if(!current||current.done!==current.total)throw Error();
+    if(!force&&(!current||current.done!==current.total))throw Error();
    }catch{if(token===epoch){logout();$('msg').textContent='Pembahasan ditutup. Periksa kembali akses dan status peserta.'}}
   },30000);
  }catch(e){
@@ -295,7 +296,12 @@ $('show').onclick=()=>{
 $('login').onsubmit=e=>{e.preventDefault();pin=$('pin').value.trim();if(pin)load()};
 $('group').onchange=()=>packages();$('exam').onchange=updateStatus;
 $('refresh').onclick=$('back').onclick=()=>load();
-$('start').onclick=()=>load(true);$('exit').onclick=logout;
+$('start').onclick=()=>load(true);
+$('force').onclick=()=>{
+ const v=groups.get($('group').value)?.get($('exam').value);if(!v)return;
+ const left=v.total-v.done;
+ if(confirm(left+' dari '+v.total+' sesi belum tercatat selesai. Jika siswa itu masih mengerjakan, mereka bisa melihat kunci jawaban di layar yang Anda bagikan. Tetap mulai pembahasan?'))load(true,true);
+};$('exit').onclick=logout;
 $('prev').onclick=()=>render(pos-1);$('next').onclick=()=>render(pos+1);
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
