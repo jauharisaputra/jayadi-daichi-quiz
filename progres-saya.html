@@ -35,6 +35,7 @@ input:focus{outline:none;border-color:var(--brand)}
 .btn:disabled{opacity:.5;cursor:wait}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
 .hint{font-size:.85rem;color:var(--muted);margin-top:10px}
+.hint a{color:var(--brand-dark);font-weight:600}
 .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.92rem;display:none}
 .msg.err{display:block;background:var(--bad-bg);color:var(--bad)}
 .msg.wait{display:block;background:var(--soft);color:var(--muted)}
@@ -85,12 +86,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
 
   <div class="panel" id="masuk">
     <h2>🔐 Masuk</h2>
-    <p class="sub">Gunakan NIS dan Kode Akses pribadi yang sama dengan halaman Rapor.</p>
+    <p class="sub" id="subMasuk">Pilih kelas dan nama Anda, lalu isi Kode Akses pribadi yang sama dengan halaman Rapor. NIS terisi otomatis.</p>
     <div class="grid">
-      <div><label for="nis">NIS</label><input id="nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
+      <div class="lwNama"><label for="lKelas">Kelas</label><select id="lKelas" disabled><option value="">Memuat daftar kelas…</option></select></div>
+      <div class="lwNama"><label for="lNama">Nama</label><select id="lNama" disabled><option value="">— pilih kelas dulu —</option></select></div>
+      <div class="lwNis hidden"><label for="nis">NIS</label><input id="nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
       <div><label for="kode">Kode Akses</label><input id="kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
       <div><button class="btn" id="go">Lihat Progres</button></div>
     </div>
+    <p class="hint"><a href="#" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
     <p class="hint">Belum punya Kode Akses? Tanyakan ke Sensei kelas Anda. Kode ini rahasia — jangan dibagikan.</p>
     <div class="msg" id="msg"></div>
   </div>
@@ -241,20 +245,94 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     $('dibuat').textContent = 'Data per ' + new Date(DATA.dibuat).toLocaleString('id-ID') + ' · nilai Tugas diperbarui otomatis setiap 2 jam.';
   }
 
-  function masuk() {
+  // Untuk pilihan nama, NIS dicari server Rapor JNLC lewat pemeriksaan yang sama dengan Pengajuan Cuti
+  // (Kelas + Nama + Kode Akses), dan baru dipakai setelah Kode Akses cocok.
+  function cariNis(kelas, nama, kode) {
+    return fetch(API, { method: 'POST', body: JSON.stringify({ action: 'cutiSaya', kelas: kelas, nama: nama, kode: kode }) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('Gagal terhubung ke server. Periksa internet, lalu coba lagi.'); })
+      .then(function (d) { if (!d || !d.ok || !d.siswa || !d.siswa.nis) throw new Error((d && d.error) || 'Nama dan Kode Akses belum cocok. Tanyakan ke Sensei.'); return d.siswa.nis; });
+  }
+  function masuk(paksaNis) {
+    var demoMode = new URLSearchParams(location.search).has('demo');
+    var pakaiNama = CARA === 'nama' && !paksaNis && !demoMode;
     var nis = $('nis').value.trim(), kode = $('kode').value.trim().toUpperCase().replace(/\s+/g, '');
-    if (!nis || !kode) { $('msg').className = 'msg err'; $('msg').textContent = 'Isi NIS dan Kode Akses terlebih dahulu.'; return; }
+    var kelas = $('lKelas').value, nama = $('lNama').value;
+    if (pakaiNama && (!kelas || !nama)) { $('msg').className = 'msg err'; $('msg').textContent = 'Pilih kelas dan nama Anda dulu.'; return; }
+    if ((!pakaiNama && !nis) || !kode) { $('msg').className = 'msg err'; $('msg').textContent = pakaiNama ? 'Isi Kode Akses dari Sensei.' : 'Isi NIS dan Kode Akses terlebih dahulu.'; return; }
     $('go').disabled = true; $('msg').className = 'msg wait'; $('msg').textContent = 'Memuat progres… (bisa sampai 20 detik)';
-    api({ action: 'progres', nis: nis, kode: kode }).then(function (d) {
+    (pakaiNama ? cariNis(kelas, nama, kode) : Promise.resolve(nis)).then(function (n) {
+      nis = n;
+      return api({ action: 'progres', nis: nis, kode: kode });
+    }).then(function (d) {
       DATA = d;
-      try { localStorage.setItem('jnlc_rapor_nis', nis); sessionStorage.setItem('jnlc_progres', JSON.stringify({ nis: nis, kode: kode })); } catch (e) {}
+      if (!demoMode) try {
+        localStorage.setItem('jnlc_rapor_nis', nis); sessionStorage.setItem('jnlc_progres', JSON.stringify({ nis: nis, kode: kode }));
+        if (pakaiNama) localStorage.setItem(PILIH_KEY, JSON.stringify({ kelas: kelas, nama: nama }));
+      } catch (e) {}
       $('nm').textContent = d.siswa.nama;
       $('masuk').classList.add('hidden'); $('hasil').classList.remove('hidden'); $('msg').className = 'msg';
       tampil(d.kini);
     }).catch(function (e) { $('msg').className = 'msg err'; $('msg').textContent = e.message; })
       .then(function () { $('go').disabled = false; });
   }
-  $('go').onclick = masuk;
+  $('go').onclick = function () { masuk(); };
+
+  /* ---------- pilih Kelas → Nama (daftar siswa sama dengan Pengajuan Cuti dan Daftar Ujian) ---------- */
+  var ROSTER_API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
+  var PILIH_KEY = 'jnlc_siswa_terpilih', CARA = 'nama', ROSTER = [];
+  function pakaiCara(c) {
+    CARA = c;
+    document.querySelectorAll('.lwNama').forEach(function (el) { el.classList.toggle('hidden', c !== 'nama'); });
+    document.querySelectorAll('.lwNis').forEach(function (el) { el.classList.toggle('hidden', c !== 'nis'); });
+    $('gantiCara').textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+    $('gantiCara').parentNode.classList.toggle('hidden', c === 'nis' && !ROSTER.length);
+    $('subMasuk').textContent = c === 'nama'
+      ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses pribadi yang sama dengan halaman Rapor. NIS terisi otomatis.'
+      : 'Gunakan NIS dan Kode Akses pribadi yang sama dengan halaman Rapor.';
+    $('msg').className = 'msg';
+  }
+  $('gantiCara').onclick = function (e) { e.preventDefault(); pakaiCara(CARA === 'nama' ? 'nis' : 'nama'); };
+  function isiNamaPilih() {
+    var k = $('lKelas').value, list = ROSTER.filter(function (r) { return r.kelas === k; });
+    $('lNama').innerHTML = '<option value="">' + (k ? '— pilih nama —' : '— pilih kelas dulu —') + '</option>' +
+      list.map(function (r) { return '<option>' + esc(r.nama) + '</option>'; }).join('');
+    $('lNama').disabled = !list.length;
+  }
+  $('lKelas').onchange = isiNamaPilih;
+  $('lNama').onchange = function () { if (this.value) $('kode').focus(); };
+  function muatRoster() {
+    var cb = '_progresRoster' + Date.now(), s = document.createElement('script');
+    var gagal = function () { if (!ROSTER.length) pakaiCara('nis'); };
+    var timer = setTimeout(gagal, 45000);
+    window[cb] = function (d) {
+      clearTimeout(timer);
+      if (!d || !d.ok || !d.roster || !d.roster.length) return gagal();
+      ROSTER = d.roster.filter(function (r) { return r.kelas && r.nama; }).sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+      var grup = {}, urut = [];
+      ROSTER.forEach(function (r) {
+        var c = r.cabang || 'Lainnya';
+        if (!grup[c]) { grup[c] = []; urut.push(c); }
+        if (grup[c].indexOf(r.kelas) < 0) grup[c].push(r.kelas);
+      });
+      urut.sort(function (a, b) { return a === 'Online' ? -1 : b === 'Online' ? 1 : a.localeCompare(b); });
+      $('lKelas').innerHTML = '<option value="">— pilih kelas —</option>' + urut.map(function (c) {
+        return '<optgroup label="' + esc(c) + '">' + grup[c].sort().map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</optgroup>';
+      }).join('');
+      $('lKelas').disabled = false;
+      try {
+        var last = JSON.parse(localStorage.getItem(PILIH_KEY) || 'null');
+        if (last && ROSTER.some(function (r) { return r.kelas === last.kelas; })) {
+          $('lKelas').value = last.kelas; isiNamaPilih();
+          if (ROSTER.some(function (r) { return r.kelas === last.kelas && r.nama === last.nama; })) $('lNama').value = last.nama;
+        }
+      } catch (e) {}
+      if (CARA === 'nis' && !$('nis').value.trim()) pakaiCara('nama'); else pakaiCara(CARA);
+    };
+    s.src = ROSTER_API + '?action=roster&callback=' + cb;
+    s.onerror = function () { clearTimeout(timer); gagal(); };
+    document.body.appendChild(s);
+  }
   ['nis', 'kode'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') masuk(); }); });
   $('keluar').onclick = function () {
     try { sessionStorage.removeItem('jnlc_progres'); } catch (e) {}
@@ -263,9 +341,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
   try {
     var last = localStorage.getItem('jnlc_rapor_nis'); if (last) $('nis').value = last;
     var ses = JSON.parse(sessionStorage.getItem('jnlc_progres') || 'null');
-    if (ses) { $('nis').value = ses.nis; $('kode').value = ses.kode; masuk(); }
+    if (ses) { $('nis').value = ses.nis; $('kode').value = ses.kode; masuk(true); }
   } catch (e) {}
-  if (new URLSearchParams(location.search).has('demo')) { $('nis').value = 'CONTOH-0001'; $('kode').value = 'CONTOH01'; masuk(); }
+  if (new URLSearchParams(location.search).has('demo')) { $('nis').value = 'CONTOH-0001'; $('kode').value = 'CONTOH01'; masuk(true); }
+  else muatRoster();
 })();
 </script>
 </body>
