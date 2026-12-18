@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Unggah Hasil MCU · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff7f6;color:#18354a;font:16px/1.55 system-ui,sans-serif}main{max-width:610px;margin:auto;padding:22px 15px 48px}a{color:#08665e;font-weight:700;text-decoration:none}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}img{width:86px}form{background:white;border-radius:22px;padding:clamp(18px,5vw,36px);box-shadow:0 9px 40px #18354a0e;border-top:6px solid #087568}h1{margin:4px 0 10px;font-size:clamp(25px,5vw,32px);line-height:1.25}p{margin:6px 0 18px}small{color:#106760;font-weight:bold;letter-spacing:.08em}label{display:block;font-weight:650;margin:16px 0 4px}input,button{display:block;max-width:100%;width:100%;min-width:0;font:inherit;border:1px solid #9eb8bc;border-radius:10px;padding:12px;background:white;color:inherit}input[type=file]{border:1px dashed #26837b;background:#f3faf9;font-size:14px}button,::file-selector-button{background:#066d63;color:white;font-weight:bold;border:0;cursor:pointer}::file-selector-button{border-radius:6px;padding:9px;margin-right:9px}button:disabled{opacity:.6;cursor:wait}.note{font-size:14px;color:#425e6b}.check{display:flex;font-size:14px;font-weight:450;align-items:flex-start;gap:10px;margin:22px 0}input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#066d63;margin:1px}output{display:block;color:#a02b21;font-weight:600}output:not(:empty){padding:14px;background:#fff5ed;border-radius:12px;margin-top:14px}output.ok{color:#06594f;background:#e1f6ef}fieldset{padding:0;border:0;margin:0;min-width:0}
+</style>
+<main><header><img src="logo/logo_jgec_new.png" alt="JNLC"><a href="index.html">← Beranda</a></header>
+<form id="upload" method="post" autocomplete="off">
+<small>LAYANAN SISWA</small>
+<h1>Unggah hasil MCU</h1>
+<p>Gunakan NIS dan Kode Akses Rapor. Siapkan hasil pemeriksaan kesehatan <i>(medical check-up)</i> yang jelas dan lengkap.</p>
+<fieldset disabled>
+<label for="nis">NIS</label><input id="nis" maxlength="64" required>
+<label for="kode">Kode Akses Rapor</label><input id="kode" type="password" maxlength="32" required>
+<label for="tanggal">Tanggal pemeriksaan</label><input id="tanggal" type="date" min="2000-01-01" required>
+<label for="file">Berkas hasil MCU</label><input id="file" type="file" accept="application/pdf,image/jpeg,image/png" required aria-describedby="help">
+<p class="note" id="help">Satu PDF, JPG, atau PNG, maksimal 5 MB. Untuk beberapa halaman, gabungkan dalam satu PDF.</p>
+<p class="note">Berkas disimpan secara privat oleh pengelola JNLC. Siapa pun dengan tautan absensi dapat melihat status “Diterima”. Status ini hanya menandakan penerimaan berkas.</p>
+<label class="check"><input type="checkbox" id="setuju" required>Saya mengirim hasil MCU saya sendiri dan menyetujui penyimpanan serta pencatatan status tersebut.</label>
+<button>Kirim hasil MCU</button></fieldset>
+<output role="status" aria-live="polite"></output><noscript>Aktifkan JavaScript untuk mengirim berkas.</noscript>
+</form></main>
+<script>
+const api='ENDPOINT',q=s=>document.querySelector(s),form=q('form'),fields=q('fieldset'),msg=q('output');
+q('#tanggal').max=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
+const errors={file:'Gunakan PDF, JPG, atau PNG yang valid, maksimal 5 MB.',login:'NIS atau Kode Akses tidak cocok. Periksa data Rapor Saya.',limit:'Terlalu banyak percobaan. Silakan coba lagi nanti.',busy:'Layanan sedang sibuk. Coba lagi sebentar.',input:'Periksa NIS, kode akses dan tanggal pemeriksaan.'};
+form.onsubmit=async e=>{
+e.preventDefault();if(fields.disabled)return;
+const f=q('#file').files[0],p={nis:q('#nis').value.trim(),kode:q('#kode').value.trim(),tanggal:q('#tanggal').value,setuju:q('#setuju').checked};
+msg.className='';
+if(!p.nis||!p.kode)return msg.textContent=errors.input;
+if(!f||!f.size||f.size>5242880)return msg.textContent=errors.file;
+fields.disabled=true;msg.textContent='Mengirim berkas… Biarkan halaman ini terbuka.';
+try{
+p.data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(f)});
+if(!/^(JVBERi0|iVBORw0KGgo|\/9j\/)/.test(p.data))return msg.textContent=errors.file;
+const res=await fetch(api,{method:'POST',credentials:'omit',body:JSON.stringify(p)}),d=await res.json();
+if(!res.ok||!d.ok){if(errors[d.error])return msg.textContent=errors[d.error];throw Error()}
+form.reset();msg.className='ok';msg.textContent='Berkas diterima. Simpan nomor bukti '+d.id+'. '+(d.synced?'Status absensi sudah diperbarui.':'Admin perlu mencocokkan data absensi. Tidak perlu mengirim ulang.');
+}catch{msg.textContent='Penerimaan belum dapat dikonfirmasi. Coba lagi dengan berkas dan tanggal yang sama.'}
+finally{fields.disabled=false;msg.scrollIntoView({block:'nearest'})}
+};
+if(api.startsWith('https://script.google.com/macros/s/'))fields.disabled=false;else msg.textContent='Layanan belum aktif.';
+</script></html>
