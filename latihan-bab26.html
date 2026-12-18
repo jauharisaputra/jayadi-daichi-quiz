@@ -27,13 +27,15 @@
     .panel > * + *{margin-top:13px}
     .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     label{display:block;font-weight:600}
-    input,textarea{display:block;width:100%;border:1px solid #aabdb9;padding:10px 12px;border-radius:9px;font:inherit;color:inherit;background:#fff}
+    input,textarea,select{display:block;width:100%;border:1px solid #aabdb9;padding:10px 12px;border-radius:9px;font:inherit;color:inherit;background:#fff}
     textarea{resize:vertical;min-height:76px}
-    input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #207a6d;outline-offset:2px}
+    input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #207a6d;outline-offset:2px}
     button{font:inherit;font-weight:700;color:white;background:var(--green);border:1px solid var(--green);border-radius:9px;padding:10px 14px;cursor:pointer}
     button.secondary{color:var(--green);background:white}
     button:disabled{opacity:.58;cursor:default}
     .hint{color:var(--muted);font-size:.93rem}
+    .cara-sembunyi{display:none!important}
+    #gantiCara{color:#207a6d;font-weight:600}
     .status{margin:12px 0}
     .status:empty{display:none}
     .status.error{color:#9a312b}
@@ -73,10 +75,13 @@
       <p>Waktu mulai saat tombol ditekan dan terus berjalan saat halaman ditutup. Kirim jawaban sebelum waktu habis. Setiap NIS memiliki satu percobaan.</p>
       <p class="hint">Nilai tugas 80–100 dihitung dari jumlah jawaban benar. Terjemahan atau kalimat yang perlu diperiksa Sensei akan menunda nilai final.</p>
       <div class="fields">
-        <label>NIS <input name="nis" autocomplete="username" maxlength="64" required></label>
+        <label class="cara-nama">Kelas <select name="kelas" id="lKelas" disabled><option value="">Memuat daftar kelas…</option></select></label>
+        <label class="cara-nama">Nama <select name="nama" id="lNama" disabled><option value="">— pilih kelas dulu —</option></select></label>
+        <label class="cara-nis cara-sembunyi">NIS <input name="nis" autocomplete="username" maxlength="64"></label>
         <label>Kode Akses <input name="kode" type="password" autocomplete="current-password" maxlength="32" required></label>
       </div>
-      <p class="hint">Gunakan NIS dan Kode Akses dari Rapor Saya (N4).</p>
+      <p class="hint" id="petunjuk">Pilih kelas dan nama Anda, lalu isi Kode Akses dari Rapor Saya (N4). NIS terisi otomatis.</p>
+      <p class="hint"><a href="#" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
       <button id="start" type="submit" disabled>Mulai atau lanjutkan</button>
       <noscript><p>Aktifkan JavaScript untuk mengerjakan tugas.</p></noscript>
     </form>
@@ -268,7 +273,15 @@
       message('Memverifikasi identitas…');
       try {
         const credentials = new FormData(startForm);
-          const result = await api({ action: 'start', nis: credentials.get('nis'), kode: credentials.get('kode') });
+        let nis = String(credentials.get('nis') || '').trim();
+        const kode = credentials.get('kode');
+        if (cara === 'nama') {
+          const kelas = startForm.elements.kelas.value, nama = startForm.elements.nama.value;
+          if (!kelas || !nama) throw new Error('Pilih kelas dan nama Anda dulu.');
+          nis = await cariNis(kelas, nama, kode);
+          try { localStorage.setItem(PILIH_KEY, JSON.stringify({ kelas, nama })); } catch (_) {}
+        } else if (!nis) throw new Error('Isi NIS terlebih dahulu.');
+        const result = await api({ action: 'start', nis, kode });
         const existing = savedSession();
         answers = existing && existing.token === result.token &&
           Array.isArray(existing.answers) && existing.answers.length === 73
@@ -310,6 +323,91 @@
       catch (error) { message(error.message, true); }
       finally { get('refresh').disabled = false; }
     };
+
+    /* Masuk dengan pilih Kelas → Nama (daftar sama dengan Daftar Ujian dan Pengajuan Cuti).
+       NIS dicari server Rapor JNLC lewat pemeriksaan Kelas + Nama + Kode Akses, lalu Tugas Harian dimulai seperti biasa. */
+    const RAPOR_API = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';
+    const ROSTER_API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
+    const PILIH_KEY = 'jnlc_siswa_terpilih';
+    let cara = 'nama';
+    let roster = [];
+
+    async function cariNis(kelas, nama, kode) {
+      let result;
+      try {
+        const response = await fetch(RAPOR_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ action: 'cutiSaya', kelas, nama, kode }),
+          signal: AbortSignal.timeout(45000)
+        });
+        result = await response.json();
+      } catch (_) { throw new Error('Gagal terhubung ke server. Periksa internet, lalu coba lagi.'); }
+      if (!result || !result.ok || !result.siswa || !result.siswa.nis) throw new Error((result && result.error) || 'Nama dan Kode Akses belum cocok. Tanyakan ke Sensei.');
+      return result.siswa.nis;
+    }
+
+    function pakaiCara(c) {
+      cara = c;
+      startForm.querySelectorAll('.cara-nama').forEach(el => el.classList.toggle('cara-sembunyi', c !== 'nama'));
+      startForm.querySelectorAll('.cara-nis').forEach(el => el.classList.toggle('cara-sembunyi', c !== 'nis'));
+      get('gantiCara').textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+      get('gantiCara').parentNode.classList.toggle('cara-sembunyi', c === 'nis' && !roster.length);
+      get('petunjuk').textContent = c === 'nama'
+        ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses dari Rapor Saya (N4). NIS terisi otomatis.'
+        : 'Gunakan NIS dan Kode Akses dari Rapor Saya (N4).';
+    }
+    get('gantiCara').onclick = event => { event.preventDefault(); pakaiCara(cara === 'nama' ? 'nis' : 'nama'); message(''); };
+
+    function option(value, text) {
+      const o = document.createElement('option');
+      o.value = value; o.textContent = text === undefined ? value : text;
+      return o;
+    }
+    function isiNama() {
+      const kelas = get('lKelas').value, list = roster.filter(r => r.kelas === kelas);
+      get('lNama').replaceChildren(option('', kelas ? '— pilih nama —' : '— pilih kelas dulu —'), ...list.map(r => option(r.nama)));
+      get('lNama').disabled = !list.length;
+    }
+    get('lKelas').addEventListener('change', isiNama);
+    get('lNama').addEventListener('change', () => { if (get('lNama').value) startForm.elements.kode.focus(); });
+
+    function muatRoster() {
+      const cb = '_tugasRoster' + Date.now(), tag = document.createElement('script');
+      const gagal = () => { if (!roster.length) pakaiCara('nis'); };
+      const timer = setTimeout(gagal, 45000);
+      window[cb] = data => {
+        clearTimeout(timer);
+        if (!data || !data.ok || !Array.isArray(data.roster) || !data.roster.length) return gagal();
+        roster = data.roster.filter(r => r.kelas && r.nama).sort((a, b) => a.nama.localeCompare(b.nama));
+        const grup = {}, urut = [];
+        roster.forEach(r => {
+          const c = r.cabang || 'Lainnya';
+          if (!grup[c]) { grup[c] = []; urut.push(c); }
+          if (!grup[c].includes(r.kelas)) grup[c].push(r.kelas);
+        });
+        urut.sort((a, b) => a === 'Online' ? -1 : b === 'Online' ? 1 : a.localeCompare(b));
+        get('lKelas').replaceChildren(option('', '— pilih kelas —'), ...urut.map(c => {
+          const g = document.createElement('optgroup');
+          g.label = c;
+          g.append(...grup[c].sort().map(k => option(k)));
+          return g;
+        }));
+        get('lKelas').disabled = false;
+        try {
+          const last = JSON.parse(localStorage.getItem(PILIH_KEY) || 'null');
+          if (last && roster.some(r => r.kelas === last.kelas)) {
+            get('lKelas').value = last.kelas; isiNama();
+            if (roster.some(r => r.kelas === last.kelas && r.nama === last.nama)) get('lNama').value = last.nama;
+          }
+        } catch (_) {}
+        pakaiCara(cara === 'nis' && !startForm.elements.nis.value.trim() ? 'nama' : cara);
+      };
+      tag.src = ROSTER_API + '?action=roster&callback=' + cb;
+      tag.onerror = () => { clearTimeout(timer); gagal(); };
+      document.body.appendChild(tag);
+    }
+    muatRoster();
 
     async function boot() {
       try {
