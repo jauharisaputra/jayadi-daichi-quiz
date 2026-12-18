@@ -238,6 +238,7 @@
                 <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
                 <li>Jangan membuka tab baru atau aplikasi lain selama ujian berlangsung.</li>
                 <li>Keluar dari <b>Fullscreen</b>, pindah tab, atau membuka aplikasi lain lebih dari beberapa detik dihitung sebagai <b>pelanggaran</b>. Pada pelanggaran ke-3, ujian otomatis diselesaikan.</li>
+                <li>Di <b>iPad dan iPhone</b>, keluar dari layar penuh tidak dihitung sebagai pelanggaran, tetapi pindah tab atau aplikasi tetap dihitung.</li>
                 <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
                 <li>Jawaban akan tersimpan hanya selama ujian berlangsung.</li>
             </ul>
@@ -1172,7 +1173,16 @@ ${statusText}
         window.addEventListener("focus", acAwayEnd);
 
         // ---------- Fullscreen (diberi waktu 10 detik untuk kembali) ----------
+        // iPad / iPhone (iOS & iPadOS): layar penuh di Safari mudah lepas sendiri
+        // karena usapan atau gulir, jadi keluar layar penuh TIDAK dihitung pelanggaran.
+        // iPadOS Safari mengaku "Mac", maka dikenali dari layar sentuhnya.
+        function acPerangkatIOS() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) ||
+                ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+        }
         function acOnFullscreenChange() {
+            if (acPerangkatIOS()) return;   // iPad/iPhone: tidak dihitung
             if (acIsFullscreen()) {
                 acFsSeen = true;
                 if (acFsTimer) {

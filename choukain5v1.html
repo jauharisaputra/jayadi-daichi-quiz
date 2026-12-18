@@ -172,6 +172,7 @@
                     <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
                     <li>Jangan berpindah tab atau membuka aplikasi lain selama ujian.</li>
                     <li>Jika keluar dari <b>Fullscreen</b>, ujian akan otomatis dikumpulkan.</li>
+                    <li>Di <b>iPad dan iPhone</b>, keluar dari layar penuh tidak dihitung sebagai pelanggaran, tetapi pindah tab atau aplikasi tetap dihitung.</li>
                     <li>Jika halaman <b>direfresh</b>, ujian akan dihentikan.</li>
                     <li>Gunakan <b>earphone/headset</b> agar audio terdengar jelas.</li>
                     <li>Pastikan volume perangkat sudah dinyalakan.</li>
@@ -391,8 +392,16 @@ ${opsi}
             let elem = document.documentElement;
             if (elem.requestFullscreen) elem.requestFullscreen();
         }
+        // iPad / iPhone (iOS & iPadOS): layar penuh di Safari mudah lepas sendiri
+        // karena usapan atau gulir, jadi keluar layar penuh TIDAK dihitung pelanggaran.
+        // iPadOS Safari mengaku "Mac", maka dikenali dari layar sentuhnya.
+        function perangkatIOS() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) ||
+                ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+        }
         document.addEventListener("fullscreenchange", () => {
-            if (!document.fullscreenElement) submitExam("Keluar Fullscreen");
+            if (!document.fullscreenElement && !perangkatIOS()) submitExam("Keluar Fullscreen");
         });
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) submitExam("Pindah Tab");

@@ -378,6 +378,7 @@
                 <li>Jangan membuka tab baru atau aplikasi lain selama ujian berlangsung.</li>
                 <li>Keluar dari <b>Fullscreen</b>, pindah tab, atau membuka aplikasi lain dihitung sebagai
                     <b>pelanggaran</b>. Setelah <b>3 kali</b>, ujian otomatis diselesaikan.</li>
+                <li>Di <b>iPad dan iPhone</b>, keluar dari layar penuh tidak dihitung sebagai pelanggaran, tetapi pindah tab atau aplikasi tetap dihitung.</li>
                 <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
                 <li>Jika halaman tidak sengaja ter-refresh, login lagi dengan <b>nama yang sama</b> untuk melanjutkan.
                     Waktu tetap berjalan.</li>
@@ -1537,8 +1538,16 @@
             }, 300);
         });
 
+        // iPad / iPhone (iOS & iPadOS): layar penuh di Safari mudah lepas sendiri
+        // karena usapan atau gulir, jadi keluar layar penuh TIDAK dihitung pelanggaran.
+        // iPadOS Safari mengaku "Mac", maka dikenali dari layar sentuhnya.
+        function perangkatIOS() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) ||
+                ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+        }
         function onFullscreenChange() {
-            if (FS_SUPPORTED && !isFullscreen()) pelanggaran("Keluar dari mode fullscreen");
+            if (FS_SUPPORTED && !perangkatIOS() && !isFullscreen()) pelanggaran("Keluar dari mode fullscreen");
         }
         document.addEventListener("fullscreenchange", onFullscreenChange);
         document.addEventListener("webkitfullscreenchange", onFullscreenChange);
