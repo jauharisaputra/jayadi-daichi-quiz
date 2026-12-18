@@ -1,0 +1,100 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kanji N5 & N4 · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#15253a;font:16px/1.5 system-ui,sans-serif}header{background:#102038;color:white}main,header div,footer{max-width:970px;margin:auto;padding:18px}header div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header a{color:white;text-decoration:none}header b,small{font-size:13px;letter-spacing:.06em}h1,h2,p{margin:0 0 10px}h1{font-size:29px;letter-spacing:-1px}button,input,select{background:white;color:inherit;font:inherit;font-weight:600;border:1px solid #cedbdc;border-radius:12px;padding:10px 14px;min-height:45px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#168263}button.active,.go{background:#14694f;color:white;border-color:#14694f}button:disabled{opacity:.5;cursor:default}nav{justify-content:start;margin:18px 0}nav button{flex:1}section{background:white;padding:20px;border:1px solid #dde6e5;border-radius:20px;box-shadow:0 5px 15px #14283d05}small,a{color:#14694f;font-weight:700}footer,details,p{color:#526576;font-size:14px}summary{cursor:pointer}progress{width:100%;accent-color:#188361;height:9px}article{display:grid;grid-template-columns: minmax(270px, .95fr) 1.25fr;gap:28px;margin:20px 0}.paper{margin:0 auto 12px;width:min(100%,300px);position:relative;background:linear-gradient(90deg,transparent 49.8%,#c9d6d8 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#c9d6d8 50%,transparent 50.2%),#f8faf9;border:1px solid #cbd8d6;border-radius:16px}svg,canvas{width:100%;display:block;aspect-ratio:1}canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}.center{text-align:center}.controls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.controls button{padding:8px 12px}.jp,[lang=ja]{font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;font-weight:500}.reading{font-size:20px;margin:3px 0 15px;overflow-wrap:anywhere}.example{background:#e8f6f0;padding:15px;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}.example .jp{font-size:28px;margin-top:10px}rt{font-size:14px}h2 span{font-size:36px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:16px}.grid button{font-size:28px;padding:6px}.grid small{font:12px system-ui;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.done,.right{background:#dcf6e9!important;color:#10583f}.wrong{background:#ffe7e4!important;color:#9f2924}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.answers button{font-size:21px;overflow-wrap:anywhere;opacity:1}#prompt{font-size:clamp(28px,6vw,48px);margin:18px 0;overflow-wrap:anywhere}input{width:100%;font-weight:400}#feedback{margin:15px 0}label{display:block;margin:16px 0}label select{display:block;width:100%;margin-top:6px}footer{padding-bottom:50px}.line{border-top:1px solid #dce5e3;padding:10px 0}
+@media(max-width:660px){article{display:block}article>div+div{margin-top:18px}main,section{padding:12px}button,select{font-size:14px;padding:9px}h1{font-size:23px}.paper{max-width:235px}.answers button{font-size:18px}.row{gap:4px}nav{margin:12px 0}}
+</style>
+<header><div><a href="index.html">← Beranda JNLC</a><b>漢字 &nbsp; / &nbsp; JNLC</b></div></header>
+<main><div class="row"><h1>Belajar Kanji</h1><select id="level" aria-label="Level"><option value="5">JLPT N5</option><option value="4">JLPT N4</option></select></div>
+<div id="status"></div><nav><button>Belajar</button><button>Daftar</button><button>Latihan</button></nav><section id="app"></section></main>
+<footer><p id="save">Progres belajar tersimpan di browser ini. Latihan mandiri tidak masuk rapor.</p>
+<details><summary>Sumber materi dan lisensi</summary>Pengelompokan belajar mengikuti <a href="https://jlptsensei.com/jlpt-n5-kanji-list/">N5</a> dan <a href="https://jlptsensei.com/jlpt-n4-kanji-list/">N4</a> JLPT Sensei sebagai panduan belajar. Bacaan diadaptasi dari <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2 © EDRDG</a> melalui <a href="https://github.com/davidluzgouveia/kanji-data">kanji-data</a>, on’yomi diubah ke katakana (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Jalur goresan diekstrak dan dianimasikan dari <a href="https://kanjivg.tagaini.net/">KanjiVG © Ulrich Apel</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</details></footer>
+<script src="kanji-data.js"></script><script>
+const $=id=>document.getElementById(id),app=$('app'),level=$('level'),tabs=[...document.querySelectorAll('nav button')];
+let all,pos,timer,db={},mode=0;
+try{db=JSON.parse(localStorage.getItem('jnlc.kanji.v1'))||{}}catch{}
+function save(){try{localStorage.setItem('jnlc.kanji.v1',JSON.stringify(db))}catch{$('save').textContent='Penyimpanan browser tidak tersedia. Progres hanya untuk sesi ini.'}}
+function progress(){
+ const n=all.filter(c=>db[c.k]).length;
+ $('status').innerHTML='<small>'+n+' dari '+all.length+' kanji dikuasai</small><progress aria-label="Penguasaan kanji" max="'+all.length+'" value="'+n+'"></progress>'
+}
+function init(){all=cards.filter(c=>c.l==level.value);pos=db['pos'+level.value]||0;show(0)}
+function show(i){clearTimeout(timer);progress();tabs.forEach((t,j)=>t.classList.toggle('active',j===i));[study,list,setup][i]()}
+tabs.forEach((t,i)=>t.onclick=()=>show(i));level.onchange=()=>{history.replaceState(null,'','?n='+level.value);init()};
+function openCard(c){pos=all.indexOf(c);db['pos'+level.value]=pos;save();show(0);scrollTo(0,0)}
+function reading(a){return a.map(s=>s.replace('.', '<span style="color:#167653">·</span>')).join('、')||'Tidak tercatat'}
+function study(){
+ const c=all[pos],n=c.p.length;
+ app.innerHTML=`<div class="row"><button id="prev">← Kembali</button><b>${pos+1} / ${all.length}</b><button id="next">Berikutnya →</button></div>
+ <article><div class="center"><div class="paper"><svg viewBox="0 0 109 109" fill="none" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" aria-label="Urutan goresan ${c.k}"><g stroke="#dde5e5" id="guide">${c.p.map(d=>'<path d="'+d+'"/>').join('')}</g><g id="ink" stroke="#142a41"></g></svg><canvas width="600" height="600" aria-label="Area latihan menulis"></canvas></div>
+ <p id="count"></p><div class="controls"><button id="back" aria-label="Kurangi satu goresan">−</button><button class="go" id="play">▶ Putar</button><button id="step" aria-label="Tambah satu goresan">+</button></div>
+ <p style="margin-top:14px">Tulis dengan jari atau mouse di kotak.</p><div class="controls"><button id="trace">Jiplak</button><button id="blank">Tanpa pola</button><button id="clear">Hapus</button></div></div>
+ <div><h2><span lang="ja">${c.k}</span> &nbsp;${c.m}</h2>
+ <small>KUN’YOMI · 訓読み</small><div class="reading" lang="ja">${reading(c.kun)}</div>
+ <small>ON’YOMI · 音読み</small><div class="reading" lang="ja">${reading(c.on)}</div>
+ <details><summary>Cara membaca notasi</summary>Kun’yomi adalah bacaan asli Jepang. On’yomi berasal dari bahasa Tionghoa. Titik memisahkan akhiran kana, misalnya 読む dibaca よ·む. Tanda hubung menunjukkan sambungan kata. Beberapa bacaan kamus jarang dipakai. Pelajari bacaan sesuai contoh kata.</details>
+ <div class="example"><small>CONTOH PENGGUNAAN</small><div class="jp" lang="ja"><ruby>${c.w}<rt>${c.r}</rt></ruby></div>${c.t}</div>
+ <button id="mark"></button></div></article>`;
+ $('prev').disabled=!pos;$('next').disabled=pos===all.length-1;
+ $('prev').onclick=()=>openCard(all[pos-1]);$('next').onclick=()=>openCard(all[pos+1]);
+ const mark=()=>{$('mark').textContent=db[c.k]?'✓ Dikuasai · Batalkan':'Tandai sudah dikuasai';$('mark').classList.toggle('done',!!db[c.k]);progress()};mark();
+ $('mark').onclick=()=>{db[c.k]=!db[c.k];save();mark()};
+ const cv=app.querySelector('canvas'),ctx=cv.getContext('2d'),ink=$('ink'),guide=$('guide');
+ ctx.lineCap='round';ctx.lineWidth=18;ctx.strokeStyle='#178564';
+ let pointer=null,i=n,running=false;
+ function xy(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*600/b.width,(e.clientY-b.top)*600/b.height]}
+ cv.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;cv.setPointerCapture(pointer);ctx.beginPath();ctx.moveTo(...xy(e))};
+ cv.onpointermove=e=>{if(e.pointerId===pointer){ctx.lineTo(...xy(e));ctx.stroke()}};
+ cv.onlostpointercapture=()=>pointer=null;
+ $('clear').onclick=()=>ctx.clearRect(0,0,600,600);
+ function stop(){clearTimeout(timer);running=false;$('play').textContent='▶ Putar'}
+ function draw(j,animate=false){
+ i=j;guide.style.display='';ink.innerHTML='';
+ for(let x=0;x<i;x++)ink.append(guide.children[x].cloneNode());
+ $('count').textContent='Goresan '+i+' / '+n;
+ if(i&&(animate||i<n))ink.lastChild.setAttribute('stroke','#df582d');
+ if(animate){const p=ink.lastChild,l=p.getTotalLength();p.style.strokeDasharray=l;p.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:620,fill:'forwards'});timer=setTimeout(()=>{if(i<n)draw(i+1,true);else{stop();draw(n)}},850)}
+ }
+ draw(n);
+ $('play').onclick=()=>{if(running){stop();draw(i);return}running=true;$('play').textContent='Ⅱ Jeda';draw(i===n?1:i+1,true)};
+ $('step').onclick=()=>{stop();draw(i===n?1:i+1)};
+ $('back').onclick=()=>{stop();draw(Math.max(0,i-1))};
+ $('trace').onclick=()=>{stop();draw(0)};
+ $('blank').onclick=()=>{stop();draw(0);guide.style.display='none';$('count').textContent='Tulis dari ingatan, lalu putar untuk membandingkan.'};
+}
+function norm(s){return s.replace(/[.・\s-]/g,'').replace(/[ァ-ヶ]/g,x=>String.fromCharCode(x.charCodeAt(0)-96)).toLowerCase()}
+function list(){
+ app.innerHTML='<input id="find" placeholder="Cari kanji, kana, atau arti…" aria-label="Cari kanji"><label><input style="width:auto;min-height:0" type="checkbox" id="new"> Belum dikuasai</label><div class="grid" id="grid"></div>';
+ function filter(){let grid=$('grid');grid.replaceChildren();all.forEach(c=>{if(($('new').checked&&db[c.k])||![c.k,c.m,c.w,c.t,c.r,...c.kun,...c.on].some(x=>norm(x).includes(norm($('find').value))))return;
+ let b=document.createElement('button');b.innerHTML='<span lang="ja">'+c.k+'</span><small>'+c.m+'</small>';b.title=c.m;b.className=db[c.k]?'done':'';b.onclick=()=>openCard(c);grid.append(b)});if(!grid.children.length)grid.textContent='Kosong'}
+ $('find').oninput=$('new').onchange=filter;filter()
+}
+const types=['Campuran','Arti kanji','Bacaan kata','Pilih kanji','Ketik bacaan kata','Kun’yomi','On’yomi'];
+function setup(){
+ app.innerHTML=`<h2>Latihan N${level.value}</h2><p>Jawab 10 soal acak. Setelah selesai, ulangi soal yang salah.</p><label>Jenis latihan<select id="type">${types.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label><button class="go" id="start">Mulai latihan</button>`;
+ $('type').value=mode;$('start').onclick=()=>{mode=+$('type').value;quiz(shuffle(all.filter(c=>mode!==5||c.kun.length).filter(c=>mode!==6||c.on.length)).slice(0,10).map(c=>({c,f:mode||1+Math.floor(Math.random()*3)})))}
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quiz(q){
+ let index=0,miss=[];
+ function ask(){
+ if(index===q.length){
+ app.innerHTML='<small>HASIL LATIHAN</small><h2>'+Math.round(100*(1-miss.length/q.length))+' / 100</h2><p>'+(q.length-miss.length)+' benar dari '+q.length+' soal.</p>'+miss.map(({c})=>'<div class="line">'+c.k+' · '+c.m+' — '+c.w+' ('+c.r+') · '+c.t+'</div>').join('')+'<nav><button id="again">Latihan baru</button>'+(miss.length?'<button id="retry" class="go">Ulangi yang salah</button>':'')+'</nav>';
+ $('again').onclick=setup;if(miss.length)$('retry').onclick=()=>quiz(shuffle(miss));return}
+ const {c,f}=q[index],key=f===5?'kun':'on',val=x=>f===1?x.m:f===3?x.k:x.r;
+ const correct=f>=5?c[key][0]:val(c),prompt=f===3?c.m:f===2||f===4?c.w:c.k;
+ let pool=f>=5?all.flatMap(x=>x[key]).filter(s=>!c[key].map(norm).includes(norm(s))):all.filter(x=>val(x)!==correct&&(f!==3||x.m!==c.m)).map(val);
+ const choices=shuffle([correct,...shuffle(new Map(pool.map(x=>[norm(x),x])).values()).slice(0,3)]);
+ app.innerHTML=`<small>SOAL ${index+1} / ${q.length} · ${types[f]}</small><div class="center" id="prompt">${prompt}</div>${f===4?'<form><input id="typed" required autocomplete="off" placeholder="Jawab dengan hiragana" aria-label="Bacaan"><button class="go" style="margin-top:10px">Periksa</button></form>':'<div class="answers">'+choices.map(s=>'<button>'+s+'</button>').join('')+'</div>'}<div id="feedback" aria-live="polite"></div>`;
+ const buttons=app.querySelectorAll('button');
+ function check(s){const ok=f===4?/^[ぁ-ゖァ-ヶー]+$/.test(s)&&norm(s)===norm(correct):s===correct;if(!ok)miss.push(q[index]);
+ buttons.forEach(b=>{b.disabled=true;if(b.textContent===correct)b.className='right';else if(b.textContent===s)b.className='wrong'});
+ if(f===4)$('typed').disabled=true;
+ $('feedback').innerHTML='<div class="example '+(ok?'right':'wrong')+'"><b>'+(ok?'Benar!':'Jawaban yang tepat adalah '+correct)+'</b><br>'+c.k+' · '+c.m+'<br>'+c.w+' ('+c.r+') — '+c.t+'</div><button class="go" id="continue">'+(index+1===q.length?'Lihat hasil':'Soal berikutnya →')+'</button>';
+ $('continue').onclick=()=>{index++;ask()}
+ }
+ if(f===4)app.querySelector('form').onsubmit=e=>{e.preventDefault();if(!$('typed').disabled)check($('typed').value.trim())};else buttons.forEach(b=>b.onclick=()=>check(b.textContent))
+ }
+ ask()
+}
+level.value=new URLSearchParams(location.search).get('n')==='4'?'4':'5';init();
+</script></html>
