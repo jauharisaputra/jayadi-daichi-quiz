@@ -39,6 +39,8 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.red{background:var(--red)} .btn.green{background:var(--green)} .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
 .hint{font-size:.85rem;color:var(--muted);margin-top:12px}
+.sw-sembunyi{display:none!important}
+#s-ganti{color:#e68400;font-weight:700}
 .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.92rem;display:none}
 .msg.err{display:block;background:var(--red-bg);color:#8a1022}
 .msg.ok{display:block;background:var(--green-bg);color:#0f5a36}
@@ -180,11 +182,14 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
       <div class="grid">
         <div><label for="s-level">Level</label>
           <select id="s-level"><option value="N5">N5 (Daichi 1)</option><option value="N4">N4 (Daichi 2)</option></select></div>
-        <div><label for="s-nis">NIS</label><input id="s-nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
+        <div class="sw-nama"><label for="s-kelas">Kelas</label><select id="s-kelas" disabled><option value="">Memuat daftar kelas…</option></select></div>
+        <div class="sw-nama"><label for="s-nama">Nama</label><select id="s-nama" disabled><option value="">— pilih kelas dulu —</option></select></div>
+        <div class="sw-nis sw-sembunyi"><label for="s-nis">NIS</label><input id="s-nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
         <div><label for="s-kode">Kode Akses</label><input id="s-kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
         <div><button class="btn" id="s-go">Lihat Rapor</button></div>
       </div>
-      <p class="hint">Masukkan NIS dan Kode Akses pribadi yang diberikan Sensei. Kode ini rahasia — jangan dibagikan ke teman.
+      <p class="hint"><a href="#" id="s-ganti">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
+      <p class="hint"><span id="s-petunjuk">Pilih kelas dan nama Anda, lalu isi Kode Akses pribadi yang diberikan Sensei. NIS terisi otomatis.</span> Kode ini rahasia — jangan dibagikan ke teman.
         Kelas masih berjalan? Pantau kuis, kehadiran, dan perkiraan nilai di <a href="progres-saya.html" style="color:#e68400;font-weight:700">📈 Progres Saya</a>.</p>
     </div>
 
@@ -805,13 +810,87 @@ async function busy(btn, fn) {
   try { await fn(); } catch (e) { msg(e.message); } finally { btn.disabled = false; btn.textContent = t; }
 }
 try { const last = localStorage.getItem('jnlc_rapor_nis'); if (last) $('#s-nis').value = last; } catch (e) {}
+const DEMO_RAPOR = new URLSearchParams(location.search).has('demo');
 $('#s-go').onclick = () => busy($('#s-go'), async () => {
-  const nis = $('#s-nis').value.trim(), kode = $('#s-kode').value.trim().toUpperCase().replace(/\s+/g, '');
-  if (!nis || !kode) throw new Error('Isi NIS dan Kode Akses terlebih dahulu.');
+  let nis = $('#s-nis').value.trim();
+  const kode = $('#s-kode').value.trim().toUpperCase().replace(/\s+/g, '');
+  const kelas = $('#s-kelas').value, nama = $('#s-nama').value, pakaiNama = SW_CARA === 'nama' && !DEMO_RAPOR;
+  if (pakaiNama && (!kelas || !nama)) throw new Error('Pilih kelas dan nama Anda dulu.');
+  if (pakaiNama && !kode) throw new Error('Isi Kode Akses dari Sensei.');
+  if (!pakaiNama && (!nis || !kode)) throw new Error('Isi NIS dan Kode Akses terlebih dahulu.');
+  if (pakaiNama) nis = await cariNisSiswa(kelas, nama, kode);
   const d = await api({ action: 'student', level: $('#s-level').value, nis, kode });
-  try { localStorage.setItem('jnlc_rapor_nis', nis); } catch (e) {}
+  if (!DEMO_RAPOR) try {
+    localStorage.setItem('jnlc_rapor_nis', nis);
+    if (pakaiNama) localStorage.setItem(SW_PILIH, JSON.stringify({ kelas, nama }));
+  } catch (e) {}
   META = d.meta || {}; render(d.students);
 });
+
+/* ===== Masuk siswa: pilih Kelas → Nama (daftar sama dengan Pengajuan Cuti dan Daftar Ujian) =====
+   NIS dicari server Rapor JNLC lewat pemeriksaan yang sama dengan Pengajuan Cuti (Kelas + Nama + Kode Akses),
+   dan baru dipakai setelah Kode Akses cocok. */
+const SW_ROSTER_API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
+const SW_PILIH = 'jnlc_siswa_terpilih';
+let SW_CARA = 'nama', SW_ROSTER = [];
+async function cariNisSiswa(kelas, nama, kode) {
+  let d;
+  try { d = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'cutiSaya', kelas, nama, kode }) })).json(); }
+  catch (e) { throw new Error('Gagal terhubung ke server. Periksa internet, lalu coba lagi.'); }
+  if (!d || !d.ok || !d.siswa || !d.siswa.nis) throw new Error((d && d.error) || 'Nama dan Kode Akses belum cocok. Tanyakan ke Sensei.');
+  return d.siswa.nis;
+}
+function swCara(c) {
+  SW_CARA = c;
+  document.querySelectorAll('.sw-nama').forEach(el => el.classList.toggle('sw-sembunyi', c !== 'nama'));
+  document.querySelectorAll('.sw-nis').forEach(el => el.classList.toggle('sw-sembunyi', c !== 'nis'));
+  $('#s-ganti').textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+  $('#s-ganti').parentNode.classList.toggle('sw-sembunyi', c === 'nis' && !SW_ROSTER.length);
+  $('#s-petunjuk').textContent = c === 'nama'
+    ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses pribadi yang diberikan Sensei. NIS terisi otomatis.'
+    : 'Masukkan NIS dan Kode Akses pribadi yang diberikan Sensei.';
+}
+$('#s-ganti').onclick = e => { e.preventDefault(); swCara(SW_CARA === 'nama' ? 'nis' : 'nama'); msg(''); };
+function swIsiNama() {
+  const k = $('#s-kelas').value, list = SW_ROSTER.filter(r => r.kelas === k);
+  $('#s-nama').innerHTML = '<option value="">' + (k ? '— pilih nama —' : '— pilih kelas dulu —') + '</option>' +
+    list.map(r => '<option>' + esc(r.nama) + '</option>').join('');
+  $('#s-nama').disabled = !list.length;
+}
+$('#s-kelas').addEventListener('change', swIsiNama);
+$('#s-nama').addEventListener('change', () => { if ($('#s-nama').value) $('#s-kode').focus(); });
+function swMuatRoster() {
+  const cb = '_raporRoster' + Date.now(), s = document.createElement('script');
+  const gagal = () => { if (!SW_ROSTER.length) swCara('nis'); };
+  const timer = setTimeout(gagal, 45000);
+  window[cb] = d => {
+    clearTimeout(timer);
+    if (!d || !d.ok || !d.roster || !d.roster.length) return gagal();
+    SW_ROSTER = d.roster.filter(r => r.kelas && r.nama).sort((a, b) => a.nama.localeCompare(b.nama));
+    const grup = {}, urut = [];
+    SW_ROSTER.forEach(r => {
+      const c = r.cabang || 'Lainnya';
+      if (!grup[c]) { grup[c] = []; urut.push(c); }
+      if (!grup[c].includes(r.kelas)) grup[c].push(r.kelas);
+    });
+    urut.sort((a, b) => a === 'Online' ? -1 : b === 'Online' ? 1 : a.localeCompare(b));
+    $('#s-kelas').innerHTML = '<option value="">— pilih kelas —</option>' + urut.map(c =>
+      '<optgroup label="' + esc(c) + '">' + grup[c].sort().map(k => '<option>' + esc(k) + '</option>').join('') + '</optgroup>').join('');
+    $('#s-kelas').disabled = false;
+    try {
+      const last = JSON.parse(localStorage.getItem(SW_PILIH) || 'null');
+      if (last && SW_ROSTER.some(r => r.kelas === last.kelas)) {
+        $('#s-kelas').value = last.kelas; swIsiNama();
+        if (SW_ROSTER.some(r => r.kelas === last.kelas && r.nama === last.nama)) $('#s-nama').value = last.nama;
+      }
+    } catch (e) {}
+    if (SW_CARA === 'nis' && !$('#s-nis').value.trim()) swCara('nama'); else swCara(SW_CARA);
+  };
+  s.src = SW_ROSTER_API + '?action=roster&callback=' + cb;
+  s.onerror = () => { clearTimeout(timer); gagal(); };
+  document.body.appendChild(s);
+}
+if (DEMO_RAPOR) swCara('nis'); else swMuatRoster();
 ['#s-nis', '#s-kode'].forEach(s => $(s).addEventListener('keydown', e => e.key === 'Enter' && $('#s-go').click()));
 
 let PIN = '';
