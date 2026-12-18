@@ -47,6 +47,10 @@ input:focus,select:focus{outline:none;border-color:var(--navy-2)}
 .toolbar .count{color:#0f172a;font-weight:700;margin-right:auto}
 .list{display:none;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .list.show{display:block}
+.geser{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.geser-info{display:none;font-size:.78rem;color:var(--muted);padding:6px 12px 0}
+@media(max-width:700px){.geser-info{display:block}}
+@media print{.geser-info{display:none!important}}
 .list table{width:100%;border-collapse:collapse;font-size:.9rem}
 .list th{background:var(--soft);text-align:left;padding:10px 12px;color:var(--muted);font-weight:600}
 .list td{padding:10px 12px;border-top:1px solid var(--line)}
@@ -305,7 +309,7 @@ function tampilPantau() {
       <button data-pf="absen" class="${PT_FILTER === 'absen' ? 'on' : ''}">Sering absen (${c('absen')})</button>
       <button data-pf="semua" class="${PT_FILTER === 'semua' ? 'on' : ''}">Semua (${n})</button>
     </div>
-    ${L.length ? `<table><tr><th>Nama</th><th>Kuis sampai bab ${d.babAkhir || '-'}</th><th>Nilai</th><th>Kehadiran</th><th>JFT</th><th>Mini Choukai</th><th>Perlu</th><th>Ingatkan</th></tr>${L.map(s => {
+    ${L.length ? `<div class="geser-info" style="padding:0 0 4px">↔ Geser tabel ke samping untuk melihat semua kolom.</div><div class="geser"><table><tr><th>Nama</th><th>Kuis sampai bab ${d.babAkhir || '-'}</th><th>Nilai</th><th>Kehadiran</th><th>JFT</th><th>Mini Choukai</th><th>Perlu</th><th>Ingatkan</th></tr>${L.map(s => {
       const i = d.siswa.indexOf(s);
       const tg = [s.tanda.belumKuis ? '<span class="tg k">belum kuis</span>' : '', s.tanda.rendah ? '<span class="tg r">nilai rendah</span>' : '', s.tanda.absen ? '<span class="tg a">absen</span>' : ''].join('') || '<span class="tg ok">aman</span>';
       return `<tr><td><b>${esc(s.nama)}</b><div class="hint" style="margin:0">${esc(s.nis || 'tanpa NIS')}</div></td>
@@ -316,7 +320,7 @@ function tampilPantau() {
         <td>${(s.choukai || []).length ? s.choukai.map(c => '<div>Bab ' + esc(c.bab) + ': <b>' + c.terbaik + '</b><span class="hint" style="margin:0"> · ' + c.kali + '×' + (c.kali > 1 ? ', terakhir ' + c.terakhir : '') + '</span></div>').join('') : '–'}</td>
         <td>${tg}</td>
         <td style="white-space:nowrap"><button type="button" class="mini" data-pt="salin" data-i="${i}">📋 Salin</button><button type="button" class="mini wa" data-pt="wa" data-i="${i}">WhatsApp</button></td></tr>`;
-    }).join('')}</table>` : '<div class="hint">Tidak ada siswa di kategori ini. 🎉</div>'}
+    }).join('')}</table></div>` : '<div class="hint">Tidak ada siswa di kategori ini. 🎉</div>'}
     ${(d.choukaiLain || []).length ? `<div class="hint" style="margin:10px 0 0"><b>Kiriman Mini Choukai yang namanya tidak cocok dengan daftar kelas</b> (mis. nama panggilan): ${d.choukaiLain.map(c => esc(c.nama) + ' · Bab ' + esc(c.bab) + ' · ' + c.terbaik + (c.kali > 1 ? ' (' + c.kali + '×)' : '')).join('; ')}</div>` : ''}`;
   box.style.display = '';
 }
@@ -347,7 +351,7 @@ async function muatTanpaNis() {
     if (!d.siswa.length) { box.style.display = 'none'; return; }
     box.innerHTML = `<h4>⚠️ ${d.siswa.length} siswa di kelas Anda belum punya NIS (${esc($('#t-level').value)})</h4>
       <div class="hint" style="margin:0 0 8px">Tanpa NIS, siswa tidak bisa membuka Rapor/Progres Saya dan tidak mendapat Kode Akses. Ketik NIS-nya lalu Simpan — NIS langsung tertulis di Raport dan Kode Akses dibuat otomatis.</div>
-      <table><tr><th>Kelas</th><th>Cabang</th><th>Nama</th><th>NIS</th></tr>${d.siswa.map(s => `<tr><td>${esc(s.kelas)}</td><td>${esc(s.tab)}</td><td>${esc(s.nama)}</td><td>${nisInput(s.tab, s.row, s.nama)}</td></tr>`).join('')}</table>`;
+      <div class="geser"><table><tr><th>Kelas</th><th>Cabang</th><th>Nama</th><th>NIS</th></tr>${d.siswa.map(s => `<tr><td>${esc(s.kelas)}</td><td>${esc(s.tab)}</td><td>${esc(s.nama)}</td><td>${nisInput(s.tab, s.row, s.nama)}</td></tr>`).join('')}</table></div>`;
     box.style.display = '';
   } catch (e) { box.style.display = 'none'; }
 }
@@ -784,11 +788,11 @@ $('#t-load').onclick = () => busy($('#t-load'), async () => {
   META = d.meta || {};
   const dinilai = d.students.filter(s => s.dinilai !== false);
   const lulus = dinilai.filter(s => s.lulus).length;
-  $('#t-list').innerHTML = `<table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th class="c">Bagikan</th><th></th></tr>${
+  $('#t-list').innerHTML = `<div class="geser-info">↔ Geser tabel ke samping untuk melihat semua kolom.</div><div class="geser"><table><tr><th>#</th><th>Nama</th><th>NIS</th><th>Kode Akses</th><th class="c">Nilai</th><th class="c">Status</th><th class="c">Bagikan</th><th></th></tr>${
     d.students.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${s.nis ? esc(s.nis) : s.baru ? '<span class="hint" style="margin:0">belum ada NIS</span>' : nisInput(s.tab, s.row, s.nama)}</td><td><code>${esc(s.kodeAkses || '–')}</code></td><td class="c">${fmt(s.nilai)}</td>
       <td class="c">${s.dinilai === false ? '<span class="pill">BERJALAN</span>' : `<span class="pill ${s.lulus ? 'ok' : 'no'}">${s.lulus ? 'LULUS' : 'TIDAK LULUS'}</span>`}</td>
       <td class="c">${s.kodeAkses ? `<button class="mini" data-bagi="salin" data-i="${i}">📋 Salin</button><button class="mini wa" data-bagi="wa" data-i="${i}">WhatsApp</button>` : ''}</td>
-      <td class="c">${s.dinilai === false ? '' : `<button class="link" data-i="${i}">Lihat</button>`}</td></tr>`).join('')}</table>
+      <td class="c">${s.dinilai === false ? '' : `<button class="link" data-i="${i}">Lihat</button>`}</td></tr>`).join('')}</table></div>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn ghost" id="t-copy">📋 Salin daftar kode akses</button>
       <span class="hint" style="margin:0">Bagikan kode ke masing-masing siswa secara pribadi (jangan di grup).</span></div>`;
