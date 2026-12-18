@@ -11,6 +11,8 @@
  *     "Mulai Ujian" terbuka dan server Rapor JNLC mencatat siswa (Sensei mendapat email saat ujian dimulai).
  *  4. Bila kamera terputus saat ujian, soal ditutup layar "Kamera terputus" sampai tersambung lagi.
  *     Waktu ujian tetap berjalan.
+ *  5. Sensei bisa mengirim pesan tulisan dari Pemantau. Pesan muncul di atas layar ujian siswa
+ *     (diperiksa tiap 20 detik) dan siswa bisa membalas singkat.
  *
  * Halaman Try Out cukup memuat file ini setelah js/pilih-siswa.js. Tidak ada kode halaman yang diubah.
  * Untuk mematikan kunci kamera sementara (mis. VDO.Ninja sedang bermasalah), ubah WAJIB menjadi false.
@@ -22,7 +24,7 @@
   var VDO_ORIGIN = 'https://vdo.ninja';
   var VDO_PASS = 'jnlc-pengawas-to';   // harus sama dengan pemantau-to.html
   var BATAS_SAMBUNG_MS = 35000;        // batas tunggu kamera tersambung
-  var DENYUT_MS = 45000;               // laporan "masih tersambung" ke server
+  var DENYUT_MS = 20000;               // laporan "masih tersambung" ke server, sekaligus mengambil pesan Sensei
 
   if (!WAJIB || window.__pengawasTO) return;
   var box = document.getElementById('loginBox');
@@ -65,7 +67,22 @@
     '#pgw-video span{position:absolute;left:6px;top:4px;font:700 11px/1.4 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:999px;pointer-events:none}' +
     '#pgw-tirai{position:fixed;inset:0;z-index:2147482999;background:rgba(15,23,42,.92);display:none;align-items:center;justify-content:center;padding:20px}' +
     '#pgw-tirai .kotak{background:#fff;border-radius:16px;max-width:430px;padding:22px;text-align:center;font:15px/1.6 system-ui,sans-serif;color:#0f172a}' +
-    '#pgw-tirai button{margin-top:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}';
+    '#pgw-tirai button{margin-top:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}' +
+    '#pgw-pesan{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:440px;max-width:calc(100vw - 20px);z-index:2147483001;background:#fff;' +
+    'border:2px solid #2563eb;border-radius:14px;box-shadow:0 12px 34px rgba(15,23,42,.35);font:14px/1.5 system-ui,sans-serif;color:#0f172a;display:none;overflow:hidden;text-align:left}' +
+    '#pgw-pesan .kepala{background:#2563eb;color:#fff;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}' +
+    '#pgw-pesan .kepala button{background:transparent;color:#fff;border:0;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}' +
+    '#pgw-pesan .isi{max-height:38vh;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}' +
+    '#pgw-pesan .m{max-width:86%;padding:6px 10px;border-radius:12px;background:#eef2ff;align-self:flex-start;word-wrap:break-word}' +
+    '#pgw-pesan .m.w{align-self:flex-end;background:#dcfce7}' +
+    '#pgw-pesan .m small{display:block;color:#64748b;font-size:11px}' +
+    '#pgw-pesan form{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #e2e8f0;margin:0}' +
+    '#pgw-pesan input{flex:1;min-width:0;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font:14px system-ui,sans-serif;user-select:text;-webkit-user-select:text}' +
+    '#pgw-pesan form button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}' +
+    '#pgw-pesan form button:disabled{opacity:.6;cursor:wait}' +
+    '#pgw-pesan .ket{padding:0 12px 8px;font-size:12px;color:#64748b}' +
+    '#pgw-pesan-chip{position:fixed;top:10px;right:10px;z-index:2147483000;background:#2563eb;color:#fff;border:0;border-radius:999px;padding:7px 13px;' +
+    'font:700 13px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;display:none}';
   document.head.appendChild(css);
 
   var panel = document.createElement('div');
@@ -99,14 +116,99 @@
   kunciMulai(true);
 
   /* ---------------- Server (catatan untuk Pemantau Sensei) ---------------- */
-  function kirim(action, extra) {
-    if (!st.id) return;
+  function kirim(action, extra, tetap) {
+    if (!st.id) return Promise.resolve(null);
     var body = { action: action, id: st.id, nama: st.nama, kelas: st.kelas, halaman: halaman, judul: judul,
                  kamera: st.live ? 'ok' : 'mati', tahap: st.selesai ? 'selesai' : st.ujian ? 'ujian' : 'menunggu',
                  pel: st.pel, pelTerakhir: st.pelTerakhir, perangkat: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Laptop/PC' };
     if (extra) for (var k in extra) body[k] = extra[k];
     try {
-      fetch(API, { method: 'POST', body: JSON.stringify(body), keepalive: true }).catch(function () {});
+      // keepalive hanya saat halaman ditutup / ujian selesai; selain itu jawaban server dibaca (pesan Sensei)
+      if (tetap) { fetch(API, { method: 'POST', body: JSON.stringify(body), keepalive: true }).catch(function () {}); return Promise.resolve(null); }
+      return fetch(API, { method: 'POST', body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok && d.pesan) terimaPesan(d.pesan); return d; }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+
+  /* ---------------- Pesan tulisan dari Sensei ---------------- */
+  var psn = { list: [], dilihat: -1, kotak: null, chip: null };
+  function kunciPesan() { return 'pgw_psn_' + st.id; }
+  function jamPesan(t) { var d = new Date(Number(t) || 0); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function jumlahSensei() { return psn.list.filter(function (m) { return m && m.d === 's'; }).length; }
+  function jumlahBalasan() { return psn.list.filter(function (m) { return m && m.d === 'w'; }).length; }
+
+  function terimaPesan(l) {
+    if (!Array.isArray(l) || st.selesai) return;
+    psn.list = l;
+    if (psn.dilihat < 0) { try { psn.dilihat = Number(localStorage.getItem(kunciPesan()) || 0) || 0; } catch (e) { psn.dilihat = 0; } }
+    var n = jumlahSensei();
+    if (!n) return;
+    buatKotakPesan();
+    psn.chip.style.display = psn.kotak.style.display === 'block' ? 'none' : 'block';
+    if (n > psn.dilihat) { bukaPesan(); bunyiPesan(); }
+    else if (psn.kotak.style.display === 'block') gambarPesan();
+  }
+
+  function buatKotakPesan() {
+    if (psn.kotak) return;
+    psn.kotak = document.createElement('div');
+    psn.kotak.id = 'pgw-pesan';
+    psn.kotak.setAttribute('role', 'dialog');
+    psn.kotak.innerHTML = '<div class="kepala"><span>💬 Pesan dari Sensei</span><button type="button" id="pgw-pesan-tutup" title="Tutup">✕</button></div>' +
+      '<div class="isi" id="pgw-pesan-isi"></div>' +
+      '<form id="pgw-pesan-form" autocomplete="off"><input id="pgw-pesan-in" maxlength="200" placeholder="Balas singkat (boleh dikosongkan)">' +
+      '<button type="submit" id="pgw-pesan-kirim">Kirim</button></form><div class="ket" id="pgw-pesan-ket">Waktu ujian tetap berjalan.</div>';
+    document.body.appendChild(psn.kotak);
+    psn.chip = document.createElement('button');
+    psn.chip.type = 'button'; psn.chip.id = 'pgw-pesan-chip'; psn.chip.textContent = '💬 Pesan Sensei';
+    document.body.appendChild(psn.chip);
+    psn.chip.onclick = bukaPesan;
+    $id('pgw-pesan-tutup').onclick = tutupPesan;
+    $id('pgw-pesan-form').onsubmit = function (e) {
+      e.preventDefault();
+      var inp = $id('pgw-pesan-in'), teks = inp.value.replace(/\s+/g, ' ').trim().slice(0, 200), b = $id('pgw-pesan-kirim');
+      if (!teks) { tutupPesan(); return; }
+      if (jumlahBalasan() >= 15) { $id('pgw-pesan-ket').textContent = 'Batas balasan sudah tercapai.'; return; }
+      b.disabled = true; $id('pgw-pesan-ket').textContent = 'Mengirim…';
+      kirim('pantauDenyut', { balas: teks }).then(function (d) {
+        b.disabled = false;
+        if (d && d.ok) { inp.value = ''; $id('pgw-pesan-ket').textContent = '✅ Terkirim ke Sensei.'; gambarPesan(); }
+        else $id('pgw-pesan-ket').textContent = '❌ Gagal mengirim. Periksa internet, lalu coba lagi.';
+      });
+    };
+  }
+  function gambarPesan() {
+    var isi = $id('pgw-pesan-isi'); if (!isi) return;
+    isi.innerHTML = psn.list.slice(-12).map(function (m) {
+      var siapa = m.d === 's' ? (m.n ? 'Sensei ' + esc(String(m.n).split(/[;,]/)[0]) : 'Sensei') : 'Anda';
+      return '<div class="m ' + (m.d === 's' ? 's' : 'w') + '"><small>' + siapa + ' · ' + jamPesan(m.t) + '</small>' + esc(m.x || '') + '</div>';
+    }).join('');
+    isi.scrollTop = isi.scrollHeight;
+    var habis = jumlahBalasan() >= 15;
+    $id('pgw-pesan-in').disabled = habis;
+    if (habis) $id('pgw-pesan-ket').textContent = 'Batas balasan sudah tercapai. Pesan Sensei tetap muncul di sini.';
+  }
+  function bukaPesan() {
+    buatKotakPesan();
+    gambarPesan();
+    psn.kotak.style.display = 'block';
+    psn.chip.style.display = 'none';
+    psn.dilihat = jumlahSensei();
+    try { localStorage.setItem(kunciPesan(), String(psn.dilihat)); } catch (e) {}
+  }
+  function tutupPesan() {
+    if (!psn.kotak) return;
+    psn.kotak.style.display = 'none';
+    psn.chip.style.display = jumlahSensei() && !st.selesai ? 'block' : 'none';
+  }
+  var ctxPesan = null;
+  function bunyiPesan() {
+    try {
+      ctxPesan = ctxPesan || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctxPesan.createOscillator(), g = ctxPesan.createGain();
+      o.frequency.value = 660; g.gain.value = 0.06; o.connect(g); g.connect(ctxPesan.destination);
+      o.start(); o.stop(ctxPesan.currentTime + 0.2);
     } catch (e) {}
   }
   function mulaiDenyut() {
@@ -399,10 +501,14 @@
     st.selesai = true;
     sembunyikanTirai();
     clearInterval(timerDenyut); clearTimeout(timerUlang); clearTimeout(timerSambung);
-    kirim('pantauSelesai');
-    try { localStorage.removeItem(kunciId()); } catch (e) {}
+    kirim('pantauSelesai', null, true);
+    try { localStorage.removeItem(kunciId()); localStorage.removeItem(kunciPesan()); } catch (e) {}
     // beri waktu Sensei melihat siswa menutup ujian, lalu matikan kamera
-    setTimeout(hentikanVideo, 20000);
+    setTimeout(function () {
+      hentikanVideo();
+      if (psn.kotak) psn.kotak.style.display = 'none';
+      if (psn.chip) psn.chip.style.display = 'none';
+    }, 20000);
   }
   bungkus('finishExam', null, function () { if (st.ujian || st.live) selesai(); });
   bungkus('submitExam', null, function () { if (st.ujian || st.live) selesai(); });
@@ -420,6 +526,6 @@
   bungkus('acStrike', function (j) { catatPelanggaran(j); });
 
   window.addEventListener('pagehide', function () {
-    if (st.id && !st.selesai) kirim('pantauDenyut', { kamera: 'mati', catatan: 'Halaman ditutup / dimuat ulang' });
+    if (st.id && !st.selesai) kirim('pantauDenyut', { kamera: 'mati', catatan: 'Halaman ditutup / dimuat ulang' }, true);
   });
 })();
