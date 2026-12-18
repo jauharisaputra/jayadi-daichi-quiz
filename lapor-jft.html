@@ -74,6 +74,9 @@
     legend, .label { display: block; margin-bottom: 8px; font-weight: 800; }
     legend { padding: 0; font-size: 1.08rem; }
     input, button { font: inherit; }
+    select.text-input { appearance: auto; }
+    .hint a { color: var(--orange-dark); font-weight: 700; }
+    [data-cara][hidden] { display: none; }
     .text-input {
       display: block;
       width: 100%;
@@ -140,11 +143,14 @@
     <p class="intro">Laporkan hasil ujian resmi JFT-Basic agar Sensei dapat melihatnya di Raport N4.</p>
     <form id="laporan" data-api="https://script.google.com/macros/s/AKfycbyOsPNK7xwj5_cxHIENbvRe8Yyisd4jOcHZPBnY_X1RODzDC34L_6sqxjOMv4fBzhTfJg/exec" method="post" autocomplete="on">
       <h2>Identitas siswa</h2>
-      <p class="hint" id="petunjuk-akses">Gunakan NIS dan Kode Akses yang sama dengan Rapor Saya.</p>
+      <p class="hint" id="petunjuk-akses">Pilih kelas dan nama Anda, lalu isi Kode Akses yang sama dengan Rapor Saya. NIS terisi otomatis.</p>
       <div class="credentials" aria-describedby="petunjuk-akses">
-        <label><span class="label">NIS</span><input class="text-input" name="nis" maxlength="64" autocomplete="username" required></label>
+        <label data-cara="nama"><span class="label">Kelas</span><select class="text-input" name="kelas" id="lKelas" disabled><option value="">Memuat daftar kelas…</option></select></label>
+        <label data-cara="nama"><span class="label">Nama</span><select class="text-input" name="nama" id="lNama" disabled><option value="">— pilih kelas dulu —</option></select></label>
+        <label data-cara="nis" hidden><span class="label">NIS</span><input class="text-input" name="nis" maxlength="64" autocomplete="username"></label>
         <label><span class="label">Kode Akses</span><input class="text-input" name="kode" type="password" maxlength="32" autocomplete="current-password" required></label>
       </div>
+      <p class="hint"><a href="#" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
 
       <fieldset>
         <legend>Status JFT</legend>
@@ -223,6 +229,77 @@
       form.elements.nis.value = localStorage.getItem('jnlc_rapor_nis') || '';
     } catch (_) {}
 
+    /* ---------- pilih Kelas → Nama (daftar siswa sama dengan Pengajuan Cuti dan Daftar Ujian) ---------- */
+    // NIS untuk pilihan nama dicari server Rapor JNLC (pemeriksaan yang sama dengan Pengajuan Cuti),
+    // dan baru dipakai setelah Kode Akses cocok.
+    const RAPOR_API = 'https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';
+    const ROSTER_API = 'https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec';
+    const PILIH_KEY = 'jnlc_siswa_terpilih';
+    const lKelas = document.getElementById('lKelas');
+    const lNama = document.getElementById('lNama');
+    const gantiCara = document.getElementById('gantiCara');
+    let CARA = 'nama', ROSTER = [];
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function pakaiCara(c) {
+      CARA = c;
+      form.querySelectorAll('[data-cara]').forEach(el => { el.hidden = el.dataset.cara !== c; });
+      gantiCara.textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+      gantiCara.parentNode.hidden = c === 'nis' && !ROSTER.length;
+      document.getElementById('petunjuk-akses').textContent = c === 'nama'
+        ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses yang sama dengan Rapor Saya. NIS terisi otomatis.'
+        : 'Gunakan NIS dan Kode Akses yang sama dengan Rapor Saya.';
+    }
+    gantiCara.onclick = e => { e.preventDefault(); pakaiCara(CARA === 'nama' ? 'nis' : 'nama'); };
+    function isiNamaPilih() {
+      const k = lKelas.value, list = ROSTER.filter(r => r.kelas === k);
+      lNama.innerHTML = '<option value="">' + (k ? '— pilih nama —' : '— pilih kelas dulu —') + '</option>' +
+        list.map(r => '<option>' + esc(r.nama) + '</option>').join('');
+      lNama.disabled = !list.length;
+    }
+    lKelas.addEventListener('change', isiNamaPilih);
+    lNama.addEventListener('change', () => { if (lNama.value) form.elements.kode.focus(); });
+    function muatRoster() {
+      const cb = '_laporRoster' + Date.now(), s = document.createElement('script');
+      const gagal = () => { if (!ROSTER.length) pakaiCara('nis'); };
+      const timer = setTimeout(gagal, 45000);
+      window[cb] = d => {
+        clearTimeout(timer);
+        if (!d || !d.ok || !d.roster || !d.roster.length) return gagal();
+        ROSTER = d.roster.filter(r => r.kelas && r.nama).sort((a, b) => a.nama.localeCompare(b.nama));
+        const grup = {}, urut = [];
+        ROSTER.forEach(r => {
+          const c = r.cabang || 'Lainnya';
+          if (!grup[c]) { grup[c] = []; urut.push(c); }
+          if (!grup[c].includes(r.kelas)) grup[c].push(r.kelas);
+        });
+        urut.sort((a, b) => a === 'Online' ? -1 : b === 'Online' ? 1 : a.localeCompare(b));
+        lKelas.innerHTML = '<option value="">— pilih kelas —</option>' + urut.map(c =>
+          '<optgroup label="' + esc(c) + '">' + grup[c].sort().map(k => '<option>' + esc(k) + '</option>').join('') + '</optgroup>').join('');
+        lKelas.disabled = false;
+        try {
+          const last = JSON.parse(localStorage.getItem(PILIH_KEY) || 'null');
+          if (last && ROSTER.some(r => r.kelas === last.kelas)) {
+            lKelas.value = last.kelas; isiNamaPilih();
+            if (ROSTER.some(r => r.kelas === last.kelas && r.nama === last.nama)) lNama.value = last.nama;
+          }
+        } catch (_) {}
+        if (CARA === 'nis' && !form.elements.nis.value.trim()) pakaiCara('nama'); else pakaiCara(CARA);
+      };
+      s.src = ROSTER_API + '?action=roster&callback=' + cb;
+      s.onerror = () => { clearTimeout(timer); gagal(); };
+      document.body.appendChild(s);
+    }
+    async function cariNis(kelas, nama, kode) {
+      let d;
+      try {
+        const r = await fetch(RAPOR_API, { method: 'POST', body: JSON.stringify({ action: 'cutiSaya', kelas, nama, kode: kode.toUpperCase().replace(/\s+/g, '') }) });
+        d = await r.json();
+      } catch (_) { throw new Error('Gagal terhubung ke server. Periksa internet, lalu coba lagi.'); }
+      if (!d || !d.ok || !d.siswa || !d.siswa.nis) throw new Error((d && d.error) || 'Nama dan Kode Akses belum cocok. Tanyakan ke Sensei.');
+      return d.siswa.nis;
+    }
+    muatRoster();
+
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const endpoint = form.dataset.api;
@@ -231,26 +308,34 @@
         return;
       }
 
-      const nis = form.elements.nis.value.trim();
+      let nis = form.elements.nis.value.trim();
       const kode = form.elements.kode.value.trim();
       const status = form.elements.status.value;
       const total = jumlah.valueAsNumber;
-      if (!nis || !kode || !Number.isSafeInteger(total) || total < 0 || (total === 0) !== (status === 'BELUM UJIAN')) {
-        tampilPesan('Periksa NIS, Kode Akses, dan jumlah ujian Anda.', true);
+      const kelas = lKelas.value, nama = lNama.value;
+      if (CARA === 'nama' && (!kelas || !nama)) { tampilPesan('Pilih kelas dan nama Anda dulu.', true); return; }
+      if ((CARA === 'nis' && !nis) || !kode || !Number.isSafeInteger(total) || total < 0 || (total === 0) !== (status === 'BELUM UJIAN')) {
+        tampilPesan(CARA === 'nis' ? 'Periksa NIS, Kode Akses, dan jumlah ujian Anda.' : 'Periksa Kode Akses dan jumlah ujian Anda.', true);
         return;
       }
 
       idLaporan ||= crypto.randomUUID();
-      const payload = { id: idLaporan, nis, kode, status, jumlah: total };
       const file = bukti.files[0];
       const aktif = [...form.elements].filter(control => !control.disabled);
       aktif.forEach(control => { control.disabled = true; });
       form.setAttribute('aria-busy', 'true');
-      tampilPesan('Mengirim laporan. Mohon tunggu…');
+      tampilPesan(CARA === 'nama' ? 'Memeriksa nama dan Kode Akses… (bisa sampai 20 detik saat server baru bangun)' : 'Mengirim laporan. Mohon tunggu…');
 
       const controller = new AbortController();
-      const batasWaktu = setTimeout(() => controller.abort(), 90000);
+      let batasWaktu;
       try {
+        if (CARA === 'nama') {
+          nis = await cariNis(kelas, nama, kode);
+          try { localStorage.setItem('jnlc_rapor_nis', nis); localStorage.setItem(PILIH_KEY, JSON.stringify({ kelas, nama })); } catch (_) {}
+          tampilPesan('Mengirim laporan. Mohon tunggu…');
+        }
+        const payload = { id: idLaporan, nis, kode, status, jumlah: total };
+        batasWaktu = setTimeout(() => controller.abort(), 90000);
         if (status === 'LULUS UJIAN') payload.bukti = await bacaBukti(file);
         const tanggapan = await fetch(endpoint, {
           method: 'POST',
@@ -261,6 +346,7 @@
         const hasil = await tanggapan.json();
         if (!hasil.ok) throw new Error(hasil.error || 'Laporan belum tersimpan. Coba lagi.');
         form.reset();
+        ROSTER.length && pakaiCara('nama');
         form.hidden = true;
         const selesai = document.getElementById('selesai');
         selesai.hidden = false;
