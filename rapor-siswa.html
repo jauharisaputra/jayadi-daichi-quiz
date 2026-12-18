@@ -202,6 +202,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><button class="btn ghost" id="t-ujian-btn" disabled>📝 Pendaftaran Ujian</button></div>
         <div><button class="btn ghost" id="t-to-btn" disabled>📅 Jadwal TO N4</button></div>
         <div><button class="btn ghost" id="t-cuti-btn" disabled>🗓️ Surat Cuti</button></div>
+        <div><button class="btn ghost" id="t-mcu-btn" disabled title="Hasil pemeriksaan kesehatan (MCU) yang diunggah siswa kelas Anda">🩺 Hasil MCU</button></div>
         <div id="t-pindah-wrap" style="display:none"><button class="btn ghost" id="t-pindah-btn" title="Khusus Admin: pindahkan siswa ke kelas lain tanpa menghapus data kelas lama">🔁 Pindah Kelas</button></div>
         <div><button class="btn ghost" id="t-pgw-btn" title="Video langsung siswa yang sedang Try Out atau Fukushuu">📹 Pemantau Ujian</button></div>
       </div>
@@ -219,6 +220,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
       <div class="pantau" id="t-ujian" style="display:none"></div>
       <div class="pantau" id="t-to" style="display:none"></div>
       <div class="pantau" id="t-cuti" style="display:none"></div>
+      <div class="pantau" id="t-mcu" style="display:none"></div>
       <div class="pantau" id="t-pindah" style="display:none"></div>
       <div class="pantau" id="t-pantau" style="display:none"></div>
       <div class="list" id="t-list"></div>
@@ -528,6 +530,56 @@ document.addEventListener('click', async e => {
     msg(`Surat cuti ${u.nama} sudah diunduh.`, 'ok');
   } catch (err) { b.disabled = false; b.textContent = asli; msg(err.message); }
 });
+/* ===== HASIL MCU SISWA: sensei kelas melihat berkas MCU yang diunggah siswa (data kesehatan, hanya lewat PIN) ===== */
+let MC = [], MC_KELAS = '', MC_Q = '';
+async function muatMcu(diam) {
+  const d = await apiPost({ action: 'mcuDaftar', pin: PIN });
+  MC = d.daftar || [];
+  $('#t-mcu-btn').textContent = '🩺 Hasil MCU' + (MC.length ? ' (' + MC.length + ')' : '');
+  if (!diam) tampilMcu();
+}
+function tampilMcu() {
+  const box = $('#t-mcu'), kelasAda = [...new Set(MC.map(x => x.kelas))].sort();
+  if (MC_KELAS && !kelasAda.includes(MC_KELAS)) MC_KELAS = '';
+  const q = MC_Q.trim().toLowerCase();
+  const L = MC.filter(x => (!MC_KELAS || x.kelas === MC_KELAS) && (!q || (x.nama + ' ' + x.nis).toLowerCase().includes(q)));
+  box.innerHTML = `<h4>🩺 Hasil MCU Siswa <button type="button" class="mini" data-mc="muat" title="Muat ulang">↻</button></h4>
+    <div class="hint" style="margin:0">Berkas yang diunggah siswa dari halaman <b>Unggah Hasil MCU</b>. Ini data kesehatan pribadi: buka hanya untuk keperluan kelas, jangan diteruskan ke grup, dan hapus unduhan dari HP/laptop setelah selesai. Setiap berkas yang dibuka tercatat atas nama Sensei.</div>
+    ${MC.length ? `<div class="mc-filter" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <label style="flex:1 1 180px;margin:0">Kelas<select id="mc-kelas"><option value="">Semua kelas (${MC.length})</option>${kelasAda.map(k => `<option value="${esc(k)}"${k === MC_KELAS ? ' selected' : ''}>${esc(k)} (${MC.filter(x => x.kelas === k).length})</option>`).join('')}</select></label>
+        <label style="flex:1 1 180px;margin:0">Cari siswa<input id="mc-q" type="search" placeholder="Nama atau NIS" value="${esc(MC_Q)}"></label></div>` : ''}
+    ${L.length ? L.map(u => {
+      const i = MC.indexOf(u);
+      return `<div class="uj"><div class="h"><span class="n">${esc(u.nama)} <span style="font-weight:600;color:#64748b">· ${esc(u.kelas)}${u.level ? ' (' + esc(u.level) + ')' : ''}</span></span><span class="stj ${u.tercatat ? 'Disetujui' : 'Menunggu'}">${u.tercatat ? 'Tercatat di absensi' : 'Perlu dicocokkan Admin'}</span></div>
+        <div class="d">🩺 Tanggal MCU <b>${esc(tglUj(u.tanggal))}</b> · NIS ${esc(u.nis)} · dikirim ${esc(u.waktu)}</div>
+        <div class="act"><button type="button" class="mini wa" data-mc="lihat" data-i="${i}">👁️ Lihat</button><button type="button" class="mini" data-mc="unduh" data-i="${i}">⬇️ Unduh</button></div></div>`;
+    }).join('') : `<div class="hint">${MC.length ? 'Tidak ada siswa yang cocok dengan pilihan ini.' : 'Belum ada hasil MCU dari siswa kelas Anda.'}</div>`}`;
+  box.style.display = '';
+  const ks = $('#mc-kelas'), qs = $('#mc-q');
+  if (ks) ks.onchange = () => { MC_KELAS = ks.value; tampilMcu(); };
+  if (qs) qs.oninput = () => { MC_Q = qs.value; const pos = qs.selectionStart; tampilMcu(); const n = $('#mc-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+}
+$('#t-mcu-btn').onclick = () => busy($('#t-mcu-btn'), async () => { await muatMcu(false); $('#t-mcu').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-mc]'); if (!b) return;
+  if (b.dataset.mc === 'muat') { await muatMcu(false).catch(err => msg(err.message)); return; }
+  const u = MC[+b.dataset.i]; if (!u) return;
+  const lihat = b.dataset.mc === 'lihat';
+  const w = lihat ? window.open('', '_blank') : null;   // dibuka saat klik agar tidak diblokir browser
+  if (w) w.document.write('<p style="font:16px system-ui;padding:20px">Memuat hasil MCU…</p>');
+  const asli = b.textContent; b.disabled = true; b.textContent = '⏳';
+  try {
+    const d = await apiPost({ action: 'mcuBerkas', pin: PIN, id: u.id });
+    const bin = atob(d.data), arr = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    const url = URL.createObjectURL(new Blob([arr], { type: d.mime || 'application/pdf' }));
+    if (w && !w.closed) w.location.href = url;
+    else { const a = document.createElement('a'); a.href = url; a.download = d.nama || 'MCU.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    b.disabled = false; b.textContent = asli;
+    msg(`Hasil MCU ${u.nama} ${w ? 'dibuka di tab baru' : 'sudah diunduh'}.`, 'ok');
+  } catch (err) { if (w && !w.closed) w.close(); b.disabled = false; b.textContent = asli; msg(err.message); }
+});
 /* ===== PINDAH KELAS (khusus Admin): ubah kelas siswa di Kode Siswa, data kelas lama tetap ada, tercatat & bisa dibatalkan ===== */
 let PK = { siswa: [], kelas: [], riwayat: [], pilih: null };
 const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -625,6 +677,10 @@ function demoUjian(b) {
   if (b.action === 'pindahCari') return { ok: true, siswa: [{ nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', baris: [{ level: 'N5', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh' }] }].filter(x => (x.nama + ' ' + x.nis).toLowerCase().includes(String(b.q).toLowerCase())) };
   if (b.action === 'pindahSimpan') { DEMO_PK.forEach(x => { if (x.nis === b.nis) x.bisaBatal = false; }); DEMO_PK.unshift({ id: 'PK' + Date.now(), waktu: 'baru saja', tanggal: b.tanggal, nis: b.nis, nama: 'Siswa Contoh Dua', kelasLama: b.asal, senseiLama: 'Sensei Contoh', level: b.level, kelasBaru: b.kelas, cabang: 'Online', senseiBaru: 'Sensei Contoh Dua', oleh: 'Admin Contoh', catatan: b.catatan, status: 'Aktif', bisaBatal: true }); return { ok: true, pesan: 'Siswa Contoh Dua dipindah dari ' + b.asal + ' ke ' + b.kelas + ' (' + b.level + '). Kode Akses tetap.', siswa: [], riwayat: DEMO_PK }; }
   if (b.action === 'pindahBatal') { const r = DEMO_PK.find(x => x.id === b.id); r.status = 'Dibatalkan'; r.bisaBatal = false; r.dibatalkanOleh = 'Admin Contoh'; r.waktuBatal = 'baru saja'; return { ok: true, pesan: 'Perpindahan dibatalkan. Kelas kembali ke ' + r.kelasLama + '.', riwayat: DEMO_PK }; }
+  if (b.action === 'mcuDaftar') return { ok: true, daftar: [
+    { id: 'M1', waktu: '2026-12-18 09:10:00', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', level: 'N5', tanggal: '2026-12-15', tercatat: true, status: 'Diterima' },
+    { id: 'M2', waktu: '2026-12-17 20:05:00', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh N4 B', level: 'N4', tanggal: '2026-12-12', tercatat: false, status: 'Periksa kecocokan' }] };
+  if (b.action === 'mcuBerkas') return { ok: true, mime: 'application/pdf', nama: 'MCU_Contoh.pdf', data: DEMO_PDF };
   if (b.action === 'daftarCuti') return { ok: true, daftar: [
     { id: 'C1', waktu: '2026-12-10 20:15', status: 'Baru', level: 'N5', nis: 'CONTOH-0002', nama: 'Siswa Contoh Dua', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-12-20', selesai: '2027-01-19', hari: 31, alasan: 'contoh: membantu orang tua bekerja di luar kota', ada: true },
     { id: 'C2', waktu: '2026-11-02 09:00', status: 'Dibuka', level: 'N5', nis: 'CONTOH-0003', nama: 'Siswa Contoh Tiga', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', mulai: '2026-11-05', selesai: '2026-11-19', hari: 15, alasan: 'contoh: acara keluarga', dibukaOleh: 'Sensei Contoh', waktuDibuka: '2026-11-02 13:40', ada: true }] };
@@ -764,10 +820,11 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   const d = await api({ action: 'classes', level: $('#t-level').value, pin: PIN });
   const sel = $('#t-kelas');
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)${c.baru ? ' · kelas baru, belum ada di Raport' : ''}</option>`).join('');
-  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false; $('#t-to-btn').disabled = false;
+  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false; $('#t-to-btn').disabled = false; $('#t-mcu-btn').disabled = false;
   muatUjian(true).catch(() => {});
   muatTo(true).catch(() => {});
   muatCuti(true).catch(() => {});
+  muatMcu(true).catch(() => {});
   $('#t-pindah-wrap').style.display = d.user && d.user.admin ? '' : 'none';
   if (!(d.user && d.user.admin)) $('#t-pindah').style.display = 'none';
   $('#menuUtama').style.display = '';
