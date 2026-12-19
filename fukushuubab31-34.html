@@ -1037,6 +1037,71 @@
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Sebelum bepergian, saya akan membaca buku panduan terlebih dahulu.","読んでおく berarti membaca sebagai persiapan.",0],
+                ["Sesudah rapat, saya akan membereskan meja.","片づけておく berarti merapikan agar siap dipakai lagi.",0],
+                ["Perlukah saya tutup jendelanya? Tidak, tolong biarkan terbuka.","開けておいてください meminta agar jendela dibiarkan terbuka.",0],
+                ["Peta dunia sudah ditempel di dinding.","貼ってあります menunjukkan hasil tindakan yang disengaja.",0],
+                ["Jus sudah didinginkan di kulkas.","冷やしてあります menunjukkan minuman sudah disiapkan.",0],
+                ["Semalam saya terlalu banyak minum alkohol dan sekarang sakit kepala.","飲みすぎました berarti minum berlebihan. Untuk menyambung sebab, gunakan 飲みすぎて.",0],
+                ["Ruangan gelap, ya. Mari kita buat lebih terang.","明るい menjadi 明るく sebelum する.",0],
+                ["Rambut saya sudah panjang, jadi akan saya pendekkan sedikit.","短い menjadi 短く dalam pola membuat sesuatu lebih pendek.",0],
+                ["Minggu depan tamu datang, jadi saya akan membersihkan rumah sebelumnya.","!Bentuk yang tepat きれいにしておきます. Kata sifat な membutuhkan に sebelum する.",0],
+                ["Karena ada tamu, saya akan membersihkan kamar dulu. Baik, saya akan menyedot debu.","掃除しておく menunjukkan persiapan sebelum tamu tiba.",0],
+                ["Apa yang Yamada lakukan sebelum berkemah?","Ia mencari lokasi perkemahan di internet. 調べておく berarti mencari tahu sebelumnya.",0],
+                ["Sekarang camilannya ada di mana?","Jus ada di kulkas, sedangkan お菓子 diletakkan di atas meja.",0],
+                ["Saat demam sebaiknya jangan terlalu memaksakan diri.","Saran negatif memakai bentuk ない + ほうがいい.",0],
+                ["Hari ini saya lelah sekali. Sebaiknya istirahat yang cukup.","休んだ adalah bentuk lampau untuk pola saran ～たほうがいい.",0],
+                ["Langit mulai gelap, mungkin malam ini turun salju.","降る dalam bentuk biasa diikuti かもしれません untuk dugaan.",0],
+                ["Kartu langganan saya mungkin hilang. Tidak ada di dalam tas.","なくした menyatakan kemungkinan kejadian yang sudah terjadi.",0],
+                ["Besok cuaca bagus, tetapi anginnya kencang dan mungkin dingin.","寒い langsung diikuti かもしれません.",0],
+                ["Keduanya selalu berjalan akrab. Mungkin mereka pasangan kekasih.","恋人 langsung diikuti かもしれません tanpa だ.",0],
+                ["Pada musim dingin saya berseluncur dengan memakai sarung tangan.","手袋をする berarti memakai sarung tangan. して menghubungkan kegiatan.",0],
+                ["Bacalah buku bahasa Jepang ini tanpa melihat kamus.","見ないで berarti tanpa melihat.",0],
+                ["Agak lelah, ya. Mau teh hangat? Boleh, terima kasih.","でも menawarkan teh sebagai salah satu pilihan.",0],
+                ["Agar tidak mengganggu orang sekitar, bacalah tanpa bersuara keras.","声を出さないで berarti tanpa mengeluarkan suara.",0],
+                ["Apa yang sebaiknya Kimura lakukan hari ini?","Karena sakit kepala dan demam, ia disarankan pulang awal, minum obat, lalu tidur.",0],
+                ["Bagaimana perkiraan cuaca besok?","Prakiraan menyebut hujan dan suhu rendah. 寒いかもしれません berarti mungkin dingin.",0],
+                ["Bagaimana kondisi kesehatan Yamada?","Ia batuk, sakit tenggorokan, dan suhu tubuhnya mencapai 37,8 derajat.",0],
+                ["Jika ada surat rekomendasi, beasiswa ini bisa diperoleh.","ある menjadi あれば untuk syarat keberadaan.",0],
+                ["Jika membaca buku ini, Anda akan memahami sejarah Jepang.","読む berubah menjadi 読めば dalam bentuk syarat.",0],
+                ["Saya ingin membeli komputer yang mudah dioperasikan.","!Bentuk yang alami ialah 操作が簡単なほうがいいです. 簡単なら berarti jika mudah dan perlu lanjutan yang sesuai.",0],
+                ["Bagaimana cuaca untuk mendaki besok? Menurut prakiraan, sepertinya cerah.","晴れるでしょう menyatakan perkiraan cuaca.",0],
+                ["Bagaimana tiket konser besok? Tolong beli dulu, ya.","買っといて adalah bentuk percakapan dari 買っておいて.",0],
+                ["Mau ke konser bersama? Besok mulai ujian, kira-kira saya bisa pergi tidak, ya?","かな menyatakan keraguan pembicara.",0],
+                ["Jika kamera ini mahal, sebaiknya tidak dibeli? Sebaiknya beli karena kinerjanya bagus.","高い berubah menjadi 高ければ untuk syarat.",0],
+                ["Di mana kita berbelanja? Kalau di pasar swalayan depan stasiun, barangnya murah dan bagus.","なら mengangkat tempat yang disarankan sebagai topik.",0],
+                ["Jika prestasi baik, bisa mendapat rekomendasi studi ke luar negeri.","優秀 adalah kata sifat な yang dapat diikuti なら.",0],
+                ["Jika bergegas ke stasiun, bisakah mengejar kereta pukul sepuluh? Bisa.","!Gunakan 駅まで急げば atau 駅まで急いで行けば. Kunci mengulang kata bergegas.",0],
+                ["Apa yang Kimura katakan kepada Tanaka?","Ia menyarankan toko depan stasiun karena di sana Tanaka bisa memilih mobil yang bagus.",0],
+                ["Bagaimana caranya memperoleh beasiswa?","Isi rencana penelitian harus baik. Surat rekomendasi disebut sebagai bantuan untuk proses studi.",0],
+                ["Apa kata Suzuki tentang Kyoto?","Di Kyoto ada banyak kuil tua yang bisa dikunjungi. Cuaca cerah berkaitan dengan pemandangan Kinkakuji.",0],
+                ["Hari ini saya selesai membaca seluruh buku pinjaman perpustakaan.","全部 dan 読んでしまいました menekankan kegiatan yang tuntas.",0],
+                ["Saya kehilangan dompet penting entah di mana. Saya sangat kesulitan.","なくしてしまいました menyatakan penyesalan atas kehilangan.",0],
+                ["Kemarin saya lelah dan tertidur masih memakai kacamata.","かけたまま berarti keadaan memakai kacamata tidak berubah.",0],
+                ["Bermain bersama anjing di taman setiap hari menyenangkan.","の mengubah kegiatan 遊ぶ menjadi topik sebelum は.",0],
+                ["Saya suka mendengarkan musik klasik.","聞くの menjadikan aktivitas mendengar sebagai hal yang disukai.",0],
+                ["Saat pergi, saya lupa menutup jendela kamar.","閉めるのを忘れる berarti lupa melakukan tindakan menutup.",0],
+                ["Sudah membaca buku itu? Sudah, karena menarik saya menamatkannya dalam sehari.","読んでしまいました menegaskan selesai membaca seluruh buku.",0],
+                ["Aduh, kami kalah bertanding! Sayang sekali. Ayo berusaha lagi lain kali.","負けちゃった adalah bentuk akrab dari 負けてしまった.",0],
+                ["Sebaiknya jangan tidur dengan lampu tetap menyala karena kurang baik bagi tubuh.","つけたまま menunjukkan lampu dibiarkan menyala.",0],
+                ["Karena PR kanji sulit, saya lupa menulis nama sebelum menyerahkannya.","書くのを忘れる berarti lupa menulis.",0],
+                ["Bagaimana pengalaman Santos kemarin?","Ia kecewa karena kalah sepak bola, meski senang timnya terus berjuang.",0],
+                ["Bagaimana penulis tertidur tadi malam?","Ia tertidur saat membaca dengan lampu masih menyala. Ketika bangun, ia mendapati buku sudah jatuh ke lantai.",0]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1349,6 +1414,7 @@
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

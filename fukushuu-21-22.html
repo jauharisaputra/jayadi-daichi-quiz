@@ -1047,6 +1047,71 @@ const questions = [
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Kalau hujan, saya di rumah.","降ったら dibentuk dari 降った + ら untuk menyatakan syarat.",0],
+                ["Kalau ke Jepang, saya ingin makan sushi.","行く menjadi 行ったら dalam bentuk pengandaian.",0],
+                ["Walaupun sibuk, saya belajar bahasa Jepang setiap hari.","忙しい berubah menjadi 忙しくても untuk menyatakan konsesi.",0],
+                ["Di sini boleh memotret.","撮ってもいい memberi izin mengambil foto.",0],
+                ["Tidak boleh merokok di ruangan ini.","吸って diikuti はいけません untuk melarang.",0],
+                ["Tolong datang ke sekolah paling lambat pukul sembilan.","までに menunjukkan batas waktu kedatangan.",0],
+                ["Setelah PR selesai, saya menonton televisi.","終わったら menunjukkan kapan kegiatan berikutnya dimulai.",0],
+                ["Kalau mulai panas, saya menyalakan AC.","!暑くたら tidak tepat. Gunakan 暑くなったら untuk perubahan suhu atau 暑かったら untuk kondisi panas.",0],
+                ["Siapa yang datang?","が mengikuti kata tanya yang menjadi subjek.",0],
+                ["Gurulah yang mengajar bahasa Jepang.","が menandai pelaku kegiatan mengajar.",0],
+                ["Walau bahasa Jepang sulit, saya tidak menyerah.","難しい menjadi 難しくても untuk makna walaupun.",0],
+                ["Bolehkah saya meminjam buku ini?","借りて + もいいですか meminta izin.",0],
+                ["Sesudah makan saya minum obat.","薬を飲む adalah ungkapan untuk minum obat.",0],
+                ["Tolong kumpulkan laporan paling lambat saat ujian.","までに menandai tenggat pengumpulan.",0],
+                ["Ini pekerjaan yang bahkan anak-anak bisa lakukan.","でも berarti bahkan dalam konteks ini.",0],
+                ["Walaupun hujan, saya tetap bermain sepak bola.","降って + も berarti meskipun turun hujan.",0],
+                ["Tidak boleh menggunakan ponsel di kelas ini.","使ってはいけません menyatakan larangan menggunakan.",0],
+                ["Setelah pulang saya langsung mengerjakan PR.","宿題をする berarti mengerjakan PR.",0],
+                ["Ini mobil yang ayah beli.","父が買った adalah klausa yang menerangkan 車.",0],
+                ["Saya harus tiba di kantor paling lambat pukul delapan.","までに menunjukkan batas akhir untuk tiba.",0],
+                ["Guru mengajari saya bahasa Jepang.","教えてくれました menyoroti bantuan guru kepada saya.",0],
+                ["Saya menerima pelajaran bahasa Jepang dari guru.","教えてもらいました memakai sudut pandang penerima bantuan.",0],
+                ["Saya membantu teman mengerjakan PR.","手伝ってあげました menunjukkan bantuan saya kepada teman.",0],
+                ["Ibu membuatkan saya kue.","作ってくれました menunjukkan tindakan ibu untuk saya.",0],
+                ["Ayah memperbaiki mobil untuk saya.","父に直してもらいました berarti saya memperoleh bantuan ayah.",0],
+                ["Saya mengajari adik laki-laki bahasa Inggris.","教えてあげました menunjukkan bantuan kepada adik.",0],
+                ["Teman memotret untuk saya.","撮ってくれました menyatakan bantuan yang diterima pembicara.",0],
+                ["Teman mengantar saya sampai stasiun.","送ってもらいました berarti mendapat bantuan diantar.",0],
+                ["Saya membacakan buku untuk anak.","読む menjadi 読んで sebelum あげました.",0],
+                ["Saya akan membawakan barang pelanggan.","運んで差し上げます adalah bentuk merendahkan diri saat menawarkan bantuan.",0],
+                ["Kakak perempuan membelikan saya tas baru.","買ってくれました menandai pembelian untuk pembicara.",0],
+                ["Ibu memasakkan makanan untuk saya.","母に作ってもらいました memandang tindakan dari sisi penerima.",0],
+                ["Saya mengajari teman bahasa Jepang.","教えてあげます menunjukkan tindakan untuk orang lain.",0],
+                ["Guru menjelaskan kanji kepada saya.","説明する menjadi 説明して sebelum くれました.",0],
+                ["Saya meminta guru memeriksa karangan.","作文を見てもらう berarti mendapat bantuan meninjau tulisan.",0],
+                ["Saya membawakan barang teman.","持ってあげる menyatakan membantu memegang atau membawa.",0],
+                ["Ayah memperbaiki sepeda untuk saya.","直してくれました menekankan manfaat bagi pembicara.",0],
+                ["Guru membetulkan pelafalan saya.","発音を直す berarti memperbaiki pelafalan.",0],
+                ["Saya membantu nenek minum obat.","飲ませて berasal dari 飲ませる, memberi seseorang minum.",0],
+                ["Petugas mengantar pelanggan ke ruangan.","案内して差し上げます menyatakan pelayanan secara sopan.",0],
+                ["雨が降ったら行きません。","降ったら menyatakan syarat dan 行きません menyatakan tidak pergi.",0],
+                ["忙しくても毎日日本語を勉強します。","忙しくても berarti walaupun sibuk dan 毎日 berarti setiap hari.",0],
+                ["先生は私に日本語を教えてくれました。","Guru sebagai pemberi bantuan memakai 教えてくれました.",0],
+                ["私は友達に宿題を手伝ってもらいました。","友達に menandai pemberi bantuan dalam pola ～てもらいました.",0],
+                ["九時までに来てください。","九時までに berarti paling lambat pukul sembilan, termasuk tepat pukul sembilan.",0],
+                ["Kalau pergi ke Jepang, saya ingin makan sushi.","行ったら menyatakan kondisi dan 食べたい keinginan.",0],
+                ["Saya dibantu guru memeriksa karangan.","先生に見てもらう berarti meminta guru memeriksa.",0],
+                ["Ayah membeli komputer baru untuk saya.","買ってくれた berarti membelikan untuk pembicara.",0],
+                ["Walaupun hujan, saya tetap bermain sepak bola.","降っても menyatakan hujan tidak mengubah rencana.",0],
+                ["Saya mengajari teman bahasa Jepang.","教えてあげた berarti memberikan bantuan berupa pengajaran.",0]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1359,6 +1424,7 @@ const questions = [
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

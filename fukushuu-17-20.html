@@ -861,6 +861,71 @@
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Ini buku baru.","新しい langsung menerangkan 本 tanpa な.",0],
+                ["Saya pergi ke sekolah setiap hari.","毎日 menandai kebiasaan sehingga digunakan 行きます.",0],
+                ["Kemarin saya menonton film bersama teman.","きのう memerlukan bentuk lampau 見ました.",0],
+                ["Ini tas saya.","です mengakhiri pernyataan sopan dengan predikat benda.",0],
+                ["Orang itu guru.","先生 adalah kata benda yang diikuti です.",0],
+                ["Saya minum kopi.","飲みます adalah kata kerja untuk minuman.",0],
+                ["Sekarang pukul berapa?","か di akhir ですか menandai pertanyaan.",0],
+                ["Ini mobil Jepang.","日本の menunjukkan asal mobil dan です menutup kalimat.",0],
+                ["Saya pelajar.","学生です menyatakan status pembicara.",0],
+                ["Besok akan turun hujan.","雨が降ります berarti turun hujan. あした menunjukkan masa depan.",0],
+                ["Saya pergi ke sekolah.","へ dibaca え dan menunjukkan arah.",0],
+                ["Saya bertemu teman.","に menandai orang yang ditemui dalam pola ～に会う.",0],
+                ["Saya bermain di taman.","で menandai lokasi kegiatan bermain.",0],
+                ["Saya membaca buku.","を menandai benda yang dibaca.",0],
+                ["Saya minum kopi.","コーヒー menjadi objek 飲みます sehingga memakai を.",0],
+                ["Saya naik kereta di stasiun.","駅で menunjukkan lokasi naik. 電車に menunjukkan kendaraan.",0],
+                ["Saya pulang ke rumah.","家に menunjukkan tujuan 帰ります.",0],
+                ["Saya bertanya kepada guru.","に menunjukkan kepada siapa pertanyaan diajukan.",0],
+                ["Saya makan roti.","を menandai objek 食べます.",0],
+                ["Saya ingin pergi ke Jepang.","へ menunjukkan arah tujuan perjalanan.",0],
+                ["Saya ingin pergi ke Jepang.","行き ditambah たいです berarti ingin pergi.",0],
+                ["Saya ingin makan sushi.","食べたい menyatakan keinginan makan.",0],
+                ["Mau menonton film?","ませんか membuat ajakan sopan.",0],
+                ["Maukah pergi bersama?","一緒に dan ませんか membentuk ajakan bersama.",0],
+                ["Kota ini indah.","きれい langsung diikuti です sebagai predikat.",0],
+                ["Buku ini menarik.","おもしろい menerangkan kesan terhadap buku.",0],
+                ["Saya sehat.","元気です menyatakan kondisi baik.",0],
+                ["Hari ini panas.","暑い digunakan untuk suhu udara.",0],
+                ["Kue ini enak.","おいしい menunjukkan rasa yang lezat.",0],
+                ["Saya ingin minum kopi.","飲み ditambah たい menyatakan keinginan.",0],
+                ["Ini robot yang memasak makanan.","作る dalam bentuk biasa menerangkan ロボット.",0],
+                ["Sekarang guru sedang mengajar.","授業をしています berarti sedang memberikan pelajaran.",0],
+                ["Saya sedang membaca buku.","読む berubah menjadi 読んで sebelum います.",0],
+                ["Sekarang sedang turun hujan.","降っています menyatakan hujan yang masih berlangsung.",0],
+                ["Saya hanya makan roti.","だけ membatasi objek pada roti.",0],
+                ["Saya mengerti bahasa Jepang dan Inggris.","AもBも dengan predikat positif mencakup keduanya.",0],
+                ["Saya tidak minum kopi maupun teh.","AもBも dengan negatif meniadakan keduanya.",0],
+                ["Ini gambar yang saya buat.","かいた menerangkan gambar yang sudah dibuat.",0],
+                ["Nenek sedang duduk di kursi.","座っています menunjukkan keadaan setelah duduk.",0],
+                ["Ini mainan yang bergerak.","動く dalam bentuk biasa menerangkan おもちゃ.",0],
+                ["ここで食べないでください。","食べないでください meminta orang untuk tidak makan.",0],
+                ["日本へ行ったことがあります。","行ったことがあります menyatakan pengalaman pergi.",0],
+                ["この映画はおもしろいと思います。","おもしろい diikuti と思います menyatakan pendapat.",0],
+                ["彼は「ありがとう」と言いました。","と menandai kutipan tepat sebelum 言いました.",0],
+                ["父も母も働いています。","父も母も mencakup ayah dan ibu.",0],
+                ["Ini buku yang saya tulis.","私が書いた menerangkan siapa yang menulis buku.",0],
+                ["Saya belajar setelah makan.","Bentuk た + 後で menunjukkan kegiatan sesudah makan.",0],
+                ["Saya pernah pergi ke Jepang.","～たことがあります menyatakan pengalaman.",0],
+                ["Toko ini buka kapan saja.","いつでも berarti kapan saja. 開いています menunjukkan keadaan buka.",0],
+                ["Saya memakai baju dan topi.","着る dipakai untuk kemeja dan かぶる untuk penutup kepala.",0]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1174,6 +1239,7 @@
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

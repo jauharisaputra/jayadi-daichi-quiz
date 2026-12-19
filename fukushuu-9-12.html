@@ -916,6 +916,66 @@ TAMPILKAN GAMBAR
 </div>
 `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Saya suka musik.","Hal yang disukai dalam pola ～が好き ditandai が.",1],
+                ["Mengapa Anda datang ke Jepang?","から menunjukkan alasan, yaitu ingin belajar bahasa Jepang.",1],
+                ["Saya memahami sebagian besar hiragana.","だいたい menyatakan tingkat pemahaman secara umum.",1],
+                ["Maukah menonton film bersama besok?","映画 adalah objek 見る sehingga memakai を.",1],
+                ["Saya minum kopi setiap hari.","を menandai minuman yang dikonsumsi.",1],
+                ["Saya memotong daging dengan pisau.","ナイフで menyatakan alat untuk memotong.",1],
+                ["Saya menerima hadiah dari ibu.","Pada pola もらう, に menandai pemberi.",1],
+                ["Kota ini lebih ramai daripada kota itu.","より mengikuti pembanding, yaitu あの町.",1],
+                ["Mana yang lebih besar, Jepang atau Korea Selatan?","!Kunci memuat は. Pertanyaan perbandingan yang lazim ialah 日本と韓国と、どちらが大きいですか, tanpa partikel tambahan.",1],
+                ["Saya lebih suka musim dingin daripada musim panas.","AよりBのほうが好き berarti lebih suka B daripada A.",1],
+                ["Kemarin saya tidak banyak belajar.","勉強をする berarti belajar. あまり diikuti bentuk negatif.",1],
+                ["Masakan di restoran itu sangat enak.","おいしい menyatakan rasa makanan yang lezat.",1],
+                ["Penduduk Tokyo lebih banyak daripada Osaka.","人が多い menyatakan banyak orang.",1],
+                ["Soal ini lebih mudah daripada soal sebelumnya.","前の問題より menandai soal yang dijadikan pembanding.",1],
+                ["Tes kemarin tidak terlalu sulit.","Negatif lampau 難しい menjadi 難しくありませんでした.",1],
+                ["Orang itu pandai menari.","が menandai keterampilan dalam pola ～が上手.",1],
+                ["Saya belajar bahasa Jepang setiap hari.","勉強して + います menyatakan kebiasaan yang berlangsung.",1],
+                ["Buku ini apa?","何 sebelum です biasanya dibaca なん.",1],
+                ["Saya menonton film bersama teman.","友達と berarti bersama teman.",1],
+                ["Saya membeli roti di toko itu.","パン adalah objek langsung 買いました.",1],
+                ["Musik seperti apa yang Anda sukai?","どんな音楽 menjadi hal yang disukai sehingga diikuti が.",1],
+                ["Kota ini tenang dan indah.","静か dihubungkan dengan sifat berikutnya memakai で.",1],
+                ["Bahasa Jepang lebih sulit daripada bahasa Inggris.","英語より berarti dibandingkan dengan bahasa Inggris.",1],
+                ["Saya belajar bahasa Jepang.","日本語を menunjukkan apa yang dipelajari.",1],
+                ["Di mana Anda belajar bahasa Jepang?","どこで menanyakan lokasi kegiatan.",1],
+                ["Orang itu sangat baik hati.","親切 berarti ramah dan suka menolong.",1],
+                ["Kemarin saya menulis surat kepada teman.","手紙を adalah objek tulisan, sedangkan 友達に penerimanya.",1],
+                ["Makanan Jepang sangat enak.","おいしい menerangkan rasa makanan.",1],
+                ["Kota ini ramai.","にぎやか memerlukan な sebelum kata benda 町.",1],
+                ["Besok saya pergi ke pasar swalayan.","に menunjukkan tujuan 行きます.",1],
+                ["Teman penulis tinggal di mana?","Tempat tinggal yang disebut dalam bacaan adalah 大阪, Osaka.",31],
+                ["Bagaimana suasana Osaka?","にぎやか menggambarkan suasana ramai dan hidup.",31],
+                ["Bagaimana makanannya?","食べ物がおいしい berarti makanannya lezat.",31],
+                ["Bagaimana tes minggu lalu?","あまり dengan negatif berarti tidak terlalu sulit.",34],
+                ["Bagaimana jika dibandingkan dengan tes sebelumnya?","少し berarti sedikit. Tes ini sedikit lebih sulit.",34],
+                ["Kapan tes berlangsung?","先週 berarti minggu lalu.",34],
+                ["Saya sangat suka musik.","私は音楽がとても好きです. Posisi ketiga menerangkan tingkat kesukaan.",37],
+                ["Kemarin saya pergi menonton film bersama teman.","きのう友達と映画を見に行きました. 映画を berada sebelum 見に.",37],
+                ["Saya belajar bahasa Jepang di sekolah setiap hari.","私は毎日学校で日本語を勉強します. Lokasi kegiatan mengisi posisi ketiga dalam susunan ini.",37],
+                ["Masakan toko ini sangat enak.","この店の料理はとてもおいしいです. とても mendahului sifat yang dikuatkan.",37],
+                ["Kemarin saya berbicara dengan teman melalui telepon.","友達と menunjukkan lawan bicara dan 電話で menunjukkan sarana.",41],
+                ["Osaka sangat ramai dan makanannya enak.","にぎやかで menyambungkan dua keterangan tentang Osaka.",41],
+                ["Tes minggu lalu tidak terlalu sulit.","あまり dan bentuk negatif lampau menyatakan tidak terlalu sulit.",41],
+                ["Namun, tes itu sedikit lebih sulit daripada sebelumnya.","でも menandai kontras dan 少し menyatakan selisih kecil.",41],
+                ["Kapan tes berlangsung?","いつ menanyakan waktu. Bacaan menyebut 先週, minggu lalu.",41]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             console.log(salahList);
 
             document.getElementById("result").scrollIntoView({
@@ -1232,6 +1292,7 @@ TAMPILKAN GAMBAR
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

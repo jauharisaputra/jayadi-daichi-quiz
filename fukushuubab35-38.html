@@ -1007,6 +1007,71 @@
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Saya ingin bisa berbahasa Jepang.","話せるようになる menyatakan perubahan menuju kemampuan berbicara.",1],
+                ["Sepatu ini ringan dan sangat nyaman untuk berjalan.","歩き + やすい berarti mudah dipakai berjalan.",1],
+                ["Saya membiasakan diri makan sayur setiap hari.","～ようにしています menunjukkan usaha menjaga kebiasaan.",1],
+                ["Saya dipuji oleh guru.","褒められました adalah bentuk pasif. に menandai pemberi pujian.",1],
+                ["Kaki saya terinjak orang di sebelah di kereta.","踏む berubah menjadi 踏まれる untuk menyatakan terkena tindakan.",1],
+                ["Lukisan ini dilukis oleh Picasso.","によって menandai pencipta dalam kalimat pasif.",1],
+                ["Langit menjadi gelap. Hujan tampaknya akan segera turun.","降りそう menyatakan dugaan berdasarkan tanda yang terlihat.",1],
+                ["Sudah makan? Belum, baru mau makan.","Bentuk kamus + ところ berarti tepat sebelum memulai.",1],
+                ["Coba cicipi kue ini untuk mengetahui enak atau tidak.","食べてみる berarti mencoba makan.",1],
+                ["Barangnya berat, ya. Maaf, bisakah membantu sebentar?","手伝ってくれませんか meminta bantuan lawan bicara.",1],
+                ["Bahaya! Jangan pergi ke sana!","Kata kerja kamus + な adalah larangan tegas.",1],
+                ["Pertandingan akan dimulai. Semangat, semuanya!","頑張る menjadi 頑張れ dalam bentuk perintah untuk menyemangati.",1],
+                ["Dilarang masuk berarti jangan masuk ke sini.","～という意味です menjelaskan arti tanda.",1],
+                ["Tanaka berkata bahwa minggu depan ia akan pulang ke negaranya.","帰る dalam bentuk biasa mendahului と untuk mengutip ucapan.",1],
+                ["Guru menyuruh siswa menulis jawaban di buku catatan.","書き + なさい adalah perintah yang biasa diberikan guru.",1],
+                ["Gelas kaca ini mudah pecah, jadi berhati-hatilah.","割れる menjadi 割れ sebelum やすい.",1],
+                ["Saya sangat malu karena buku harian saya dibaca ibu.","!読まれました menyatakan pasif. Untuk menyambung kedua bagian, gunakan 読まれて atau akhiri kalimat pertama dengan titik.",1],
+                ["Rin selalu tersenyum dan tampak sangat gembira.","楽しい kehilangan い sebelum そうです yang menunjukkan kesan.",1],
+                ["Laporannya sudah ditulis? Belum, sekarang sedang saya tulis.","書いているところ menandai kegiatan tepat saat berlangsung.",1],
+                ["Tim saya sepertinya akan kalah. Jangan menyerah!","諦める + な melarang seseorang menyerah.",1],
+                ["Tolong perbesar huruf materi rapat besok karena akan dibaca oleh direktur.","読まれる adalah pasif dari 読む. Materi menjadi sasaran tindakan.",21],
+                ["Tulisan ini kecil dan sulit dibaca.","読み + にくい menunjukkan kesulitan membaca.",21],
+                ["Tanda jangan masuk berarti orang lain dilarang masuk saat rapat.","入るな setara dengan 入ってはいけない.",21],
+                ["Belakangan berat badan saya naik sedikit, jadi saya berusaha berolahraga setiap hari.","運動するようにしています menyatakan usaha rutin.",24],
+                ["Kemarin saya mencoba berlari di taman dekat rumah.","走ってみました menyatakan percobaan yang sudah dilakukan.",24],
+                ["Saya agak memaksakan diri, jadi kaki saya hari ini tampak sakit.","!痛そう berarti tampak sakit dari luar. Jika penulis merasakan sendiri sakitnya, 痛いです lebih alami.",24],
+                ["Sekarang saya sudah minum obat dan sedang beristirahat di rumah.","休んでいるところ menunjukkan kegiatan yang sedang berlangsung.",24],
+                ["Pusat olahraga ini dibangun oleh arsitek terkenal.","によって menandai perancang atau pelaku dalam kalimat pasif.",28],
+                ["Kolamnya luas, tetapi agak jauh dari stasiun dan sulit dijangkau.","行きにくい berarti sulit didatangi.",28],
+                ["Pernyataan mana yang sesuai dengan bacaan?","C menyebut banyak larangan berlari dan mengatakan 厳しすぎます, terlalu ketat.",28],
+                ["Tolong usahakan jangan terlambat menghadiri rapat.","遅れる dibaca おくれる. Bentuk negatifnya おくれない.",31],
+                ["Tangan saya digigit anjing.","かまれた adalah pasif lampau dari 噛む, menggigit.",31],
+                ["Di luar dingin dan sepertinya akan turun salju.","降り dibaca ふり pada ungkapan 雪が降りそう.",31],
+                ["Cepat lari menyelamatkan diri!","逃げる dibaca にげる. Bentuk perintahnya にげろ.",31],
+                ["Alat ini mudah digunakan.","使い dibaca つかい dan berasal dari 使う.",31],
+                ["Usahakan jangan memaksakan diri.","むり ditulis 無理. 無理をする berarti memaksakan diri.",36],
+                ["Saya ditegur oleh guru.","ちゅうい ditulis 注意. 注意される berarti mendapat teguran.",36],
+                ["Saya coba pakai untuk melihat apakah ukurannya pas.","きて untuk memakai pakaian ditulis 着て, dari 着る.",36],
+                ["Cepat! Bus akan datang!","いそげ adalah bentuk perintah 急ぐ sehingga ditulis 急げ.",36],
+                ["Saya tidak tahu cara membaca kanji ini.","かんじ yang berarti aksara kanji ditulis 漢字.",36],
+                ["Komputer ini sangat mudah digunakan.","とても menguatkan 使いやすい. Gunakan 使い sebelum やすい.",41],
+                ["Tangan saya digigit anjing.","犬に menunjukkan pelaku. かま + れました membentuk pasif.",41],
+                ["Tasnya kelihatan berat, ya. Bisakah Anda membantu?","重そう menunjukkan kesan dan 手伝ってくれませんか meminta bantuan.",41],
+                ["Tanda ini berarti dilarang merokok.","タバコを adalah objek. 吸うな melarang merokok.",41],
+                ["Bahaya! Jangan sentuh itu!","触る + な membentuk larangan keras.",41],
+                ["Saya berhati-hati agar tidak terkena pilek.","風邪をひかないように menyatakan hal yang ingin dihindari.",46],
+                ["Sepeda saya diambil pencuri.","泥棒に menunjukkan pelaku dan とられました menunjukkan pasif.",46],
+                ["Saya mencoba memakai sepatu untuk mengecek ukurannya pas atau tidak.","合うかどうか menyatakan dua kemungkinan. 履いてみる berarti mencoba memakai sepatu.",46],
+                ["Yamada mengatakan akan datang besok.","明日来る adalah isi ucapan sebelum と言っていました.",46],
+                ["Jangan parkir mobil di sini!","ここに menunjukkan lokasi dan とめるな melarang parkir.",46]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1319,6 +1384,7 @@
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

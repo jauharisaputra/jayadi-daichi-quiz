@@ -1054,6 +1054,57 @@ TAMPILKAN GAMBAR
 </div>
 `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Saya naik bus ke sekolah setiap hari.","で menandai sarana transportasi.",0],
+                ["Anda bangun pukul berapa?","何時に menanyakan waktu kegiatan.",0],
+                ["Kemarin saya pergi ke Jepang bersama teman.","と setelah orang berarti bersama.",0],
+                ["Kapan Anda datang ke Jepang? Tahun lalu.","Kunci memakai に untuk waktu. Dalam percakapan, 去年来ました lebih lazim.",0],
+                ["Hari Minggu Anda pergi ke mana?","どこへ menanyakan tujuan. スーパーへ menjawab dengan tempat.",0],
+                ["Naik apa ke kantor? Kereta.","電車で menyatakan cara pergi.",0],
+                ["Dengan siapa Anda ke bioskop? Adik perempuan saya.","妹と menjawab pertanyaan だれと.",0],
+                ["Kemarin pergi ke mana? Tidak ke mana-mana.","どこも dengan kata kerja negatif berarti tidak ke mana pun.",0],
+                ["Setiap pagi saya makan roti.","パン adalah objek 食べます sehingga memakai を.",0],
+                ["Setiap malam saya belajar bahasa Jepang di rumah.","で menunjukkan tempat berlangsungnya kegiatan.",0],
+                ["Apa yang Anda lakukan? Bermain tenis.","テニスをします berarti bermain tenis.",0],
+                ["Mau makan siang bersama?","Bentuk ませんか digunakan untuk mengajak dengan sopan.",0],
+                ["Mau menonton film bersama? Ya, ide bagus.","いいですね menunjukkan tanggapan positif atas ajakan.",0],
+                ["Mau bermain tenis bersama? Maaf, agak sulit.","ちょっと難しいです memperhalus penolakan.",0],
+                ["Kemarin melakukan apa? Belajar bahasa Jepang.","昨日 memerlukan bentuk lampau 勉強しました.",0],
+                ["Bagaimana menolak ajakan pergi bersama dengan sopan?","すみません、ちょっと… menyiratkan keberatan tanpa menolak secara keras.",0],
+                ["Komputer ini praktis. Baru dan mudah digunakan.","使いやすい menunjukkan kemudahan, sesuai dengan 便利.",0],
+                ["Kamar ini tidak begitu luas.","あまり berpasangan dengan bentuk negatif 広くない.",0],
+                ["Gunung Fuji itu seperti apa? Gunung yang tinggi.","どんな diikuti kata benda untuk menanyakan sifatnya.",0],
+                ["Kota ini tenang.","静か adalah kata sifat な sehingga perlu な sebelum 町.",0],
+                ["Bagaimana apartemen ini? Luas dan bersih.","広くて menghubungkan sifat pertama dengan きれいです.",0],
+                ["Yang mana tas Rin? Tas itu.","その harus diikuti kata benda, di sini かばん.",0],
+                ["Apa bentuk negatif dari いいです?","いい memakai bentuk dasar よい saat berubah menjadi よくない.",0],
+                ["Kanji tidak begitu sulit.","あまり dengan 難しくない berarti tidak terlalu sulit.",0],
+                ["Di sana ada pasar swalayan.","あります digunakan untuk keberadaan benda atau bangunan.",0],
+                ["Ada tiga anak di taman.","子ども adalah makhluk hidup sehingga memakai います.",0],
+                ["Ada bank di depan stasiun.","駅の前に berarti di depan stasiun.",0],
+                ["Di mana Rin? Di lobi.","ロビー adalah tempat yang dapat diikuti にいます.",0],
+                ["Ada berapa siswa di sana? Empat orang.","何人 meminta jumlah orang. 4人 dibaca よにん.",0],
+                ["Gereja berada di sebelah toko bunga.","隣 dibaca となり, sesuai petunjuk kalimat kedua.",0],
+                ["Apa yang ada di atas meja? Telepon.","が menandai benda yang keberadaannya disebutkan.",0],
+                ["Di kota ada gereja tua, taman indah, dan lainnya.","や menyebut beberapa contoh tanpa merinci semuanya.",0],
+                ["Dengan siapa B pergi ke kebun binatang?","友達と menunjukkan teman sebagai pendamping.",33],
+                ["Di mana letak pasar swalayan?","アパートの前 berarti di depan apartemen.",34],
+                ["Apa yang Tanaka lakukan kemarin?","友達と menunjukkan pendamping dan レストランへ menunjukkan tujuan.",35],
+                ["Ada berapa anak di taman?","Bacaan menyebut 子どもが5人, yaitu lima anak.",36]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             console.log(salahList);
 
             document.getElementById("result").scrollIntoView({
@@ -1388,6 +1439,7 @@ TAMPILKAN GAMBAR
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

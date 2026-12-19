@@ -1637,6 +1637,71 @@ padding-bottom:8px;
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Di mana bukunya? Di atas meja.","どこ menanyakan tempat. Jawabannya menunjukkan posisi buku.",1],
+                ["Saya makan nasi dengan sumpit.","で menandai alat yang dipakai.",1],
+                ["Di tas ada kamus dan buku tulis.","と menghubungkan dua benda dalam daftar.",1],
+                ["Ujian kemarin sulit.","昨日 menandai masa lalu. 難しい berubah menjadi 難しかった.",1],
+                ["Tolong tulis nama di sini.","Permintaan memakai bentuk て + ください.",1],
+                ["Ini buku saya.","これ berdiri sendiri untuk benda dekat pembicara.",1],
+                ["Tadi malam saya tidur pukul sepuluh.","に menandai waktu tertentu.",1],
+                ["Hari ini saya tidak makan apa pun.","何も diikuti bentuk negatif. Kunci memakai bentuk lampau.",1],
+                ["Saya haus, jadi ingin minum jus dingin.","飲みます tanpa ます ditambah たい untuk menyatakan keinginan.",1],
+                ["Kota ini sangat tenang, ya.","静か langsung diikuti です di akhir kalimat.",1],
+                ["Hari ini Jumat. Besok hari Sabtu.","Sesudah 金曜日 adalah 土曜日.",11],
+                ["Saya minum dua cangkir kopi di kedai.","Penghitung 杯 untuk dua cangkir dibaca にはい.",11],
+                ["Dingin, ya. Ayo pakai kemeja.","着ます menjadi 着ましょう untuk mengajak.",11],
+                ["Kakak laki-laki ayah adalah paman saya.","おじ berarti paman dari pihak ayah atau ibu.",11],
+                ["Saya mau membeli obat. Saya pergi ke apotek.","薬 berarti obat dan 屋 menunjukkan toko.",11],
+                ["Musim panas sangat panas, ya.","暑い dipakai untuk udara atau cuaca panas.",11],
+                ["Setiap pagi saya makan setelah mandi.","浴びてから menandai kegiatan yang dilakukan lebih dahulu.",11],
+                ["Karena hujan, saya membawa payung.","傘 adalah benda untuk melindungi diri dari hujan.",11],
+                ["Apa yang diucapkan saat meninggalkan rumah?","Orang yang berangkat mengucapkan いってきます.",11],
+                ["Ujian sudah selesai.","もう dengan kata kerja lampau berarti sudah.",11],
+                ["Apa itu dompet?","財布 digunakan untuk menyimpan uang.",21],
+                ["Siapa yang dimaksud dengan nenek?","祖母 adalah ibu dari ayah atau ibu kita.",21],
+                ["Kue ini sedikit manis.","ちょっと dan 少し sama-sama menyatakan kadar kecil.",21],
+                ["Bulan depan saya pergi ke Jepang.","来月 berarti bulan berikutnya, 次の月.",21],
+                ["Saya membersihkan kamar.","掃除しました berarti membuat ruangan menjadi bersih.",21],
+                ["Dengan siapa penulis pergi ke akuarium?","Kalimat pertama menyebut 家族と, bersama keluarga.",26],
+                ["Apa yang penulis lakukan setelah dari akuarium?","Sesudah そのあと, penulis membeli dan makan es krim.",26],
+                ["Film apa yang mulai pukul 14.00?","Jadwal mencantumkan アクション pada pukul 14.00.",28],
+                ["Pernyataan mana yang sesuai dengan pengumuman?","Film laga hanya tayang Sabtu dan Minggu, sehingga Senin tidak tersedia.",28],
+                ["Siapa yang membuat roti?","Pada baris Sara tertulis パンをつくる.",30],
+                ["Seperti apa Ken?","Ken seorang dokter yang pandai membuat kue.",30],
+                ["Mengapa Rin mengirim surel kepada Taro?","Rin mengajak belajar bersama di perpustakaan untuk ujian besok.",32],
+                ["Pukul berapa mereka bertemu?","Taro bekerja sampai pukul lima. Rin menyetujui ５時半, pukul 17.30.",32],
+                ["Apa kesukaan Maria?","本を読むのが大好き berarti sangat suka membaca buku.",34],
+                ["Apa yang dibeli penulis di toserba?","Karena tidak ada buku yang cocok, ia membeli pena yang cantik.",34],
+                ["Saya membaca buku setiap hari.","毎 berarti setiap dan 日 berarti hari. 毎日 dibaca まいにち.",36],
+                ["Saya membeli buku ini.","ほん yang berarti buku ditulis 本.",36],
+                ["Besok ulang tahun ibu saya.","はは untuk ibu sendiri ditulis 母.",36],
+                ["Di sana ada bunga yang indah.","花 berarti bunga, sedangkan 鼻 yang juga dibaca はな berarti hidung.",36],
+                ["Saya menonton film pada hari Jumat.","金曜日 dibaca きんようび. 金 menandai Jumat.",36],
+                ["Bulan depan saya pulang ke negara asal.","来月 dibaca らいげつ dan berarti bulan depan.",41],
+                ["Ikan ini sangat lezat.","魚 sebagai kata benda mandiri di sini dibaca さかな.",41],
+                ["Saya turun di stasiun berikutnya.","駅 dibaca えき dan berarti stasiun.",41],
+                ["Saya membeli roti seharga seratus yen.","百 dibaca ひゃく. 百円 berarti seratus yen.",41],
+                ["Ada pena di atas meja.","上 dalam pola benda + の上 dibaca うえ.",41],
+                ["Saya pergi ke toserba untuk membeli sepatu.","デパートへ menunjukkan tujuan tempat. 靴を買いに menunjukkan tujuan kegiatan.",46],
+                ["Permisi, tolong perlihatkan tas itu.","そのかばんを menjadi objek, lalu 見せてください menyatakan permintaan.",46],
+                ["Panas, ya. Mari buka jendela.","窓を diikuti 開け dan akhiran ajakan ましょう.",46],
+                ["Saya makan sambil membaca koran.","新聞を読みながら adalah kegiatan pendamping. ご飯を食べます kegiatan utama.",46],
+                ["Sejak pagi saya belum makan apa pun.","何も berpasangan dengan bentuk negatif 食べていません.",46]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -2070,6 +2135,7 @@ setInterval(() => {
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

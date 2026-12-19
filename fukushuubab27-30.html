@@ -1044,6 +1044,71 @@ answer: 1
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Sup ini harum sekali dan tampak lezat.","いいにおいがする berarti mengeluarkan aroma sedap.",0],
+                ["Melihat ponsel sambil berjalan berbahaya.","歩きながら menunjukkan dua kegiatan bersamaan.",0],
+                ["Kalau demam, bagaimana kalau hari ini beristirahat tanpa memaksakan diri?","!Gunakan 休んだらどうですか. Setelah 休んだ cukup tambahkan ら, karena た sudah berubah menjadi だ.",0],
+                ["Permisi, bisakah Anda memberi tahu jalan ke stasiun?","教えていただけませんか adalah permintaan yang sangat sopan.",0],
+                ["Tagihan listrik mendadak naik, tetapi saya tidak tahu alasannya.","んですが membuka penjelasan tentang situasi yang membingungkan.",0],
+                ["Jendela kamar terbuka sehingga angin masuk dan terasa dingin.","開いています menggambarkan keadaan jendela yang terbuka.",0],
+                ["Menurut prakiraan cuaca, besok akan turun hujan di seluruh negeri.","!Pola lengkapnya 天気予報によると. Gunakan に dan と masing-masing satu kali.",0],
+                ["Tanpa sengaja saya meninggalkan dokumen penting di kereta.","忘れてしまった menyatakan kejadian yang disesali.",0],
+                ["Saya menyesal kemarin tidak tidur lebih awal.","寝れ + ば membentuk 寝れば. ～ばよかった menyatakan penyesalan.",0],
+                ["Sesibuk apa pun, saya berusaha berjalan kaki setiap pagi.","どんなに忙しくても berarti sesibuk apa pun.",0],
+                ["Besok Minggu sehingga saya tidak perlu bangun pagi.","起きなくてもいい berarti tidak wajib bangun.",0],
+                ["Saya berniat mendirikan perusahaan sendiri kelak.","作ろう adalah bentuk kehendak sebelum と思っています.",0],
+                ["Saya belajar sampai larut setiap hari agar diterima di universitas pilihan.","合格するために menunjukkan tujuan belajar.",0],
+                ["Agak lelah, ya. Bagaimana kalau beristirahat di kafe itu?","休もうか adalah ajakan santai untuk beristirahat.",0],
+                ["Masakan ini agak pedas, tetapi rasanya kaya dan enak.","味がする menyatakan rasa makanan.",0],
+                ["Mengapa kemarin tidak masuk kelas? Saya mendadak demam.","熱が出た berarti mengalami demam. んです memberi penjelasan.",0],
+                ["Saya ingin membeli kamus bahasa Jepang. Ada rekomendasi toko?","んですが memberi latar sebelum meminta saran.",0],
+                ["Setiap pagi saya sarapan sambil mendengarkan radio.","聞き adalah bentuk sebelum ます yang dipakai dengan ながら.",0],
+                ["Saat kurang sehat, bagaimana kalau berendam air hangat?","!Gunakan お風呂に入ったらどうですか. Bentuk 入った cukup ditambah ら.",0],
+                ["Maaf, bisakah Anda membawa barang berat itu ke sana?","運ぶ menjadi 運んで sebelum いただけませんか.",0],
+                ["Lampu kamar menyala, jadi sepertinya ada orang di dalam.","ついています menggambarkan keadaan lampu yang menyala.",0],
+                ["Menurut berita, mulai bulan depan harga bensin akan turun.","!Sumber berita ditandai ニュースによると. Huruf に pada soal dan opsi cukup dipakai sekali.",0],
+                ["Saya tidak sengaja meninggalkan payung penting di bus.","忘れてしまった menyatakan kelalaian yang disesali.",0],
+                ["Tes hari ini sulit. Seandainya kemarin saya belajar lebih banyak.","勉強すればよかった berarti menyesal kurang belajar.",0],
+                ["Walaupun hujan, pertandingan sepak bola tetap berlangsung sesuai jadwal.","降る menjadi 降って sebelum も.",0],
+                ["Hari Minggu tidak ada pekerjaan mendesak, jadi tidak perlu ke kantor.","行かなくてもいい berarti tidak perlu pergi.",0],
+                ["Tahun depan saya berniat belajar di universitas Jepang.","留学しようと思っています menyatakan niat belajar di luar negeri.",0],
+                ["Saya giat menabung setiap bulan untuk membangun rumah sendiri.","建てるために menjelaskan tujuan menabung.",0],
+                ["Sebentar lagi siang. Bagaimana kalau kita ke kantin bersama?","行こうか adalah ajakan dari kata kerja 行く.",0],
+                ["Tanaka sedang membuat materi di ruang rapat.","作っています menunjukkan proses yang sedang berlangsung.",0],
+                ["Sejak kemarin perut saya sakit dan demam. Bagaimana kalau izin kerja dan pergi ke rumah sakit?","!Bentuk saran lengkapnya 行ったらどうですか. Jangan menambahkan たら lagi setelah 行ったら.",0],
+                ["Barang itu kelihatan berat. Sulit sendirian, ya? Biar saya bawa separuh?","持とうか menawarkan bantuan membawa.",0],
+                ["Konser kemarin meriah sekali! Seandainya saya juga ikut.","行けばよかった mengungkapkan penyesalan karena tidak pergi.",0],
+                ["Bagaimana cuaca saat ke Kyoto minggu depan? Kata televisi, setiap hari cerah.","晴れるそうです menyampaikan informasi yang didengar.",0],
+                ["Saya kurang paham cara menggunakan AC. Bisa diajari? Baik, saya segera ke kamar Anda.","教えていただけませんか meminta penjelasan dengan sopan.",0],
+                ["Mengapa Yamada belajar bahasa Jepang sampai larut setiap hari? Agar tahun depan masuk universitas di Jepang.","入学するために menyatakan tujuan belajar.",0],
+                ["Mau ke museum seni baru akhir pekan ini? Ide bagus, ayo!","行こうか merupakan ajakan yang dijawab dengan persetujuan.",0],
+                ["Kelak ingin bekerja apa? Saya ingin bekerja di perusahaan perdagangan internasional.","働こうと思っています menyatakan rencana bekerja.",0],
+                ["Di mana kakak Anda tinggal? Ia bekerja di perusahaan di Tokyo dan tinggal sendiri.","暮らしています menunjukkan keadaan hidup saat ini.",0],
+                ["Cobalah sesendok sup ini. Wah, rasa hidangan lautnya enak sekali!","味がする menjelaskan rasa setelah sup dicicipi.",0],
+                ["Apa rencana penulis saat libur musim panas?","北海道へ旅行に行こう menyatakan niat berwisata ke Hokkaido.",41],
+                ["Apa yang dikatakan teman kepada penulis?","予約したほうがいい adalah saran agar tiket pesawat segera dipesan.",41],
+                ["Mengapa penulis ingin memesan tiket lebih awal?","旅費を安くするために menyebut tujuan menghemat biaya perjalanan.",41],
+                ["Mengapa penulis kemarin terjaga sampai larut?","Penulis bekerja menggunakan komputer hingga malam.",44],
+                ["Bagaimana perasaan penulis sekarang?","寝ればよかった menunjukkan penyesalan karena tidak tidur lebih awal.",44],
+                ["Apa rencana penulis malam ini?","Penulis akan berendam air hangat lalu beristirahat lebih awal.",44],
+                ["Untuk apa penulis mengikuti kelas sukarela?","Tujuannya meningkatkan kemampuan percakapan bahasa Jepang.",47],
+                ["Apa yang bisa dilakukan di kelas sukarela?","ながら menunjukkan belajar bahasa sekaligus budaya Jepang.",47],
+                ["Ucapan guru mana yang membuat penulis senang kemarin?","Guru memuji pelafalannya yang sudah jauh membaik.",47],
+                ["Apa rencana penulis menjelang lomba pidato bulan depan?","諦めないで berarti tidak menyerah. Penulis ingin berlatih lebih giat.",47]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1374,6 +1439,7 @@ answer: 1
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

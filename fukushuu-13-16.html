@@ -869,6 +869,71 @@
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Saya ingin ponsel baru.","Benda yang diinginkan memakai ～がほしい.",0],
+                ["Hari ini saya ingin makan kari.","食べ ditambah たい menyatakan keinginan makan.",0],
+                ["Saya pergi ke pasar swalayan untuk membeli roti.","買いに行く menyatakan tujuan pergi.",0],
+                ["Bolehkah saya memotret di sini?","撮る menjadi 撮って sebelum もいいですか.",0],
+                ["Dilarang mengobrol di kelas.","～てはいけません menyatakan larangan.",0],
+                ["Saya sedang membaca buku.","今 memberi petunjuk kegiatan berlangsung. 読む menjadi 読んでいます.",0],
+                ["Saya belajar bahasa Jepang setiap hari.","毎日 dengan ～ています menyatakan kebiasaan.",0],
+                ["Tadi malam saya sedang menelepon.","かけていました menyatakan kegiatan yang berlangsung di masa lalu.",0],
+                ["Saya membaca buku sebelum tidur.","寝る前に menunjukkan kapan kegiatan membaca dilakukan.",0],
+                ["Saya membeli tiket sebelum naik kereta.","切符を買う berarti membeli tiket.",0],
+                ["Saya bisa bermain piano.","Bentuk kamus + ことができます menyatakan kemampuan.",0],
+                ["Di sini bisa mengambil foto.","写真を撮る diikuti ことができます untuk menyatakan kemungkinan.",0],
+                ["Wi-Fi bisa digunakan di ruangan ini.","使えます adalah bentuk potensial 使います.",0],
+                ["Saya melihat catatan sebelum membaca buku bahasa Jepang.","Sebelum 前に gunakan bentuk kamus 読む.",0],
+                ["Saya makan antara lain daging dan ikan.","とか memberi contoh makanan. Predikatnya 食べます.",0],
+                ["Saya bukan pelajar.","ではありません adalah bentuk negatif sopan untuk kata benda.",0],
+                ["Tolong buka pintu.","開けてください merupakan permintaan sopan.",0],
+                ["Sekarang saya sedang belajar bahasa Jepang.","今 dengan 勉強しています menyatakan kegiatan saat ini.",0],
+                ["Buku ini boleh dipinjam.","借りてもいい menyatakan izin meminjam.",0],
+                ["Tidak boleh makan roti di perpustakaan.","食べてはいけません melarang kegiatan makan.",0],
+                ["Kemarin saya menulis surat kepada teman.","書きました menyatakan tindakan menulis yang telah selesai.",0],
+                ["Dilarang merokok di sini.","吸ってはいけません menyatakan larangan merokok.",0],
+                ["Hari ini saya ingin makan sesuatu.","食べます dilepas ます lalu ditambah たい.",0],
+                ["Besok saya ingin pergi ke suatu tempat.","行き adalah bentuk sebelum ます yang dipakai dengan たい.",0],
+                ["Tolong ajari saya cara membeli tiket.","買い + 方 membentuk 買い方, cara membeli.",0],
+                ["Saya mengerti bahasa Jepang.","Bahasa yang dipahami ditandai が sebelum わかります.",0],
+                ["Mengapa Anda tidak datang? Karena sakit.","から setelah alasan menjawab どうして.",0],
+                ["Makanan di toko ini enak.","おいしい menerangkan rasa masakan.",0],
+                ["Orang itu sangat baik hati.","!Bentuk tepatnya しんせつです. Gunakan しんせつな hanya sebelum kata benda, misalnya しんせつな人.",0],
+                ["Saya tidak pergi ke mana pun hari ini.","どこも diikuti bentuk negatif 行きません.",0],
+                ["Ke mana penulis pergi?","カフェへ行きました menyebut kafe sebagai tujuan.",31],
+                ["Apa yang dilakukan penulis?","コーヒーを飲んで berarti minum kopi, lalu mengobrol.",31],
+                ["Bagaimana pengalaman penulis?","!たのしかった berarti menyenangkan. Teks hanya menyebut minum kopi dan banyak mengobrol, sehingga kesan ini merupakan dugaan.",31],
+                ["Apa kegiatan penulis setiap hari?","毎日 diikuti kegiatan belajar bahasa Jepang.",34],
+                ["Bagaimana dengan kemarin?","でも menandai pengecualian. Kemarin penulis tidak belajar.",34],
+                ["Apakah orang ini pelajar?","!Teks hanya menyebut kebiasaan belajar. Status pelajar tidak dapat dipastikan, jadi わかりません lebih sesuai.",34],
+                ["Hari ini saya ingin pergi ke Jepang.","!Susunan wajar ialah わたしはきょう日本へ行きたいです. Potongan tujuan dan kata kerja berulang, sehingga posisi bintang tidak pasti.",0],
+                ["Di sini boleh mengambil foto.","!Susunan lengkapnya ここでしゃしんをとってもいいです. とって di posisi ketiga dan もいいです cukup sekali.",0],
+                ["Sekarang saya sedang membaca buku.","!Gunakan いまほんをよんでいます. よんで mengisi posisi ketiga. Akhiran pada soal berulang.",0],
+                ["Tolong buka pintu di sini.","!Susun ここでドアをあけてください. あけて berada di posisi ketiga. ください cukup sekali.",0],
+                ["すしをたべたいです","食べたい berarti ingin makan. すしを menunjukkan objeknya.",0],
+                ["パンをかいにみせへいきます","買いに menunjukkan tujuan kegiatan dan 店へ tujuan tempat.",0],
+                ["ここでしゃしんをとってもいいです","撮ってもいいです memberi izin mengambil foto.",0],
+                ["いまにほんごをべんきょうしています","いま dan ～ています menandai kegiatan yang sedang berlangsung.",0],
+                ["ピアノをひくことができます","ピアノを弾く diikuti ことができます untuk menyatakan kemampuan.",0],
+                ["Saya ingin mobil baru","新しい車 adalah mobil baru dan がほしい menyatakan keinginan.",0],
+                ["Saya pergi ke supermarket untuk membeli susu","牛乳を買いに menunjukkan tujuan membeli susu.",0],
+                ["Tidak boleh merokok di sini","吸ってはいけません berarti dilarang merokok.",0],
+                ["Saya belajar bahasa Jepang setiap hari","毎日 menunjukkan kebiasaan harian dalam bentuk ～ています.",0],
+                ["Saya membaca buku sebelum tidur","寝る前に berarti sebelum tidur.",0]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1324,6 +1389,7 @@
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

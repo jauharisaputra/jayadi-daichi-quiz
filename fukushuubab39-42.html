@@ -877,6 +877,61 @@ let answers = new Array(questions.length).fill(null);
           </div>
           `;
             document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Walau sudah minum obat, demam saya belum turun.","のに menunjukkan hasil yang berlawanan dengan harapan.",1],
+                ["Marie tampaknya sangat lelah.","疲れているようです menunjukkan kesimpulan berdasarkan keadaan.",1],
+                ["Orang itu baru saja datang ke Jepang.","来たばかり menyatakan kedatangan yang dirasa masih baru.",1],
+                ["Guru menyuruh siswa berlari.","走る tidak memakai objek langsung. Orang yang disuruh berlari ditandai を.",1],
+                ["Ibu menyuruh adik perempuan membersihkan kamar.","掃除を sudah menjadi objek sehingga 妹に menandai orang yang disuruh.",1],
+                ["Maaf, bolehkah saya pulang lebih awal hari ini?","帰らせていただけませんか meminta izin dengan sangat sopan.",1],
+                ["Besok guru akan datang ke sekolah.","いらっしゃいます merupakan bentuk hormat untuk 来ます dalam konteks ini.",1],
+                ["Direktur sudah pulang.","お帰りになりました memakai pola hormat お + bentuk sebelum ます + になる.",1],
+                ["Kepala bagian datang pukul delapan setiap pagi.","来られます dibaca こられます sebagai bentuk hormat untuk 来ます.",1],
+                ["Silakan pakai bolpoin ini.","お使いください merupakan permintaan sopan dengan pola お～ください.",1],
+                ["Barangnya berat, ya. Biar saya bawakan.","お持ちします merendahkan tindakan pembicara saat membantu orang lain.",1],
+                ["Minggu depan saya pergi ke Amerika.","参ります adalah bentuk rendah hati dari 行きます.",1],
+                ["Besok pukul tiga saya akan mengunjungi ruangan guru.","伺います menyatakan kunjungan pembicara dengan rendah hati.",1],
+                ["Saya sudah membaca surel direktur.","拝見しました adalah bentuk rendah hati dari 見ました.",1],
+                ["Meskipun hari Minggu, saya harus bekerja.","Kata benda 日曜日 diikuti なのに untuk menyatakan pertentangan.",1],
+                ["Padahal baru makan, saya sudah lapar lagi.","食べたばかり berarti baru saja makan.",1],
+                ["Ayah menyuruh saya membaca koran.","新聞を adalah objek. 私に menunjukkan orang yang diminta membaca.",1],
+                ["Sensei, silakan makan.","お召し上がりください adalah ungkapan sopan untuk mempersilakan orang makan atau minum.",1],
+                ["Salam kenal. Nama saya John.","申します merupakan bentuk rendah hati saat menyebut nama sendiri.",1],
+                ["Saya menerima buku ini dari guru.","いただきました adalah bentuk rendah hati untuk もらいました.",1],
+                ["Saya sudah membaca materi yang Anda kirim kemarin.","John memakai 拝見しました untuk menghormati penerima surel.",21],
+                ["Untuk rapat besok, saya akan datang ke kantor Anda pukul dua siang.","伺います digunakan untuk kunjungan penulis ke tempat atasannya.",21],
+                ["Saya mendengar direktur juga akan hadir dalam rapat itu.","いらっしゃる menghormati direktur. Bentuk biasa digunakan sebelum と.",21],
+                ["Karena ingin ke rumah sakit setelah rapat besok, bolehkah saya pulang sedikit lebih awal?","帰らせていただけないでしょうか adalah permohonan izin yang halus.",21],
+                ["Meskipun sudah minum obat, demam saya belum turun. Maaf merepotkan.","のに menyatakan hasil yang tidak sesuai harapan setelah minum obat.",21],
+                ["Nilai saya kurang baik.","成績 dibaca せいせき dan berarti hasil atau prestasi belajar.",26],
+                ["Saya menyuruh seseorang membersihkan toilet.","掃除 dibaca そうじ dan berarti bersih-bersih.",26],
+                ["Saya akan menjelaskannya.","説明 dibaca せつめい. ご説明します merupakan ungkapan sopan.",26],
+                ["Saya berkonsultasi dengan guru.","相談 dibaca そうだん dan berarti berkonsultasi.",26],
+                ["Saya akan mengantar Anda ke ruang rapat.","案内 dibaca あんない dan berarti memandu.",26],
+                ["Hari ini ada pekerjaan berbahaya.","きけん ditulis 危険 dan diikuti な saat menerangkan 作業.",31],
+                ["Saya menyiapkan pesta.","じゅんび ditulis 準備 yang berarti persiapan.",31],
+                ["Tolong sampaikan pesannya.","つたえて adalah bentuk て dari 伝える, menyampaikan.",31],
+                ["Tolong beri tahu saya jadwal besok.","よてい ditulis 予定 dan berarti rencana atau jadwal.",31],
+                ["Saya membawa barang berat.","はこびます berasal dari 運ぶ sehingga ditulis 運びます.",31],
+                ["Guru menyuruh siswa mengerjakan PR.","学生に menandai pelaksana, 宿題を menunjukkan tugas yang dilakukan.",36],
+                ["Walaupun belajar setiap hari, saya tidak bisa mengerjakan tes.","勉強している diikuti のに untuk hasil yang berlawanan dengan usaha.",36],
+                ["Apakah direktur sudah pulang?","社長 adalah orang yang dihormati. お帰りになりましたか menanyakan kepulangannya.",36],
+                ["Bolehkah saya izin tidak masuk besok?","休ませていただけませんか meminta izin untuk beristirahat atau libur.",39],
+                ["Saya akan mengantar Anda ke ruang rapat.","私が menunjukkan penawar bantuan. ご案内します merendahkan tindakan pembicara.",39]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
             document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
             setTimeout(() => {
@@ -1189,6 +1244,7 @@ let answers = new Array(questions.length).fill(null);
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>

@@ -1047,6 +1047,71 @@
             </div>
             `;
         document.getElementById("result").style.display = "block";
+            // Ulasan hanya untuk percobaan yang sudah dikunci.
+            const reviewNotes = [
+                ["Kamarnya gelap, ya. Jika lampu dinyalakan, ruangan menjadi terang.","明るい menjadi 明るく sebelum なります untuk perubahan keadaan.",0],
+                ["Saya sebentar ke minimarket membeli bekal, lalu kembali.","買ってきます menyiratkan kembali setelah membeli.",0],
+                ["Di kota ini ada kuil Shinto terkenal.","に menunjukkan lokasi dan は menjadikannya topik.",0],
+                ["Saya bisa berbicara sedikit bahasa Jepang.","話せます adalah bentuk potensial 話す.",0],
+                ["Dengan berlatih setiap hari, akhirnya saya bisa berenang.","泳げるようになった menandai kemampuan baru.",0],
+                ["Belakangan ini saya jadi jarang minum alkohol.","飲まなくなった menunjukkan perubahan kebiasaan. あまり berarti tidak begitu sering.",0],
+                ["Sekarang isi dompet saya hanya 1.000 yen.","しか dengan negatif membatasi jumlah yang ada.",0],
+                ["Karena hari ini Minggu, kantor libur.","Kata benda 日曜日 diikuti なので untuk memberi alasan.",0],
+                ["Tahukah siapa orang itu?","誰か di sini menutup pertanyaan tidak langsung sebelum 知っていますか.",0],
+                ["Saya tidak tahu besok akan hujan atau tidak.","かどうか menyatakan dua kemungkinan, ya atau tidak.",0],
+                ["Tanaka belum makan siang.","まだ dengan ～ていません berarti belum.",0],
+                ["Kartu pelajar diperlukan saat meminjam buku di perpustakaan.","借りるとき mengacu pada saat akan meminjam.",0],
+                ["Waktu kecil saya sering bermain di taman ini.","Kata benda 子ども membutuhkan の sebelum とき.",0],
+                ["Besok ada tes, jadi saya harus belajar.","しなければなりません menyatakan kewajiban.",0],
+                ["Sudah larut, saya harus cepat pulang.","帰らなきゃ adalah bentuk percakapan untuk harus pulang.",0],
+                ["Di luar dingin? Ya, malam hari makin dingin.","寒い menjadi 寒く sebelum なります.",0],
+                ["Ada toko roti baru di depan stasiun, ya? Ya, rotinya enak.","その merujuk kembali pada toko yang baru disebut.",0],
+                ["Saya sebentar ke pasar swalayan. Hati-hati, ya.","行ってきます diucapkan saat pergi dan berniat kembali.",0],
+                ["Apakah di rumah Yamada ada anjing? Ya, dua ekor.","には menjadikan rumah Yamada lokasi yang dibicarakan.",0],
+                ["Apakah Sato bisa berbahasa Inggris? Ya, sedikit.","話せます menanyakan kemampuan berbicara.",0],
+                ["Bisakah merokok di sini? Tidak, silakan di luar.","吸うことができますか menanyakan apakah kegiatan itu memungkinkan.",0],
+                ["Sejak datang ke Jepang saya jadi bisa makan natto. Syukurlah.","食べられる + ようになりました menandai perubahan kemampuan.",0],
+                ["Berapa orang datang ke pesta? Karena hujan, hanya lima.","5人しか dengan 来ませんでした menekankan sedikitnya yang hadir.",0],
+                ["Mengapa terlambat? Maaf, karena bus tidak datang.","来なかったので menjelaskan penyebab yang telah terjadi.",0],
+                ["Tahukah Anda apakah Tanaka akan datang ke pesta? Belum dengar.","か menutup pertanyaan tidak langsung tentang kehadiran Tanaka.",0],
+                ["Laporannya sudah dikumpulkan? Belum.","まだ出していません berarti belum menyerahkan.",0],
+                ["Saat senggang biasanya melakukan apa? Saya sering membaca.","暇 adalah kata sifat な sehingga menjadi 暇なとき.",0],
+                ["Kapan paspor diperlihatkan? Saat naik pesawat.","乗るとき berarti menjelang atau saat naik.",0],
+                ["Besok Minggu, tetap bekerja? Ya, saya harus ke kantor.","行かなければなりません berarti wajib pergi.",0],
+                ["Sudah pukul sebelas! Benar, saya harus segera tidur.","寝なきゃ adalah bentuk akrab dari kewajiban untuk tidur.",0],
+                ["Saya biasanya bersepeda ke sekolah dan naik bus saat hujan. Belakangan selalu cerah, jadi saya bersepeda setiap hari.","ので menghubungkan cuaca cerah sebagai alasan bersepeda.",0],
+                ["Kemarin saya membeli ponsel baru. Saya belum tahu apakah aplikasi ini bisa dipakai. Nanti saya tanya teman.","使えるかどうか berarti bisa dipakai atau tidak.",0],
+                ["Jika tidak tahu jalan, saya melihat peta di ponsel. Jika masih bingung, saya bertanya kepada polisi di pos.","分からないときは berarti saat masih tidak tahu.",0],
+                ["Saat baru datang ke Jepang saya belum bisa membaca kanji, tetapi sekarang sudah bisa.","読めるようになった menandai kemampuan yang baru diperoleh.",0],
+                ["Dulu saya merokok, tetapi sejak sakit saya berhenti.","吸わなくなった menunjukkan kebiasaan yang berakhir.",0],
+                ["Suzuki masuk ke ruang rapat. Di ruangan itu tidak ada siapa pun.","その mengacu pada ruang rapat di kalimat pertama.",0],
+                ["Besok ada tes penting. Hari ini saya harus tidur lebih awal.","寝なければなりません menyatakan keharusan.",0],
+                ["Saya pilek dan tenggorokan sakit. Jus dingin membuatnya makin sakit, jadi saya minum teh hangat.","痛くなる berarti menjadi sakit. と menunjukkan akibat.",0],
+                ["Setiap pagi saya berjalan di taman. Di taman ini ada pohon sakura yang indah.","には menandai lokasi keberadaan pohon.",0],
+                ["Saya pergi membeli minuman pesta. Karena hanya punya 500 yen, saya hanya bisa membeli sedikit.","500円しかありませんでした membatasi jumlah uang pada masa lalu.",0],
+                ["Karena libur musim dingin mulai minggu depan, kami sekeluarga memutuskan bermain ski di Hokkaido.","冬休み adalah kata benda sehingga alasan memakai なので.",0],
+                ["Waktu kecil saya tinggal di Hokkaido.","子どものとき berarti ketika masih anak-anak.",0],
+                ["Dulu saya bermain salju setiap hari, tetapi sejak pindah ke Tokyo saya sama sekali tidak bermain ski lagi.","しなくなった menandai berhentinya kegiatan yang dulu dilakukan.",0],
+                ["Karena itu saya tidak tahu apakah masih bisa bermain ski. Saya sedikit khawatir.","できるか menyatakan pertanyaan tentang kemampuan sebelum 分かりません.",0],
+                ["Sesampainya di Hokkaido saya akan membeli sepatu ski baru, lalu kembali.","買ってきます berarti pergi membeli dan kembali.",0],
+                ["Saat meminjam buku, tunjukkan kartu pelajar.","借りるとき menghubungkan waktu peminjaman dengan kewajiban menunjukkan kartu.",0],
+                ["Setiap orang hanya boleh meminjam tiga buku.","3冊しか berpasangan dengan できません untuk membatasi jumlah.",0],
+                ["Buku pinjaman harus dikembalikan dalam dua minggu.","返さなければなりません berarti wajib mengembalikan.",0],
+                ["Jika buku belum selesai dibaca, buku boleh dipinjam sekali lagi.","まだ dengan 読んでいない berarti belum membaca.",0],
+                ["Di perpustakaan ada kafe. Di sana Anda dapat membeli minuman.","図書館には menandai lokasi tempat kafe berada.",0]
+            ];
+            if (window.jnlcReview) window.jnlcReview(questions, answers.slice(), reviewNotes);
+            else {
+                const retry = document.createElement("button");
+                retry.textContent = "Muat ulang pembahasan";
+                retry.onclick = () => {
+                    const js = document.createElement("script");
+                    js.src = "js/fukushuu-ulasan-v1.js";
+                    js.onload = () => { retry.remove(); window.jnlcReview(questions, answers.slice(), reviewNotes); };
+                    document.head.append(js);
+                };
+                document.getElementById("result").prepend(retry);
+            }
         document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
 
         setTimeout(() => {
@@ -1357,6 +1422,7 @@ ${statusText}${salah.length > 0 ? "❌ Soal Salah: Nomor " + salah.join(", ") + 
     </script>
 <script src="js/pilih-siswa.js"></script>
 <script src="js/pengawas-to.js"></script>
+<script src="js/fukushuu-ulasan-v1.js"></script>
 </body>
 
 </html>
