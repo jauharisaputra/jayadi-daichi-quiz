@@ -68,6 +68,7 @@ function launch(d){
  window.jnlcMulai=async button=>{
   if(!el('agreeRule').checked)return alert('Setujui tata tertib terlebih dahulu.');
   if(button.disabled)return;
+  if(button.classList.contains('pgw-kunci')||!el('pgw-btn'))return alert('Sambungkan kamera pengawas terlebih dahulu.');
   button.disabled=true;
   try{
     const v=await call('mulai',{round:d.j.round});
@@ -77,6 +78,11 @@ function launch(d){
  };
  document.write(prepared);document.close();
  el('studentName').value=safe(d.nama);el('className').value=safe(d.kelas);
+ function guide(){
+  const item=el('pgw-btn')?.parentNode.querySelector('li');
+  if(item)item.textContent='Pastikan nama dan kelas Anda sudah benar.';
+ }
+ guide();document.addEventListener('DOMContentLoaded',guide,{once:true});
 }
 async function check(op='status'){
  el('go').hidden=true;
