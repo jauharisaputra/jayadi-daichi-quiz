@@ -63,7 +63,7 @@ body:not(.noFuri) .word b{font-size:1.62em}
 .readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
 @media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
 @media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
-</style>
+.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere}</style>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
 <footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
@@ -487,10 +487,11 @@ const yomi = {
  "来": "き",
  "眠": "ねむ"
 };
+Object.assign(yomi,{"書":"か","電車":"でんしゃ","急":"いそ","泳":"およ","問題":"もんだい","駅":"えき","人":"ひと","毎日":"まいにち","日本語":"にほんご","日記":"にっき","買":"か","高":"たか","写真":"しゃしん","撮":"と","話":"はな","強":"つよ","勉強中":"べんきょうちゅう","昨日":"きのう","寒":"さむ","便利":"べんり","学生":"がくせい","夜":"よる","地図":"ちず","説明":"せつめい","手":"て","上":"あ","帽子":"ぼうし","辞書":"じしょ","砂糖":"さとう","入":"い","言":"い","開":"ひら","仕事":"しごと","公園":"こうえん","週末":"しゅうまつ","海":"うみ","土曜日":"どようび"});
 const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
 function annotateLesson(html){
  return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
-   const reading=yomi[word];
+   const reading=word==='来'&&text[index+1]==='な'?'こ':word==='来'&&text[index+1]==='る'?'く':word==='開'&&text[index+1]==='け'?'あ':yomi[word];
    return '<ruby lang="ja">'+word+'<rt>'+reading+'</rt></ruby>';
  })).join('');
 }
@@ -701,15 +702,235 @@ const extras=[
 function practice(title,lines){
  add(title,`<small>第32課　/　Latihan lisan</small><h2>${title}</h2>Ucapkan kalimatnya, lalu buka penjelasannya.${lines.map(([q,r])=>'<details class="question"><summary class="jp" lang="ja">'+q+'</summary><div class="answer">'+r+'</div></details>').join('')}`);
 }
+const deep=[
+ [
+  "Dari tindakan menjadi saran",
+  "Mulai dari tindakan yang ingin kamu anjurkan. Ubah ke bentuk た, lalu tambahkan ほうがいいです. Akhiran よ menekankan bahwa saran ini berguna bagi pendengar.",
+  "書く → 書いた → 書いたほうがいいです。",
+  "Sebaiknya ditulis. Perhatikan perubahan く menjadi いた.",
+  "行く → 行った → 行ったほうがいいです。",
+  "Sebaiknya pergi. 行く merupakan pengecualian untuk kata kerja berakhiran く.",
+  "電車はもうすぐ来ます。急いだほうがいいですよ。",
+  "Kereta sebentar lagi tiba. Sebaiknya kita bergegas.",
+  "どの本を読んだほうがいいですか。",
+  "Buku mana yang sebaiknya saya baca? Gunakan か untuk meminta saran.",
+  "読む|読んだ",
+  "寝る|寝た",
+  "する|した",
+  "待つ|待った",
+  "聞く|聞いた",
+  "泳ぐ|泳いだ",
+  "Temanmu sering lupa. Lengkapi saran untuk mencatat.",
+  "ノートに（　）ほうがいいですよ。",
+  "書いて|書いた|書きます",
+  1,
+  "書く berubah menjadi 書いた. Bentuk て bisa dipakai untuk permintaan seperti 書いてください.",
+  "早く寝ましたほうがいいです。",
+  "早く寝たほうがいいです。",
+  "Gunakan bentuk biasa 寝た sebelum ほう. Kesopanan sudah ditandai oleh です.",
+  "A belum memahami pelajaran. B memberi saran dan alasan.",
+  "A　この問題がわかりません。",
+  "B　先生に聞いたほうがいいですよ。明日は試験ですから。",
+  "A tidak tahu jalan ke stasiun. B sarankan bertanya kepada petugas.",
+  "駅の人に聞いたほうがいいですよ。",
+  "Sebutkan satu kebiasaan yang baik untuk belajar bahasa Jepang.",
+  "毎日、日本語で日記を書いたほうがいいです。"
+ ],
+ [
+  "Memilih bentuk negatif",
+  "Untuk kelompok I, pindahkan bunyi akhir ke baris あ lalu tambah ない. Khusus う, gunakan わない. Untuk kelompok II, ganti る dengan ない.",
+  "買う → 買わない → 買わないほうがいいです。",
+  "Sebaiknya jangan membeli. Bandingkan dengan 読む → 読まない.",
+  "食べる → 食べない → 食べないほうがいいです。",
+  "Sebaiknya jangan makan. Bentuk khusus yang perlu diingat adalah する → しない dan 来る → 来ない.",
+  "高いですから、今は買わないほうがいいです。",
+  "Karena mahal, sebaiknya jangan dibeli sekarang. 今は membatasi saran pada saat ini.",
+  "ここでは写真を撮らないほうがいいと思います。",
+  "Menurut saya, sebaiknya jangan memotret di sini. と思います membingkai saran sebagai pendapat.",
+  "話す|話さない",
+  "買う|買わない",
+  "見る|見ない",
+  "する|しない",
+  "遊ぶ|遊ばない",
+  "待つ|待たない",
+  "Kamu ingin menyarankan agar teman tidak berlari di sini.",
+  "ここでは（　）ほうがいいです。",
+  "走らない|走った|走りません",
+  0,
+  "走る termasuk kelompok I. Bentuk negatifnya 走らない. 走った justru menganjurkan berlari.",
+  "夜更かししませんほうがいいですよ。",
+  "夜更かししないほうがいいですよ。",
+  "Ganti しません dengan しない. Saran ini tetap sopan karena berakhir dengan です.",
+  "A ingin membeli tas. B memberi saran karena harganya tinggi.",
+  "A　このかばん、どうですか。",
+  "B　ちょっと高いですね。今は買わないほうがいいと思います。",
+  "A hendak keluar saat hujan deras. B menyarankan agar A tetap di dalam.",
+  "雨が強いですから、今は出かけないほうがいいですよ。",
+  "Temanmu belajar sambil menonton TV. Beri saran tentang TV.",
+  "勉強中はテレビを見ないほうがいいですよ。"
+ ],
+ [
+  "Menebak waktu kejadian",
+  "Tentukan dulu kapan peristiwa terjadi. Ubah predikat ke bentuk biasa yang sesuai, lalu tambahkan かもしれません. Penanda kemungkinan tetap sama.",
+  "来るかもしれません。／ 来ないかもしれません。",
+  "Mungkin datang atau mungkin tidak datang. Negasi melekat pada kata kerja.",
+  "もう帰ったかもしれません。",
+  "Mungkin sudah pulang. 帰った menunjukkan bahwa yang diduga adalah peristiwa lampau.",
+  "あの店は高いかもしれません。",
+  "Toko itu mungkin mahal. Kata sifat い mempertahankan い.",
+  "昨日は休みだったかもしれません。",
+  "Kemarin mungkin hari libur. Untuk dugaan lampau dengan kata benda, だった tetap dipakai.",
+  "行きます|行く",
+  "行きません|行かない",
+  "行きました|行った",
+  "寒いです|寒い",
+  "便利です|便利",
+  "学生です|学生",
+  "Kamu menduga tempat ini mungkin tenang pada malam hari.",
+  "夜は（　）かもしれません。",
+  "静かな|静かだ|静か",
+  2,
+  "静か langsung diikuti かもしれません. Gunakan 静かな sebelum kata benda seperti 静かな店.",
+  "明日は雨だかもしれません。",
+  "明日は雨かもしれません。",
+  "Hilangkan だ setelah nomina dalam bentuk positif nonlampau. Bandingkan dengan 雨だったかもしれません untuk waktu lampau.",
+  "A mencari Yamada. B menduga Yamada sudah pulang.",
+  "A　山田さんはどこですか。",
+  "B　かばんがありませんね。もう帰ったかもしれません。",
+  "A menunggu teman. B menduga keretanya terlambat.",
+  "電車が遅れているかもしれません。",
+  "Lihat langit. Buat satu dugaan tentang cuaca besok.",
+  "明日は寒いかもしれません。"
+ ],
+ [
+  "Cari tindakan utama",
+  "Baca dari belakang. Kata kerja terakhir menyatakan tindakan utama dan waktunya. Bagian て menjawab bagaimana atau dalam keadaan apa tindakan itu dilakukan.",
+  "マスクをして学校に行きました。",
+  "Saya pergi ke sekolah dengan memakai masker. 行きました menunjukkan waktu lampau.",
+  "マスクをして学校に行きます。",
+  "Saya pergi ke sekolah dengan memakai masker. Bentuk して tetap sama.",
+  "地図を見て、道を説明しました。",
+  "Saya menjelaskan jalan dengan melihat peta. Peta membantu proses menjelaskan.",
+  "手を上げて質問してください。",
+  "Silakan bertanya dengan mengangkat tangan. Permintaan ditandai oleh ください di akhir.",
+  "着る|着て",
+  "履く|履いて",
+  "持つ|持って",
+  "読む|読んで",
+  "する|して",
+  "かける|かけて",
+  "Pilih kalimat yang menunjukkan keadaan saat membaca.",
+  "Bagaimana cara ia membaca buku?",
+  "本を読んで、寝ます。|眼鏡をかけて本を読みます。|本を読んで、出かけます。",
+  1,
+  "Kacamata tetap dipakai saat membaca. Dua pilihan lainnya menjelaskan kegiatan setelah membaca.",
+  "帽子をかぶりますて歩きます。",
+  "帽子をかぶって歩きます。",
+  "Kembali ke bentuk kamus かぶる, lalu ubah menjadi かぶって. Jangan menempelkan て pada ます.",
+  "A bertanya tentang pakaian wawancara. B menjawab lengkap.",
+  "A　面接に何を着て行きますか。",
+  "B　スーツを着て行きます。",
+  "A bertanya apa yang B kenakan ke pesta. B mengenakan topeng.",
+  "お面をつけてパーティーに行きます。",
+  "Peragakan kegiatan berjalan sambil membawa sesuatu. Minta pasangan mendeskripsikannya.",
+  "傘を持って歩いています。"
+ ],
+ [
+  "Apa yang dilewatkan?",
+  "Mulai dari dua tindakan. Pilih yang dilewatkan dan ubah ke bentuk ない, lalu tambahkan で. Tindakan yang benar-benar dilakukan ada di akhir.",
+  "見る → 見ない → 見ないで",
+  "Tanpa melihat. Untuk kelompok II, ganti る dengan ない lalu tambah で.",
+  "辞書を見ないで答えました。",
+  "Saya menjawab tanpa melihat kamus. Yang terjadi adalah menjawab.",
+  "砂糖を入れないでコーヒーを飲みます。",
+  "Saya minum kopi tanpa menambahkan gula.",
+  "何も言わないで帰りました。",
+  "Ia pulang tanpa mengatakan apa pun. 言う berubah menjadi 言わない.",
+  "書く|書かないで",
+  "飲む|飲まないで",
+  "言う|言わないで",
+  "食べる|食べないで",
+  "閉める|閉めないで",
+  "する|しないで",
+  "Siswa tetap menjawab. Buku tidak dibuka.",
+  "本を（　）答えました。",
+  "見て|開いて|開かないで",
+  2,
+  "本を開く berarti membuka buku. Bentuk negatifnya 開かない. Tambahkan で untuk menghubungkannya dengan 答えました.",
+  "朝ご飯を食べない、学校に行きました。",
+  "朝ご飯を食べないで学校に行きました。",
+  "Hubungkan kedua tindakan dengan ないで. Bedakan dari 食べないでください yang meminta seseorang agar tidak makan.",
+  "A bertanya tentang kamus. B menjelaskan cara mengerjakan soal.",
+  "A　辞書を見ましたか。",
+  "B　いいえ、辞書を見ないで答えました。",
+  "A bertanya tentang sarapan. B pergi bekerja tanpa sarapan.",
+  "朝ご飯を食べないで仕事に行きました。",
+  "Sebutkan satu hal yang kamu lewatkan tadi pagi dan apa yang tetap kamu lakukan.",
+  "テレビを見ないで学校に行きました。"
+ ],
+ [
+  "Mengapa memakai でも?",
+  "Pilih satu contoh yang masuk akal bagi pendengar. Tempelkan でも pada kata benda, lalu tentukan apakah kamu menawarkan sesuatu atau mengajak melakukan kegiatan.",
+  "お茶を飲みませんか。",
+  "Mau minum teh? Minuman yang diajukan spesifik.",
+  "お茶でも飲みませんか。",
+  "Bagaimana kalau minum teh atau yang lain? Teh hanya salah satu pilihan.",
+  "公園にでも行きませんか。",
+  "Bagaimana kalau pergi ke taman atau tempat lain? Partikel tujuan に tetap ada.",
+  "週末、テニスでもしませんか。",
+  "Akhir pekan ini bagaimana kalau main tenis atau semacamnya? でも menggantikan を.",
+  "お茶を|お茶でも",
+  "映画を|映画でも",
+  "ゲームを|ゲームでも",
+  "公園に|公園にでも",
+  "海に|海にでも",
+  "喫茶店に|喫茶店にでも",
+  "Kamu menawarkan jus sebagai salah satu pilihan kepada tamu.",
+  "ジュース（　）いかがですか。",
+  "でも|をでも|にでも",
+  0,
+  "Jus adalah benda yang ditawarkan. Langsung tambahkan でも. にでも cocok untuk tujuan seperti 公園にでも行きませんか。",
+  "一緒に映画をでも見ませんか。",
+  "一緒に映画でも見ませんか。",
+  "Hilangkan を. Untuk menawarkan contoh objek, pola yang digunakan adalah nomina + でも.",
+  "A menawarkan minuman. B memilih minuman lain dengan sopan.",
+  "A　コーヒーでもいかがですか。",
+  "B　ありがとうございます。じゃあ、お茶をお願いします。",
+  "A mengusulkan kegiatan akhir pekan. B menerima dan mengusulkan waktu.",
+  "A　映画でも見ませんか。　B　いいですね。土曜日はどうですか。",
+  "Temanmu punya waktu luang. Ajak dia ke suatu tempat dengan にでも.",
+  "一緒に海にでも行きませんか。"
+ ]
+];
+function checkChoice(btn,ok){
+ const row=btn.parentElement,status=row.nextElementSibling;
+ for(const b of row.children)b.classList.remove('yes','retry');
+ btn.classList.add(ok?'yes':'retry');
+ status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
+ if(!ok)status.textContent+=row.dataset.hint;
+ status.nextElementSibling.hidden=!ok;
+}
 lessons.forEach(([pattern,title,form,rule,jp,id,note,...tasks],i)=>{
  const label='Bunpou '+['1.1','1.2','2','3.1','3.2','4'][i];
  add(pattern,`<small>${label}　 /　 第32課</small><h2>${title}</h2><p><mark lang="ja">${form}</mark></p>${rule}<div class="sample"><p class="jp" lang="ja">${jp}</p>${id}</div>${note}`);
+ const d=deep[i];
+ const page=(name,body)=>add(label+' · '+name,`<small>${label}　 /　 ${pattern}</small><h2>${name}</h2>${body}`);
+ const reveal=(prompt,answer)=>`<details class="question"><summary>${prompt}</summary><div class="answer">${answer}</div></details>`;
+ const example=(n)=>reveal('<span lang="ja" class="jp">'+d[n]+'</span>',d[n+1]);
+ page(d[0],d[1]+example(2)+example(4));
+ page('Contoh dalam situasi sehari-hari','Baca dan terjemahkan. Ketuk untuk membandingkan makna.'+example(6)+example(8));
  const [heading,x,y,z,u]=extras[i];practice(heading,[[x,y],[z,u]]);
  addQA(i+1,label+" · "+pattern);
+ const target=['bentuk た sebelum ほうがいいです','bentuk ない sebelum ほうがいいです','bentuk tepat sebelum かもしれません','bentuk て','bentuk ないで','bentuk dengan でも'][i];
+ page('Enam giliran cepat','Ubah ke '+target+'. Setiap siswa menjawab satu kartu, lalu ucapkan kalimat lengkap.<div class="drill">'+d.slice(10,16).map(pair=>{const [q,a]=pair.split('|');return '<details lang="ja"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>'}).join('')+'</div>');
+ page('Pilih dan jelaskan',`<p>${d[16]}</p><p class="jp">${d[17]}</p><div class="choices" data-hint="${['Cari bentuk lampau biasa dari かく.','Cari bentuk negatif biasa dari はしる.','Ingat apa yang dihilangkan setelah kata sifat な.','Cari tindakan yang berlangsung saat membaca.','Cari bentuk yang menyatakan tanpa melakukan sesuatu.','Jus adalah pilihan minuman, bukan tujuan perjalanan.'][i]}">${d[18].split('|').map((v,k)=>'<button onclick="checkChoice(this,'+(k===d[19])+')">'+v+'</button>').join('')}</div><p role="status"></p><div class="sample" hidden>${d[20]}</div>`);
+ page('Temukan kesalahannya','Kalimat berikut sengaja dibuat salah. Perbaiki dulu, kemudian jelaskan alasannya.<div class="sample jp" lang="ja">✗ '+d[21]+'</div>'+reveal('Buka perbaikan','<p class="jp" lang="ja">'+d[22]+'</p>'+d[23]));
  tasks.forEach(([a,b,c,d],j)=>{
  const direction=j?'Indonesia → Jepang':'Jepang → Indonesia';
  add(label+' · '+direction,`<small>${label}　 /　 ${pattern}</small><h2>${direction}</h2>Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban.${[[a,b],[c,d]].map(([q,r])=>`<details class="question"><summary class="${j?'':'jp'}" lang="${j?'id':'ja'}">${q}</summary><div class="answer ${j?'jp':''}" lang="${j?'ja':'id'}">${r}</div></details>`).join('')}`);
  });
+ page('Percakapan berpasangan',d[24]+'<div class="sample jp" lang="ja">'+d[25]+'</div>'+reveal('B menjawab dulu, lalu buka contoh','<span class="jp" lang="ja">'+d[26]+'</span>')+'Tukar peran. '+reveal(d[27],'<span class="jp" lang="ja">'+d[28]+'</span>'));
+ page('Coba tanpa petunjuk','<p>'+d[29]+'</p><div class="sample">Pikirkan jawaban selama 20 detik. Ucapkan satu kalimat lengkap. Minta teman menjelaskan maknanya.</div>'+reveal('Bandingkan dengan satu kemungkinan jawaban','<p lang="ja" class="jp">'+d[30]+'</p>Jawaban boleh berbeda. Periksa bentuk kata, makna, dan kecocokan dengan situasi.')+'Jika masih ragu, ulangi latihan sebelum lanjut. <button onclick="go('+(slides.length-6)+')">Ulangi enam kartu</button>');
 });
 practice('Kaiwa · Sebelum berangkat',[['A　空が暗いですね。','Langitnya gelap, ya.'],['B　雨が降るかもしれませんよ。','Mungkin akan hujan, lho.'],['A　じゃあ、傘を持って行ったほうがいいですね。','Kalau begitu, sebaiknya kita membawa payung, ya.']]);
 practice('Kaiwa · Berteduh',[['A　傘を持たないで来ました。','Saya datang tanpa membawa payung.'],['B　じゃあ、近くの喫茶店でお茶でも飲みませんか。','Kalau begitu, bagaimana kalau kita minum teh di kedai dekat sini?'],['A　いいですね。そこで待ちましょう。','Ide bagus. Mari kita tunggu di sana.']]);
