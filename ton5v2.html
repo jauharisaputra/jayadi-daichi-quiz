@@ -1,3 +1,1472 @@
-<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TO J.TEST F-G · Versi 2 · JNLC</title>
-<link rel="stylesheet" href="js/ruang.css"><main><a href="index.html">‹ Beranda JNLC</a><header>JAYADI NIHONGO LEARNING CENTER</header><h1>TO J.TEST F-G · Versi 2</h1><form id="login" hidden><label>NIS<input id="nis" autocomplete="username" required maxlength="60"></label><label>PIN rapor<input type="password" id="pin" autocomplete="current-password" required></label><label><input type="checkbox" id="ingat"> Ingat saya 30 hari di perangkat pribadi</label><button>Verifikasi identitas</button></form>
-<section hidden id="student"><h2 id="name"></h2><strong id="state"></strong><p id="range"></p><button id="go" hidden>Siapkan ujian</button><button class="alt" id="refresh">Periksa jadwal</button><button class="alt" id="logout">Keluar / ganti siswa</button></section><p role="status" id="msg">Memeriksa akses…</p></main><script src="js/ruang.js"></script></html>
+<!DOCTYPE html>
+<html lang="ja" translate="no" class="notranslate">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>TRY OUT J.TEST F-G VERSI 2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+            margin: 0;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .home-btn:hover {
+            background: #217dbb;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #counter {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #timer.urgent {
+            animation: blink 1s step-start infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #ddd;
+            border-radius: 20px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #3498db;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        #passageBox {
+            display: none;
+            background: #f8f9fa;
+            border-left: 5px solid #3498db;
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            line-height: 1.9;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        #passageBox table {
+            max-width: 100%;
+        }
+
+        .info-box {
+            display: none;
+            background: #fffbea;
+            border: 1px solid #f1c40f;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .question {
+            font-size: 20px;
+            margin: 20px 0;
+            line-height: 1.9;
+        }
+
+        rt {
+            font-size: 0.55em;
+        }
+
+        .options button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            color: #222;
+        }
+
+        .options button.selected {
+            background: #3498db;
+            color: white;
+        }
+
+        .options button:disabled,
+        .step-nav button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .step-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .step-nav button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #95a5a6;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        .nav-grid button {
+            padding: 8px 0;
+            border-radius: 6px;
+            border: none;
+            background: #ddd;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .nav-grid button.answered {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .nav-grid button.current {
+            background: #3498db;
+            color: white;
+            outline: 2px solid #1d6fa5;
+        }
+
+        .nav-grid button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #finishBtn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #finishBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 18px;
+            display: none;
+        }
+
+        .home-bottom {
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        #loginBox {
+            max-width: 500px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        #loginBox input[type=text],
+        #loginBox input[type=password] {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        #loginBox button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        #modal .box {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        #modal h3 {
+            margin-top: 0;
+        }
+
+        #modal .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        #modal .actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+        }
+
+        #modal .actions button.secondary {
+            background: #95a5a6;
+        }
+
+        #modal .actions button.danger {
+            background: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 18px;
+            }
+
+            .nav-grid {
+                grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+            }
+
+            .question {
+                font-size: 18px;
+            }
+        }
+
+        u {
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+            text-decoration-color: #000;
+        }
+
+        .blank-star {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+        }
+
+        .blank-star::after {
+            content: "＿＿";
+            display: block;
+            font-size: 18px;
+        }
+
+        .blank-star span {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return false" ondragstart="return false">
+    <div id="loginBox">
+
+        <h2>🎓 Login Ujian</h2>
+
+        <div
+            style="background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:10px;margin-bottom:15px;text-align:left;font-size:14px;line-height:1.6;">
+            <b>⚠️ PERINGATAN PENTING SEBELUM MEMULAI UJIAN</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Pastikan koneksi internet stabil sebelum memulai ujian.</li>
+                <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
+                <li>Jangan membuka tab baru atau aplikasi lain selama ujian berlangsung.</li>
+                <li>Keluar dari <b>Fullscreen</b>, pindah tab, atau membuka aplikasi lain dihitung sebagai
+                    <b>pelanggaran</b>. Setelah <b>3 kali</b>, ujian otomatis diselesaikan.</li>
+                <li>Di <b>iPad dan iPhone</b>, keluar dari layar penuh tidak dihitung sebagai pelanggaran, tetapi pindah tab atau aplikasi tetap dihitung.</li>
+                <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
+                <li>Jika halaman tidak sengaja ter-refresh, login lagi dengan <b>nama yang sama</b> untuk melanjutkan.
+                    Waktu tetap berjalan.</li>
+            </ul>
+
+            <b>📱 Jika menggunakan HP:</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Atur waktu layar agar tidak cepat mati.</li>
+                <li>Buka <b>Pengaturan → Tampilan → Screen Timeout</b>.</li>
+                <li>Set minimal <b>10 menit atau lebih</b>.</li>
+                <li>Matikan notifikasi / aktifkan mode <b>Jangan Ganggu</b>.</li>
+            </ul>
+
+            <div style="margin-top:12px;padding-left:22px;">
+                <label style="display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:start;">
+                    <input type="checkbox" id="agreeRule" style="margin-top:3px;">
+                    <span>Saya sudah membaca dan memahami semua peringatan di atas.</span>
+                </label>
+            </div>
+
+        </div>
+        <input type="text" id="studentName" placeholder="Masukkan Nama Lengkap Anda" autocomplete="name">
+        <input type="text" id="className" placeholder="Masukkan Nama Kelas Anda (Contoh: Wakayama)">
+        <input type="password" id="accessCode" placeholder="Masukkan Kode Akses Ujian">
+        <br><br>
+        <button type="button" onclick="startExam()">🚀 Mulai Ujian</button>
+        <br><br>
+        <a href="index.html" class="home-btn">⬅ Kembali ke Beranda</a>
+    </div>
+
+    <div class="container" id="examContainer" style="display:none;">
+        <h1>📚 TRY OUT J.TEST F-G VERSI 2</h1>
+        <div class="topbar">
+            <div id="counter"></div>
+            <div id="timer">--:--</div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        <div id="passageBox" class="notranslate"></div>
+        <div id="kanjiInstruction" class="info-box">
+            <strong>【漢字 読み方問題】</strong><br>
+            下線の漢字の読み方として、正しいものを１つ選んでください。<br>
+            <span style="color:#555;">（例） はやく<strong><u>書</u></strong>いてください。 → 答え: か</span>
+        </div>
+        <div id="starHint" class="info-box">
+            <strong>【並べ替え問題】</strong> 文を正しく並べたとき、<b>☆</b> に入る言葉を１つ選んでください。<br>
+            <span style="color:#555;">(Susun kalimat yang benar, lalu pilih kata yang masuk di posisi ☆.)</span>
+        </div>
+        <div class="question notranslate" id="questionText"></div>
+        <div class="options notranslate" id="options"></div>
+        <div class="step-nav">
+            <button type="button" id="prevBtn" onclick="go(-1)">◀ Sebelumnya</button>
+            <button type="button" id="nextBtn" onclick="go(1)">Berikutnya ▶</button>
+        </div>
+        <div class="nav-grid" id="navGrid"></div>
+        <button type="button" onclick="confirmFinish()" id="finishBtn">⏹️ Selesai Ujian</button>
+        <div id="result"></div>
+        <div class="home-bottom" id="homeBottom">
+            <a href="index.html" class="home-btn">🏠 Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <div id="modal" role="dialog" aria-modal="true">
+        <div class="box">
+            <h3 id="modalTitle"></h3>
+            <div id="modalBody" style="line-height:1.6;"></div>
+            <div class="actions" id="modalActions"></div>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        // =====================================================
+        // PENGATURAN (ubah di sini saja)
+        // =====================================================
+        const CONFIG = {
+            ID: "ton5v2",                       // dipakai untuk kunci penyimpanan lokal
+            VERSI: "J.TEST F-G VERSI 2",                 // dikirim ke Google Sheet
+            KODE_AKSES: "SENSEI123",
+            WAKTU_DETIK: 70 * 60,               // 70 menit
+            MAX_PELANGGARAN: 3,  // pelanggaran ke-N = ujian otomatis selesai (1 = langsung selesai)
+            BATAS_LULUS: 70,                    // persen
+            LABEL_LULUS: "✅ LULUS TO J.TEST F-G",
+            // Bagian soal: "sampai" = nomor soal terakhir bagian itu, "poin" = poin per soal benar
+            BAGIAN: { tata: { sampai: 25, poin: 3 }, dokkai: { sampai: 35, poin: 5 }, kanji: { sampai: 45, poin: 3 }, kijutsu: { sampai: 50, poin: 4 } },
+            KANJI_BACA: [41, 45],          // nomor soal [awal, akhir] yang menampilkan kotak instruksi 読み方
+            KUNCI_HASIL_TERTULIS: "jtest_fg_tertulis", // disimpan di localStorage untuk halaman Choukai
+            MODE: "tertulis",                   // "final" = tampilkan LULUS/REMEDIAL, "tertulis" = lanjut ke Choukai
+            REDIRECT: "choukain5v2.html",             // halaman Choukai berikutnya (null = tidak pindah)
+            JEDA_REDIRECT_DETIK: 5,
+            ENDPOINT: "https://script.google.com/macros/s/AKfycbyqxFiAIOIJdrG31whWXfhqI60GWYlyrbs6xZEWBJFqFX1JmyPeferMcYLGejv0Lva3Mw/exec"
+        };
+
+        // =====================================================
+        // SOAL
+        // =====================================================
+        const questions = [
+
+    // ===============================
+    // １ 文法・語彙問題 (Bagian A)
+    // ===============================
+    {
+        passage: `<b>【１ 文法・語彙問題】</b><br>
+Ａ <ruby>次<rt>つぎ</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>の（ ）に１・２・３・４の<ruby>中<rt>なか</rt></ruby>から<ruby>一<rt>いち</rt></ruby><ruby>番<rt>ばん</rt></ruby>いい<ruby>言葉<rt>ことば</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてください。`,
+        text: "1. Ａ：「（ ）にだれか、いますね」<br>Ｂ：「ええ。あのたてものの<ruby>前<rt>まえ</rt></ruby>にいますね。だれでしょうか」",
+        options: ["そちら", "あれ", "こちら", "あそこ"],
+        answer: 3
+    },
+    {
+        text: "2. Ａ：「この<ruby>中<rt>なか</rt></ruby>で（ ）しゃしんが、いちばんすきですか」<br>Ｂ：「これです」",
+        options: ["だれ", "どちら", "どの", "いくつ"],
+        answer: 2
+    },
+    {
+        text: "3. にくと、やさいと、ぎゅうにゅう、ぜんぶ（ ）1,500<ruby>円<rt>えん</rt></ruby>です。",
+        options: ["で", "も", "へ", "と"],
+        answer: 0
+    },
+    {
+        text: "4. マリーさんのかばんは、あのあおい（ ）です。",
+        options: ["の", "が", "に", "を"],
+        answer: 0
+    },
+    {
+        text: "5. はやくしてください！<ruby>時間<rt>じかん</rt></ruby>がありません（ ）！",
+        options: ["か", "も", "よ", "は"],
+        answer: 2
+    },
+    {
+        text: "6. ちかくにスーパーができて、かいものが（ ）なりました。",
+        options: ["べんりじゃ", "べんりに", "べんりな", "べんりだ"],
+        answer: 1
+    },
+    {
+        text: "7. パクさんは、おんがくが（ ）と<ruby>言<rt>い</rt></ruby>いました。",
+        options: ["<ruby>聞<rt>き</rt></ruby>いたり", "<ruby>聞<rt>き</rt></ruby>かない", "<ruby>聞<rt>き</rt></ruby>きに", "<ruby>聞<rt>き</rt></ruby>きたい"],
+        answer: 3
+    },
+    {
+        text: "8. グエンさんは、１<ruby>年<rt>ねん</rt></ruby>（ ）１かい、<ruby>国<rt>くに</rt></ruby>へかえります。",
+        options: ["と", "や", "が", "に"],
+        answer: 3
+    },
+    {
+        text: "9. （ ）ながら、<ruby>友<rt>とも</rt></ruby>だちと<ruby>話<rt>はな</rt></ruby>しました。",
+        options: ["あるく", "あるき", "あるいた", "あるこう"],
+        answer: 1
+    },
+    {
+        text: "10. これは、たかいですね。すこし（ ）してください。",
+        options: ["やすく", "やすい", "やす", "やすくて"],
+        answer: 0
+    },
+
+    // ===============================
+    // １ 文法・語彙問題 (Bagian B)
+    // ===============================
+    {
+        passage: `<b>【１ 文法・語彙問題】</b><br>
+Ｂ <ruby>次<rt>つぎ</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>の（ ）に１・２・３・４の<ruby>中<rt>なか</rt></ruby>から<ruby>一<rt>いち</rt></ruby><ruby>番<rt>ばん</rt></ruby>いい<ruby>言葉<rt>ことば</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてください。`,
+        text: "11. きのうは、（ ）でした。きょうは、はつかです。",
+        options: ["じゅうくにち", "ふつか", "ここのか", "とおか"],
+        answer: 0
+    },
+    {
+        text: "12. おさらが３（ ）あります。",
+        options: ["だい", "まい", "ぼん", "さつ"],
+        answer: 1
+    },
+    {
+        text: "13. これは、（ ）とフォークで<ruby>食<rt>た</rt></ruby>べます。",
+        options: ["ポケット", "テーブル", "パーティー", "スプーン"],
+        answer: 3
+    },
+    {
+        text: "14. <ruby>会社<rt>かいしゃ</rt></ruby>まで、<ruby>電車<rt>でんしゃ</rt></ruby>で30<ruby>分<rt>ぷん</rt></ruby>（ ）。",
+        options: ["かかります", "かります", "おぼえます", "さします"],
+        answer: 0
+    },
+    {
+        text: "15. （ ）めがねを<ruby>買<rt>か</rt></ruby>いました。",
+        options: ["すくない", "あまい", "まるい", "まずい"],
+        answer: 2
+    },
+    {
+        text: "16. <ruby>田辺<rt>たなべ</rt></ruby>さんというなまえは、しっていますが、（ ）は、わかりません。",
+        options: ["もん", "たまご", "かお", "ちず"],
+        answer: 2
+    },
+    {
+        text: "17. つよいかぜがふきますが、わたしのいえは（ ）ですから、だいじょうぶです。",
+        options: ["じょうぶ", "しんせつ", "にぎやか", "へた"],
+        answer: 0
+    },
+    {
+        text: "18. りょうりのとき、しおも、（ ）も、つかいます。",
+        options: ["ぎんこう", "さとう", "かいだん", "せびろ"],
+        answer: 1
+    },
+    {
+        text: "19. スミスさんは、ぼうしを（ ）います。",
+        options: ["おして", "かぶって", "はいて", "すわって"],
+        answer: 1
+    },
+    {
+        text: "20. じてん<ruby>車<rt>しゃ</rt></ruby>は、みちのひだり（ ）をはしります。",
+        options: ["ずつ", "そば", "ほう", "がわ"],
+        answer: 3
+    },
+
+    // ===============================
+    // １ 文法・語彙問題 (Bagian C)
+    // ===============================
+    {
+        passage: `<b>【１ 文法・語彙問題】</b><br>
+Ｃ <ruby>次<rt>つぎ</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>の <u>下線（かせん）の言葉</u> とだいたい<ruby>同<rt>おな</rt></ruby>じ<ruby>意味<rt>いみ</rt></ruby>のものを１・２・３・４の<ruby>中<rt>なか</rt></ruby>から<ruby>選<rt>えら</rt></ruby>んでください。`,
+        text: "21. このしごとは、<u>かんたんじゃありません</u>。",
+        options: ["やさしいです", "むずかしいです", "たのしいです", "すぐおわります"],
+        answer: 1
+    },
+    {
+        text: "22. <ruby>野村<rt>のむら</rt></ruby>さんの<u>おかあさんのおとうさん</u>は、90さいです。",
+        options: ["おじさん", "おじいさん", "おばさん", "おばあさん"],
+        answer: 1
+    },
+    {
+        text: "23. <u>げんかん</u>に、いぬがいます。",
+        options: ["りょうりをするところ", "ろうか", "いえの<ruby>入<rt>はい</rt></ruby>りぐち", "にわ"],
+        answer: 2
+    },
+    {
+        text: "24. <u>まだ</u>、<ruby>雨<rt>あめ</rt></ruby>がふっています。",
+        options: ["<ruby>前<rt>まえ</rt></ruby>よりも", "とても", "<ruby>今<rt>いま</rt></ruby>も", "すこし"],
+        answer: 2
+    },
+    {
+        text: "25. ヤンさんは、<ruby>会社<rt>かいしゃ</rt></ruby>を<u><ruby>休<rt>やす</rt></ruby>みました</u>。",
+        options: ["<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>きませんでした", "<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>入<rt>はい</rt></ruby>りました", "<ruby>会社<rt>かいしゃ</rt></ruby>ではたらきました", "<ruby>会社<rt>かいしゃ</rt></ruby>からでかけました"],
+        answer: 0
+    },
+    // ===============================
+    // ２ 読解問題 (Membaca / Reading Comprehension)
+    // 問題 (26)～(35)
+    // ===============================
+
+    // --- 問題 １ ---
+    {
+        passage: `<b>【２ 読解問題】</b><br><br>
+<b>問題 １</b><br>
+<ruby>次<rt>つぎ</rt></ruby>の<ruby>話<rt>はな</rt></ruby>しを<ruby>読<rt>よ</rt></ruby>んで、<ruby>問題<rt>もんだい</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えなさい。<br>
+<ruby>答<rt>こた</rt></ruby>えは１・２・３・４の<ruby>中<rt>なか</rt></ruby>から<ruby>一<rt>いち</rt></ruby><ruby>番<rt>ばん</rt></ruby>いいものを1つ<ruby>選<rt>えら</rt></ruby>んでください。<br><br>
+わたしのうちは、７<ruby>人<rt>にん</rt></ruby>かぞくです。わたしのほかに、ちちと、ははと、あねが２<ruby>人<rt>ふたり</rt></ruby>と、いもうとが２<ruby>人<rt>ふたり</rt></ruby>います。５<ruby>人<rt>にん</rt></ruby>みんな、おんなのきょうだいです。ちちは、けいかんでしたが、<ruby>今<rt>いま</rt></ruby>は、しごとをしていません。ははは、<ruby>小学校<rt>しょうがっこう</rt></ruby>のおんがくの<ruby>先生<rt>せんせい</rt></ruby>でした。<ruby>今<rt>いま</rt></ruby>も、はたらいていて、ちかくのいえの<ruby>子<rt>こ</rt></ruby>どもたちに、ピアノをおしえています。`,
+        text: "26. 「わたし」のかぞくについて、<ruby>話<rt>はな</rt></ruby>しとあっているのは、どれですか。",
+        options: [
+            "「わたし」のおねえさんが２<ruby>人<rt>ふたり</rt></ruby>います。",
+            "「わたし」のほかに、４<ruby>人<rt>にん</rt></ruby>います。",
+            "「わたし」がいちばん、わかいです。",
+            "おとこの<ruby>人<rt>ひと</rt></ruby>がいません。"
+        ],
+        answer: 0
+    },
+    {
+        text: "27. 「わたし」のおかあさんについて、<ruby>話<rt>はな</rt></ruby>しとあっているのは、どれですか。",
+        options: [
+            "しごとをしていません。",
+            "「わたし」にピアノをおしえています。",
+            "<ruby>前<rt>まえ</rt></ruby>は、けいかんでした。",
+            "<ruby>小学校<rt>しょうがっこう</rt></ruby>の<ruby>先生<rt>せんせい</rt></ruby>でした。"
+        ],
+        answer: 3
+    },
+
+    // --- 問題 ２ ---
+    {
+        passage: `<b>問題 ２</b><br>
+<ruby>次<rt>つぎ</rt></ruby>の<ruby>話<rt>はな</rt></ruby>しを<ruby>読<rt>よ</rt></ruby>んで、<ruby>問題<rt>もんだい</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えなさい。<br><br>
+<b>【かめかめデパート】</b><br>
+６かい：レストラン・ホール<br>
+５かい：つくえ・いす・<ruby>本<rt>ほん</rt></ruby><br>
+４かい：おもちゃ・そうじき・せんたくき<br>
+３がい：おとこの<ruby>人<rt>ひと</rt></ruby>のふく・めがね<br>
+２かい：こどものふく・とけい・ベッド<br>
+１かい：おんなの<ruby>人<rt>ひと</rt></ruby>のふく・かさ・くつ<br>
+ちか１かい：さかな・にく・やさい・くだもの<br>
+ちか２かい：えいがかん`,
+        text: "28. <ruby>加藤<rt>かとう</rt></ruby>さんは、これから、このデパートでりんごを<ruby>買<rt>か</rt></ruby>います。<ruby>加藤<rt>かとう</rt></ruby>さんは、<ruby>何<rt>なん</rt></ruby>かいへ<ruby>行<rt>い</rt></ruby>きますか。",
+        options: [
+            "ちか１かいです。",
+            "３がいです。",
+            "５かいです。",
+            "６かいです。"
+        ],
+        answer: 0
+    },
+    {
+        text: "29. <ruby>永井<rt>ながい</rt></ruby>さんは、このデパートで、かさを<ruby>買<rt>か</rt></ruby>いました。つぎは、こどものふくを<ruby>買<rt>か</rt></ruby>います。<ruby>永井<rt>ながい</rt></ruby>さんはこれから、どこへ<ruby>行<rt>い</rt></ruby>きますか。",
+        options: [
+            "５つうえのかいです。",
+            "３つうえのかいです。",
+            "１つうえのかいです。",
+            "１つしたのかいです。"
+        ],
+        answer: 2
+    },
+
+    // --- 問題 ３ ---
+    {
+        passage: `<b>問題 ３</b><br>
+<ruby>次<rt>つぎ</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んで、<ruby>問題<rt>もんだい</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えなさい。<br><br>
+ジムさんは、イギリス<ruby>人<rt>じん</rt></ruby>です。きょねん、<ruby>美代町<rt>みしろまち</rt></ruby>という<ruby>日本<rt>にほん</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さいまちに<ruby>来<rt>き</rt></ruby>ました。ジムさんは、おとなたちに、えいごをおしえています。<ruby>美代町<rt>みしろまち</rt></ruby>は、この５<ruby>年<rt>ねん</rt></ruby>で<ruby>外国人<rt>がいこくじん</rt></ruby>が<ruby>多<rt>おお</rt></ruby>くなりました。おおぜいの<ruby>外国人<rt>がいこくじん</rt></ruby>が<ruby>来<rt>き</rt></ruby>ますから、<ruby>美代町<rt>みしろまち</rt></ruby>のおとなたちは、えいごのべんきょうをはじめました。はじめは、えいごで<ruby>話<rt>はな</rt></ruby>す<ruby>先生<rt>せんせい</rt></ruby>がいませんでしたから、<ruby>話<rt>はな</rt></ruby>すれんしゅうができませんでした。そこで、<ruby>美代町<rt>みしろまち</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>たちは、ジムさんをよびました。ジムさんは、それまで<ruby>大阪<rt>おおさか</rt></ruby>のせまいアパートにすんでいましたが、<ruby>今<rt>いま</rt></ruby>は、ひろいいえにすんでいます。`,
+        text: "30. ジムさんについて、<ruby>話<rt>はな</rt></ruby>しとあっているのはどれですか。",
+        options: [
+            "<ruby>美代町<rt>みしろまち</rt></ruby>に<ruby>来<rt>く</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>は、イギリスにいました。",
+            "<ruby>美代町<rt>みしろまち</rt></ruby>で、せまいアパートにすんでいます。",
+            "<ruby>小<rt>ちい</rt></ruby>さいまちで、えいごをおしえています。",
+            "<ruby>子<rt>こ</rt></ruby>どもたちに、えいごをおしえています。"
+        ],
+        answer: 2
+    },
+    {
+        text: "31. <ruby>美代町<rt>みしろまち</rt></ruby>について、<ruby>話<rt>はな</rt></ruby>しとあっているのはどれですか。",
+        options: [
+            "５<ruby>年前<rt>ねんまえ</rt></ruby>も、<ruby>外国人<rt>がいこくじん</rt></ruby>がとても<ruby>多<rt>おお</rt></ruby>かったです。",
+            "<ruby>今<rt>いま</rt></ruby>は、<ruby>外国人<rt>がいこくじん</rt></ruby>がおおぜい<ruby>来<rt>き</rt></ruby>ます。",
+            "<ruby>子<rt>こ</rt></ruby>どもたちは、えいごがじょうずです。",
+            "５<ruby>年前<rt>ねんまえ</rt></ruby>から、イギリス<ruby>人<rt>じん</rt></ruby>の<ruby>先生<rt>せんせい</rt></ruby>がいました。"
+        ],
+        answer: 1
+    },
+
+    // --- 問題 ４ ---
+    {
+        passage: `<b>問題 ４</b><br>
+<ruby>次<rt>つぎ</rt></ruby>のメールを<ruby>読<rt>よ</rt></ruby>んで、<ruby>問題<rt>もんだい</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えなさい。<br>
+これは、キムさんと、<ruby>森<rt>もり</rt></ruby>さんのメールです。<br><br>
+<b>キム：</b>「<ruby>森<rt>もり</rt></ruby>さん、<ruby>今<rt>いま</rt></ruby>どこにいますか。」<br>
+<b><ruby>森<rt>もり</rt></ruby> ：</b>「<ruby>駅<rt>えき</rt></ruby>にいます。20<ruby>分前<rt>ぷんまえ</rt></ruby>から、キムさんをまっていますが。」<br>
+<b>キム：</b>「えっ？わたしも20<ruby>分前<rt>ぷんまえ</rt></ruby>から<ruby>駅<rt>えき</rt></ruby>にいますよ。あっ、<ruby>森<rt>もり</rt></ruby>さんは、<ruby>駅<rt>えき</rt></ruby>の<ruby>外<rt>そと</rt></ruby>にいますか。」<br>
+<b><ruby>森<rt>もり</rt></ruby> ：</b>「はい。きっぷを<ruby>買<rt>か</rt></ruby>ってから、そのちかくにいます。」<br>
+<b>キム：</b>「あっ、ごめんなさい。<ruby>駅<rt>えき</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ってください。わたしは、ホームにいます。」<br>
+<b><ruby>森<rt>もり</rt></ruby> ：</b>「わかりました。すぐ<ruby>行<rt>い</rt></ruby>きます。」`,
+        text: "32. キムさんは、どこにいますか。",
+        options: [
+            "じぶんのいえです。",
+            "でんしゃの<ruby>中<rt>なか</rt></ruby>です。",
+            "きっぷを<ruby>買<rt>か</rt></ruby>うところです。",
+            "<ruby>駅<rt>えき</rt></ruby>のホームです。"
+        ],
+        answer: 3
+    },
+    {
+        text: "33. <ruby>森<rt>もり</rt></ruby>さんは、これからまず<ruby>何<rt>なに</rt></ruby>をしますか。",
+        options: [
+            "キムさんがいるところへ<ruby>行<rt>い</rt></ruby>きます。",
+            "<ruby>今<rt>いま</rt></ruby>いるところでキムさんをまちます。",
+            "きっぷを<ruby>買<rt>か</rt></ruby>います。",
+            "でんしゃにのります。"
+        ],
+        answer: 0
+    },
+
+    // --- 問題 ５ ---
+    {
+        passage: `<b>問題 ５</b><br>
+<ruby>次<rt>つぎ</rt></ruby>の<ruby>話<rt>はな</rt></ruby>しを<ruby>読<rt>よ</rt></ruby>んで、<ruby>問題<rt>もんだい</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えなさい。<br><br>
+わたしは、<ruby>大学<rt>だいがく</rt></ruby>で、どうぶつのべんきょうをしています。<ruby>先生<rt>せんせい</rt></ruby>のじゅぎょうを<ruby>聞<rt>き</rt></ruby>いたり、<ruby>本<rt>ほん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んだりしても、わからないことがたくさんあります。<br>
+――いま、<ruby>日本<rt>にほん</rt></ruby>に、どんなどうぶつがいますか。<br>
+そのどうぶつは、<ruby>日本<rt>にほん</rt></ruby>のどんなところにいますか。<br>
+<ruby>何<rt>なに</rt></ruby>をして、<ruby>何<rt>なに</rt></ruby>を<ruby>食<rt>た</rt></ruby>べますか。<br>
+<ruby>子<rt>こ</rt></ruby>どもは、どこでうまれますか。――<br>
+などです。<ruby>日本<rt>にほん</rt></ruby>だけでなく、ほかの<ruby>国<rt>くに</rt></ruby>にいるどうぶつのことも、べんきょうしています。もっとべんきょうして、もっとしりたいです。<br><br>
+<ruby>人<rt>ひと</rt></ruby>とどうぶつのあいだには、むずかしいもんだいがあります。<ruby>先月<rt>せんげつ</rt></ruby>も、<ruby>山<rt>やま</rt></ruby>からまちへ<ruby>大<rt>おお</rt></ruby>きいどうぶつが<ruby>来<rt>き</rt></ruby>て、あぶなかったです。そんなよくないニュースもありますが、わたしのこたえは、ひとつです。それは、「<ruby>人<rt>ひと</rt></ruby>は、もっとどうぶつのことをしりましょう」ということです。`,
+        text: "34. 「そんなよくないニュース」というのは、どんなニュースですか。",
+        options: [
+            "<ruby>山<rt>やま</rt></ruby>にいるどうぶつが、いなくなったことです。",
+            "<ruby>山<rt>やま</rt></ruby>にいるどうぶつが、<ruby>人<rt>ひと</rt></ruby>がすんでいるところへ<ruby>来<rt>き</rt></ruby>たことです。",
+            "まちにいるどうぶつが、いなくなったことです。",
+            "どうぶつがすんでいた<ruby>山<rt>やま</rt></ruby>に、<ruby>人<rt>ひと</rt></ruby>がまちをつくったことです。"
+        ],
+        answer: 1
+    },
+    {
+        text: "35. 「わたし」について、<ruby>話<rt>はな</rt></ruby>しとあっているのは、どれですか。",
+        options: [
+            "<ruby>人<rt>ひと</rt></ruby>がどうぶつをよくしることがたいせつだと、おもっています。",
+            "<ruby>大学<rt>だいがく</rt></ruby>で、どうぶつのことをおしえています。",
+            "しりたいことは、どうぶつのからだと、<ruby>人<rt>ひと</rt></ruby>のからだの、ちがうところです。",
+            "<ruby>外国<rt>がいこく</rt></ruby>のどうぶつのことは、べんきょうしていません。"
+        ],
+        answer: 0
+    },
+    // ===============================
+    // ３ 漢字問題 (Kanji)
+    // 問題 (36)～(45)
+    // ===============================
+
+    // --- 漢字問題 Ａ ---
+    {
+        passage: `<b>【３ 漢字問題】</b><br>
+Ａ <ruby>次<rt>つぎ</rt></ruby>のひらがなの<ruby>漢字<rt>かんじ</rt></ruby>をそれぞれ１・２・３・４の<ruby>中<rt>なか</rt></ruby>から1つ<ruby>選<rt>えら</rt></ruby>んでください。`,
+        text: "36. これは、<u>ろくせん</u><ruby>円<rt>えん</rt></ruby>です。",
+        options: ["六千", "六百", "八百", "八千"],
+        answer: 0
+    },
+    {
+        text: "37. <ruby>今<rt>いま</rt></ruby>、<u>ごじ</u>です。",
+        options: ["九時", "四時", "二時", "五時"],
+        answer: 3
+    },
+    {
+        text: "38. <u>ちち</u>が、<ruby>出<rt>で</rt></ruby>かけました。",
+        options: ["母", "父", "男", "女"],
+        answer: 1
+    },
+    {
+        text: "39. <ruby>佐藤<rt>さとう</rt></ruby>さんは、<u>あし</u>がはやいです。",
+        options: ["目", "足", "耳", "口"],
+        answer: 1
+    },
+    {
+        text: "40. <ruby>駅<rt>えき</rt></ruby>の<u>みなみ</u>ぐちにいます。",
+        options: ["東", "北", "南", "西"],
+        answer: 2
+    },
+
+    // --- 漢字問題 Ｂ ---
+    {
+        passage: `<b>【３ 漢字問題】</b><br>
+Ｂ <ruby>次<rt>つぎ</rt></ruby>の<ruby>漢字<rt>かんじ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>を１・２・３・４・５・６の<ruby>中<rt>なか</rt></ruby>から1つ<ruby>選<rt>えら</rt></ruby>んでください。`,
+        text: "41. <u>右</u>へ<ruby>行<rt>い</rt></ruby>きます。",
+        options: ["ひだり", "した", "あいだ", "うえ", "よこ", "みぎ"],
+        answer: 5
+    },
+    {
+        text: "42. <ruby>毎月<rt>まいつき</rt></ruby>、<u>一日</u>にえいがを<ruby>見<rt>み</rt></ruby>ます。",
+        options: ["よっか", "いつか", "むいか", "なのか", "ついたち", "みっか"],
+        answer: 4
+    },
+    {
+        text: "43. <ruby>大<rt>おお</rt></ruby>きい<u>花</u>ですね。",
+        options: ["ねこ", "さかな", "はな", "はこ", "ふく", "いぬ"],
+        answer: 2
+    },
+    {
+        text: "44. <u>木</u>があります。",
+        options: ["かわ", "みち", "いえ", "き", "はし", "もん"],
+        answer: 3
+    },
+    {
+        text: "45. この<ruby>話<rt>はなし</rt></ruby>は、<u>長いです</u>。",
+        options: ["ながい", "あたらしい", "おもしろい", "やすい", "ふるい", "みじかい"],
+        answer: 0
+    },
+    // ===============================
+            // ４ 短文作成問題 (Menyusun Kalimat Pendek)
+            // 問題 (46)～(50)
+            // ===============================
+            {
+                passage: `<b>【４ 短文作成問題】</b><br>
+<ruby>例<rt>れい</rt></ruby>のように３つの<ruby>言葉<rt>ことば</rt></ruby>をならべて、ただしい<ruby>文<rt>ぶん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ってください。<br>
+１・２・３・４・５・６の<ruby>中<rt>なか</rt></ruby>からいちばんいいものを<ruby>選<rt>えら</rt></ruby>んでください。<br><br>
+<b>（例）</b><br>
+これは、【 １．という ２．てんぷら ３．りょうり 】です。<br>
+ただしいぶんは、「てんぷら → という → りょうり」です。<br>
+いちばんいいものは「３（２→１→３）」です。`,
+                text: "46. 【 １．かさを ２．<ruby>白<rt>しろ</rt></ruby>くて ３．<ruby>小<rt>ちい</rt></ruby>さい 】<ruby>買<rt>か</rt></ruby>いました。",
+                options: ["１→２→３", "１→３→２", "２→１→３", "２→３→１", "３→１→２", "３→２→１"],
+                // Urutan benar: 白くて 小さい かさを 買いました。(2 -> 3 -> 1)
+                answer: 3
+            },
+            {
+                text: "47. スーパーの【 １．いえ ２．<ruby>斎藤<rt>さいとう</rt></ruby>さんの ３．となりは 】です。",
+                options: ["１→２→３", "１→３→２", "２→１→３", "２→３→１", "３→１→２", "３→２→１"],
+                // Urutan benar: スーパーの となりは 斎藤さんの いえ です。(3 -> 2 -> 1)
+                answer: 5
+            },
+            {
+                text: "48. きょうは、【 １．あまり ２．ありません ３．いそがしく 】。",
+                options: ["１→２→３", "１→３→２", "２→１→３", "２→３→１", "３→１→２", "３→２→１"],
+                // Urutan benar: きょうは、あまり いそがしく ありません。(1 -> 3 -> 2)
+                answer: 1
+            },
+            {
+                text: "49. この<ruby>店<rt>みせ</rt></ruby>に【 １．おかしが ２．あるか ３．どうか 】わかりません。",
+                options: ["１→２→３", "１→３→２", "２→１→３", "２→３→１", "３→１→２", "３→２→１"],
+                // Urutan benar: この店に おかしが あるか どうか わかりません。(1 -> 2 -> 3)
+                answer: 0
+            },
+            {
+                text: "50. <ruby>藤田<rt>ふじた</rt></ruby>さんのしごとは、【 １．さかなをとる ２．こと ３．うみで 】です。",
+                options: ["１→２→３", "１→３→２", "２→１→３", "２→３→１", "３→１→２", "３→２→１"],
+                // Urutan benar: 藤田さんのしごとは、うみで さかなをとる こと です。(3 -> 1 -> 2)
+                answer: 4
+            }
+
+        ];
+
+        // =====================================================
+        // MESIN UJIAN — umumnya tidak perlu diubah
+        // =====================================================
+
+        // Bagian soal berdasarkan nomor (index mulai 0):
+        // 1-30 Tata bahasa & kosakata, 31-46 Dokkai, 47-66 Kanji, 67-74 Kijutsu
+        // Rapikan data soal: kunci berupa teks -> nomor, kolom instruction/fullText, nomor soal
+        questions.forEach((q, i) => {
+            if (typeof q.answer === "string") {
+                q.answer = q.options.findIndex(o => String(o).trim() === q.answer.trim());
+            }
+            if (!q.passage && q.instruction) q.passage = q.instruction;
+            if (q.fullText) q.text = q.fullText;
+            if (!/^\s*(\d|（\d|\(\d)/.test(q.text)) q.text = (i + 1) + ". " + q.text;
+        });
+
+        const BAGIAN_KEYS = ["tata", "dokkai", "kanji", "kijutsu"];
+        const LABEL_BAGIAN = { tata: "📝 <b>Tata Bahasa</b>", dokkai: "📖 <b>Dokkai</b>", kanji: "漢字 <b>Kanji</b>", kijutsu: "✍️ <b>Kijutsu</b>" };
+        const SECTION_OF = i => BAGIAN_KEYS.find(k => i < CONFIG.BAGIAN[k].sampai) || "kijutsu";
+        const AWAL_BAGIAN = BAGIAN_KEYS.slice(0, -1).map(k => CONFIG.BAGIAN[k].sampai);
+        const POIN = {};
+        BAGIAN_KEYS.forEach(k => POIN[k] = CONFIG.BAGIAN[k].poin);
+        const JUMLAH = { tata: 0, dokkai: 0, kanji: 0, kijutsu: 0 };
+        questions.forEach((q, i) => JUMLAH[SECTION_OF(i)]++);
+        const MAKS_POIN = Object.keys(POIN).reduce((t, k) => t + POIN[k] * JUMLAH[k], 0);
+
+        // Teks bacaan/instruksi tetap tampil untuk soal berikutnya sampai ada bacaan baru.
+        // Direset di awal setiap bagian (Dokkai, Kanji, Kijutsu).
+        const PASSAGE_OF = [];
+        (function () {
+            let last = null;
+            questions.forEach((q, i) => {
+                if (AWAL_BAGIAN.includes(i)) last = null;
+                if (q.passage) last = q.passage;
+                PASSAGE_OF[i] = last;
+            });
+        })();
+
+        // Cek kunci jawaban saat halaman dibuka (lihat Console browser)
+        questions.forEach((q, i) => {
+            if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) {
+                console.error("❌ Kunci jawaban tidak valid di soal no." + (i + 1), q.answer);
+            }
+        });
+
+        const STORE_STATE = "to_state_" + CONFIG.ID + "_";
+        const STORE_QUEUE = "to_pending_results";
+
+        let state = null;         // { name, kelas, attempt, answers, deadline, startedAt, violations, finished }
+        let current = 0;
+        let timerId = null;
+        let examActive = false;
+        let examFinished = false;
+        let lastViolationAt = 0;
+
+        // ---------- util ----------
+        function $(id) { return document.getElementById(id); }
+
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        function lsGet(key, fallback) {
+            try {
+                const v = localStorage.getItem(key);
+                return v === null ? fallback : JSON.parse(v);
+            } catch (e) { return fallback; }
+        }
+
+        function lsSet(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* penyimpanan penuh / diblokir */ }
+        }
+
+        function saveState() {
+            if (state) lsSet(STORE_STATE + state.name.toLowerCase(), state);
+        }
+
+        // ---------- modal (pengganti alert/confirm, supaya tidak memicu "blur") ----------
+        function showModal(title, html, buttons) {
+            $("modalTitle").textContent = title;
+            $("modalBody").innerHTML = html;
+            const act = $("modalActions");
+            act.innerHTML = "";
+            (buttons || [{ label: "OK" }]).forEach(b => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = b.label;
+                if (b.cls) btn.className = b.cls;
+                btn.onclick = () => { hideModal(); if (b.action) b.action(); };
+                act.appendChild(btn);
+            });
+            $("modal").style.display = "flex";
+        }
+
+        function hideModal() { $("modal").style.display = "none"; }
+
+        // ---------- fullscreen ----------
+        const FS_SUPPORTED = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+        function isFullscreen() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+
+        function enterFullscreen() {
+            if (!FS_SUPPORTED || isFullscreen()) return;
+            const el = document.documentElement;
+            try {
+                const p = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+                if (p && p.catch) p.catch(() => { });
+            } catch (e) { }
+        }
+
+        function exitFullscreen() {
+            if (!isFullscreen()) return;
+            try {
+                const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+                if (p && p.catch) p.catch(() => { });
+            } catch (e) { }
+        }
+
+        // ---------- login ----------
+        function startExam() {
+            if (!$("agreeRule").checked) {
+                showModal("⚠️ Perhatian", "Anda harus membaca dan menyetujui peringatan sebelum memulai ujian.");
+                return;
+            }
+            const name = $("studentName").value.trim().replace(/\s+/g, " ");
+            const kelas = $("className").value.trim();
+            const code = $("accessCode").value.trim();
+
+            if (!name || !kelas || !code) {
+                showModal("❌ Data belum lengkap", "Harap isi Nama, Kelas, dan Kode Akses terlebih dahulu!");
+                return;
+            }
+            if (code !== CONFIG.KODE_AKSES) {
+                showModal("❌ Kode akses salah", "Silakan hubungi Sensei.");
+                return;
+            }
+
+            const saved = lsGet(STORE_STATE + name.toLowerCase(), null);
+
+            if (saved && !saved.finished && Array.isArray(saved.answers) && saved.answers.length === questions.length) {
+                // Lanjutkan ujian yang terputus (refresh / browser tertutup)
+                state = saved;
+                state.kelas = kelas;
+                openExam();
+                if (Date.now() >= state.deadline) {
+                    finishExam("Waktu habis (saat ujian terputus)");
+                } else {
+                    showModal("🔄 Melanjutkan ujian",
+                        "Ujian Anda sebelumnya belum selesai. Jawaban yang sudah tersimpan dipulihkan.<br>" +
+                        "<b>Waktu tetap berjalan sejak awal ujian.</b>");
+                }
+                return;
+            }
+
+            // Percobaan baru
+            const attemptKey = "attempt_" + CONFIG.ID + "_" + name.toLowerCase();
+            const attempt = (parseInt(lsGet(attemptKey, 0), 10) || 0) + 1;
+            lsSet(attemptKey, attempt);
+
+            state = {
+                name: name,
+                kelas: kelas,
+                attempt: attempt,
+                answers: new Array(questions.length).fill(null),
+                startedAt: Date.now(),
+                deadline: Date.now() + CONFIG.WAKTU_DETIK * 1000,
+                violations: [],
+                sidebarSuspect: 0,
+                finished: false
+            };
+            saveState();
+            openExam();
+        }
+
+        function openExam() {
+            $("loginBox").style.display = "none";
+            $("examContainer").style.display = "block";
+            enterFullscreen();               // dipanggil dari klik tombol, jadi diizinkan browser
+            examActive = true;
+            examFinished = false;
+            current = 0;
+            try { history.pushState({ exam: true }, ""); } catch (e) { }
+            generateNav();
+            render();
+            startTimer();
+            window.scrollTo(0, 0);
+        }
+
+        // ---------- tampilan soal ----------
+        function render() {
+            const q = questions[current];
+            const box = $("passageBox");
+            const passage = PASSAGE_OF[current];
+            if (passage) {
+                box.innerHTML = passage;
+                box.style.display = "block";
+            } else {
+                box.innerHTML = "";
+                box.style.display = "none";
+            }
+
+            $("kanjiInstruction").style.display = (current + 1 >= CONFIG.KANJI_BACA[0] && current + 1 <= CONFIG.KANJI_BACA[1] && !passage) ? "block" : "none";
+            $("starHint").style.display = q.text.indexOf("blank-star") !== -1 ? "block" : "none";
+
+            $("questionText").innerHTML = q.text;
+            $("counter").textContent = "Soal " + (current + 1) + " / " + questions.length;
+            $("progress").style.width = ((current + 1) / questions.length * 100) + "%";
+
+            const optionsDiv = $("options");
+            optionsDiv.innerHTML = "";
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.innerHTML = (i + 1) + ". " + opt;
+                if (state.answers[current] === i) btn.classList.add("selected");
+                btn.disabled = examFinished;
+                btn.onclick = () => {
+                    if (!examActive) return;
+                    state.answers[current] = i;
+                    saveState();
+                    render();
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            $("prevBtn").disabled = examFinished || current === 0;
+            $("nextBtn").disabled = examFinished || current === questions.length - 1;
+            updateNav();
+        }
+
+        function go(step) {
+            if (!examActive) return;
+            const n = current + step;
+            if (n < 0 || n >= questions.length) return;
+            current = n;
+            render();
+            $("examContainer").scrollIntoView({ block: "start" });
+        }
+
+        function generateNav() {
+            const nav = $("navGrid");
+            nav.innerHTML = "";
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = i + 1;
+                btn.onclick = () => {
+                    if (!examActive) return;
+                    current = i;
+                    render();
+                };
+                nav.appendChild(btn);
+            }
+        }
+
+        function updateNav() {
+            document.querySelectorAll("#navGrid button").forEach((btn, i) => {
+                btn.classList.toggle("answered", state.answers[i] !== null);
+                btn.classList.toggle("current", i === current);
+                btn.disabled = examFinished;
+            });
+        }
+
+        // ---------- timer (berdasarkan jam, tidak melambat saat tab di-background) ----------
+        function startTimer() {
+            clearInterval(timerId);
+            const tick = () => {
+                const left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+                const m = Math.floor(left / 60), s = left % 60;
+                $("timer").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+                $("timer").classList.toggle("urgent", left <= 300);
+                if (left <= 0) finishExam("Waktu habis");
+            };
+            tick();
+            timerId = setInterval(tick, 500);
+        }
+
+        // ---------- selesai ----------
+        function confirmFinish() {
+            if (!examActive) return;
+            const kosong = state.answers.filter(a => a === null).length;
+            showModal("⏹️ Selesaikan ujian?",
+                kosong > 0
+                    ? "Masih ada <b>" + kosong + " soal</b> yang belum dijawab.<br>Yakin ingin menyelesaikan ujian?"
+                    : "Semua soal sudah dijawab. Yakin ingin menyelesaikan ujian?",
+                [
+                    { label: "Kembali mengerjakan", cls: "secondary" },
+                    { label: "Ya, selesai", cls: "danger", action: () => finishExam("Diselesaikan peserta") }
+                ]);
+        }
+
+        function hitungNilai() {
+            const benar = { tata: 0, dokkai: 0, kanji: 0, kijutsu: 0 };
+            let total = 0;
+            state.answers.forEach((a, i) => {
+                if (a !== null && a === questions[i].answer) {
+                    benar[SECTION_OF(i)]++;
+                    total++;
+                }
+            });
+            const pct = k => JUMLAH[k] ? Math.round(benar[k] / JUMLAH[k] * 100) : 0;
+            const point = {};
+            Object.keys(POIN).forEach(k => point[k] = benar[k] * POIN[k]);
+            const totalPoint = point.tata + point.dokkai + point.kanji + point.kijutsu;
+            return { benar, total, pct, point, totalPoint, nilaiTotal: Math.round(totalPoint / MAKS_POIN * 100) };
+        }
+
+        async function finishExam(alasan) {
+            if (examFinished) return;
+            examFinished = true;
+            examActive = false;
+            clearInterval(timerId);
+            state.finished = true;
+            state.finishedAt = Date.now();
+            saveState();
+            hideModal();
+            exitFullscreen();
+
+            const n = hitungNilai();
+            const waktuHabis = /waktu habis/i.test(alasan);
+
+            // Format data sama dengan versi lama (ditambah kelas, versi, alasan, pelanggaran)
+            const payload = {
+                id: CONFIG.ID + "-" + state.name + "-" + state.attempt + "-" + state.startedAt,
+                versi: CONFIG.VERSI,
+                nama: state.name,
+                kelas: state.kelas,
+                attempt: state.attempt,
+                tataBahasa: n.benar.tata,
+                dokkai: n.benar.dokkai,
+                kanji: n.benar.kanji,
+                kijutsu: n.benar.kijutsu,
+                total: n.total,
+                nilai_tata: n.pct("tata"),
+                nilai_dokkai: n.pct("dokkai"),
+                nilai_kanji: n.pct("kanji"),
+                nilai_kijutsu: n.pct("kijutsu"),
+                nilai_total: n.nilaiTotal,
+                point_tata: n.point.tata,
+                point_dokkai: n.point.dokkai,
+                point_kanji: n.point.kanji,
+                point_kijutsu: n.point.kijutsu,
+                total_point: n.totalPoint,
+                alasan_selesai: alasan,
+                pelanggaran: state.violations.length,
+                catatan_pelanggaran: state.violations.map(v => v.jenis).join("; "),
+                curiga_sidebar: state.sidebarSuspect || 0,
+                durasi_menit: Math.round((state.finishedAt - state.startedAt) / 60000)
+            };
+
+            if (CONFIG.MODE === "tertulis") {
+                lsSet(CONFIG.KUNCI_HASIL_TERTULIS, { nama: state.name, kelas: state.kelas, versi: CONFIG.VERSI, total_point: n.totalPoint, maks: MAKS_POIN, waktu: state.finishedAt });
+                // Kunci lama (dibaca halaman Choukai F-G versi lama)
+                if (CONFIG.KUNCI_HASIL_TERTULIS === "jtest_fg_tertulis") try {
+                    localStorage.setItem("to_n5_v1_score", n.totalPoint);
+                    localStorage.setItem("to_n5_v1_percent", n.nilaiTotal);
+                    localStorage.setItem("student_name", state.name);
+                } catch (e) { }
+            }
+
+            document.querySelectorAll("#examContainer button").forEach(b => b.disabled = true);
+            $("homeBottom").style.display = "block";
+            render();
+
+            const lulus = n.nilaiTotal >= CONFIG.BATAS_LULUS;
+            const rincian = BAGIAN_KEYS.map(k =>
+                LABEL_BAGIAN[k] + ": " + n.benar[k] + "/" + JUMLAH[k] + " | " + n.point[k] + "/" + POIN[k] * JUMLAH[k] + " pt").join("<br>");
+
+            let html =
+                '<div style="text-align:center; padding:25px; background:#e8f5e8; border-radius:15px;">' +
+                '<h2 style="color:#27ae60;">' + (CONFIG.MODE === "tertulis" ? "✅ Tes Tertulis Selesai" : "🎉 UJIAN SELESAI") + "</h2>" +
+                (waktuHabis ? '<p style="color:#c0392b;font-weight:bold;">⏰ Waktu habis</p>' : "") +
+                (state.violations.length >= CONFIG.MAX_PELANGGARAN ? '<p style="color:#c0392b;font-weight:bold;">🚫 ' + esc(alasan) + "</p>" : "") +
+                "<b>👤 Nama:</b> " + esc(state.name) + " | <b>🏫 Kelas:</b> " + esc(state.kelas) + " | <b>🔄 Attempt:</b> " + state.attempt + "<br><br>" +
+                rincian;
+
+            if (CONFIG.MODE === "tertulis") {
+                html += '<div style="font-size:28px;font-weight:bold;color:#2c3e50;margin:20px 0;">📊 Skor Tertulis: ' + n.totalPoint + "/" + MAKS_POIN + "</div>" +
+                    '<p style="font-size:16px;color:#666;">Nilai akhir akan dihitung setelah tes Choukai selesai.</p>';
+            } else {
+                html += '<div style="font-size:28px;color:#2c3e50;margin:20px 0;font-weight:bold;">📊 Total: ' + n.totalPoint + "/" + MAKS_POIN + " (" + n.nilaiTotal + "%)</div>" +
+                    '<div style="font-size:22px;padding:15px 25px;border-radius:12px;' +
+                    (lulus ? "background:#d4edda;color:#155724;border:3px solid #28a745;" : "background:#f8d7da;color:#721c24;border:3px solid #dc3545;") + '">' +
+                    (lulus ? CONFIG.LABEL_LULUS : "📚 REMEDIAL") + "</div>";
+            }
+            html += '<p id="sendStatus" style="margin-top:20px;font-size:16px;">⏳ Mengirim nilai ke Sensei… jangan tutup halaman ini.</p></div>';
+
+            $("result").innerHTML = html;
+            $("result").style.display = "block";
+            $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+
+            const ok = await kirimNilai(payload);
+            afterSend(ok, payload);
+        }
+
+        function afterSend(ok, payload) {
+            const st = $("sendStatus");
+            if (ok) {
+                st.innerHTML = "✅ Nilai sudah terkirim.";
+                st.style.color = "#27ae60";
+            } else {
+                st.innerHTML = "⚠️ <b>Nilai gagal terkirim</b> (cek koneksi internet). Nilai sudah disimpan di perangkat ini " +
+                    "dan akan dikirim ulang otomatis saat halaman try out dibuka lagi.<br>" +
+                    '<button type="button" id="retryBtn" style="margin-top:10px;padding:10px 20px;border:none;border-radius:8px;background:#e67e22;color:white;font-size:15px;cursor:pointer;">🔁 Kirim Ulang</button>';
+                st.style.color = "#c0392b";
+                $("retryBtn").onclick = async () => {
+                    st.innerHTML = "⏳ Mengirim ulang…";
+                    st.style.color = "";
+                    afterSend(await flushQueue(), payload);
+                };
+            }
+
+            if (CONFIG.REDIRECT) {
+                if (ok) {
+                    let s = CONFIG.JEDA_REDIRECT_DETIK;
+                    const p = document.createElement("p");
+                    p.style.cssText = "font-size:20px;color:#8e44ad;margin-top:15px;text-align:center;";
+                    $("result").appendChild(p);
+                    const t = () => {
+                        p.textContent = "🎧 Choukai akan dimulai dalam " + s + " detik…";
+                        if (s-- <= 0) { location.href = CONFIG.REDIRECT; return; }
+                        setTimeout(t, 1000);
+                    };
+                    t();
+                } else if (!$("goChoukai")) {
+                    const a = document.createElement("a");
+                    a.id = "goChoukai";
+                    a.href = CONFIG.REDIRECT;
+                    a.className = "home-btn";
+                    a.style.cssText = "display:block;width:max-content;margin:15px auto;background:#8e44ad;";
+                    a.textContent = "🎧 Lanjut ke Choukai";
+                    $("result").appendChild(a);
+                }
+            }
+        }
+
+        // ---------- kirim nilai (dengan antrian & kirim ulang) ----------
+        async function kirimNilai(payload) {
+            const q = lsGet(STORE_QUEUE, []);
+            if (!q.some(x => x.id === payload.id)) q.push(payload);
+            lsSet(STORE_QUEUE, q);
+            return flushQueue();
+        }
+
+        async function flushQueue() {
+            const q = lsGet(STORE_QUEUE, []);
+            let allOk = true;
+            for (const item of q) {
+                try {
+                    const ctrl = new AbortController();
+                    const to = setTimeout(() => ctrl.abort(), 15000);
+                    // mode "no-cors": Apps Script tidak mengirim header CORS untuk POST.
+                    // fetch hanya gagal (reject) jika jaringan putus/timeout.
+                    await fetch(CONFIG.ENDPOINT, {
+                        method: "POST",
+                        mode: "no-cors",
+                        keepalive: true,
+                        body: JSON.stringify(item),
+                        signal: ctrl.signal
+                    });
+                    clearTimeout(to);
+                    const rest = lsGet(STORE_QUEUE, []).filter(x => x.id !== item.id);
+                    lsSet(STORE_QUEUE, rest);
+                } catch (e) {
+                    allOk = false;
+                }
+            }
+            return allOk;
+        }
+
+        // Kirim ulang nilai yang tertunda setiap kali halaman dibuka
+        window.addEventListener("load", () => {
+            if (lsGet(STORE_QUEUE, []).length) flushQueue();
+        });
+
+        // =====================================================
+        // ANTI-CHEAT
+        // Semua pelanggaran lewat satu fungsi: peringatan dulu,
+        // otomatis selesai setelah CONFIG.MAX_PELANGGARAN kali.
+        // =====================================================
+        function pelanggaran(jenis) {
+            if (!examActive) return;
+            const now = Date.now();
+            if (now - lastViolationAt < 3000) return;   // blur + visibilitychange sering terjadi bersamaan
+            lastViolationAt = now;
+
+            state.violations.push({ jenis: jenis, waktu: new Date(now).toISOString() });
+            saveState();
+
+            const ke = state.violations.length;
+            if (ke >= CONFIG.MAX_PELANGGARAN) {
+                finishExam("Pelanggaran ke-" + ke + ": " + jenis);
+                return;
+            }
+            const sisa = CONFIG.MAX_PELANGGARAN - ke;
+            showModal("⚠️ Peringatan " + ke + "/" + CONFIG.MAX_PELANGGARAN,
+                "<b>" + esc(jenis) + "</b> terdeteksi.<br>" +
+                "Jika terjadi <b>" + sisa + " kali lagi</b>, ujian akan diselesaikan otomatis.",
+                [{ label: "Saya mengerti, lanjutkan ujian", action: enterFullscreen }]);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) pelanggaran("Pindah tab / membuka aplikasi lain");
+        });
+
+        window.addEventListener("blur", () => {
+            // tunggu sebentar: jika halaman juga tersembunyi, visibilitychange yang mencatat
+            setTimeout(() => {
+                if (!document.hidden && !document.hasFocus()) pelanggaran("Keluar dari jendela ujian");
+            }, 300);
+        });
+
+        // iPad / iPhone (iOS & iPadOS): layar penuh di Safari mudah lepas sendiri
+        // karena usapan atau gulir, jadi keluar layar penuh TIDAK dihitung pelanggaran.
+        // iPadOS Safari mengaku "Mac", maka dikenali dari layar sentuhnya.
+        function perangkatIOS() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) ||
+                ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+        }
+        function onFullscreenChange() {
+            if (FS_SUPPORTED && !perangkatIOS() && !isFullscreen()) pelanggaran("Keluar dari mode fullscreen");
+        }
+        document.addEventListener("fullscreenchange", onFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+        // Tombol Back browser
+        window.addEventListener("popstate", () => {
+            if (!examActive) return;
+            try { history.pushState({ exam: true }, ""); } catch (e) { }
+            showModal("⛔ Tombol Back dinonaktifkan", "Selesaikan ujian dengan tombol <b>Selesai Ujian</b>.");
+        });
+
+        // Refresh / tutup tab
+        window.addEventListener("beforeunload", e => {
+            if (!examActive) return;
+            e.preventDefault();
+            e.returnValue = "";
+        });
+
+        // Keyboard
+        document.addEventListener("keydown", e => {
+            const k = (e.key || "").toLowerCase();
+            const ctrl = e.ctrlKey || e.metaKey;
+            if (k === "f12" || k === "f5" ||
+                (ctrl && e.shiftKey && ["i", "j", "c", "k"].includes(k)) ||
+                (ctrl && ["u", "s", "a", "p", "c", "r", "x", "v"].includes(k))) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener("contextmenu", e => e.preventDefault());
+        document.addEventListener("copy", e => { if (examActive) e.preventDefault(); });
+        document.addEventListener("cut", e => { if (examActive) e.preventDefault(); });
+        document.addEventListener("selectionchange", () => {
+            if (!examActive) return;
+            const sel = window.getSelection();
+            if (sel && sel.toString().length > 0) sel.removeAllRanges();
+        });
+
+        // Google Translate / terjemahan otomatis browser
+        // (dicek dari perubahan yang dibuat penerjemah, bukan dari isi teks soal)
+        setInterval(() => {
+            if (!examActive) return;
+            const html = document.documentElement;
+            const translated = /translated-(ltr|rtl)/.test(html.className) ||
+                document.querySelector(".goog-te-banner-frame, #goog-gt-tt, .skiptranslate iframe") !== null ||
+                (html.lang && !/^ja/i.test(html.lang));
+            if (translated) pelanggaran("Penerjemah otomatis (Translate)");
+        }, 2000);
+
+        // Sidebar AI / DevTools ter-dock: TIDAK menghentikan ujian karena sering salah
+        // (zoom browser, layar terbagi, HP). Hanya dicatat dan dikirim ke Sheet (kolom curiga_sidebar).
+        let sidebarWasOpen = false;
+        setInterval(() => {
+            if (!examActive || !isFullscreen()) { sidebarWasOpen = false; return; }
+            const open = (screen.width - window.innerWidth) > 250;
+            if (open && !sidebarWasOpen) {
+                state.sidebarSuspect = (state.sidebarSuspect || 0) + 1;
+                saveState();
+            }
+            sidebarWasOpen = open;
+        }, 1500);
+    </script>
+<script src="js/pilih-siswa.js"></script>
+<script src="js/pengawas-to.js"></script>
+</body>
+
+</html>

@@ -1,3 +1,1665 @@
-<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TO JFT Basic · Versi 1 · JNLC</title>
-<link rel="stylesheet" href="js/ruang.css"><main><a href="index.html">‹ Beranda JNLC</a><header>JAYADI NIHONGO LEARNING CENTER</header><h1>TO JFT Basic · Versi 1</h1><form id="login" hidden><label>NIS<input id="nis" autocomplete="username" required maxlength="60"></label><label>PIN rapor<input type="password" id="pin" autocomplete="current-password" required></label><label><input type="checkbox" id="ingat"> Ingat saya 30 hari di perangkat pribadi</label><button>Verifikasi identitas</button></form>
-<section hidden id="student"><h2 id="name"></h2><strong id="state"></strong><p id="range"></p><button id="go" hidden>Siapkan ujian</button><button class="alt" id="refresh">Periksa jadwal</button><button class="alt" id="logout">Keluar / ganti siswa</button></section><p role="status" id="msg">Memeriksa akses…</p></main><script src="js/ruang.js"></script></html>
+<!DOCTYPE html>
+<html translate="no" class="notranslate" lang="ja" translate="no">
+
+<head>
+    <meta name="google" content="notranslate">
+    <meta http-equiv="Content-Language" content="ja">
+    <meta name="translate" content="no">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRY OUT JFT BASIC VERSI 1</title>
+    <meta name="google" content="notranslate">
+    <meta http-equiv="Content-Language" content="ja">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f4f7fb;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .home-btn:hover {
+            background: #217dbb;
+        }
+
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #ddd;
+            border-radius: 20px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #3498db;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .question {
+            font-size: 20px;
+            margin: 20px 0;
+        }
+
+        .options button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .options button.selected {
+            background: #3498db;
+            color: white;
+        }
+
+        .options button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        .nav-grid button {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+            background: #ddd;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .nav-grid button.answered {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .nav-grid button.current {
+            background: #3498db;
+            color: white;
+        }
+
+        .nav-grid button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 18px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #ecf9f1;
+            display: none;
+        }
+
+        .home-bottom {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #loginBox {
+            max-width: 500px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        #loginBox input {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #loginBox button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .nav-grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
+        }
+
+        u {
+            text-decoration-thickness: 2px;
+            /* garis lebih tebal */
+            text-underline-offset: 4px;
+            /* jarak garis dari huruf */
+            text-decoration-color: #000;
+            /* warna garis */
+        }
+
+        .blank-star {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+        }
+
+        .blank-star::after {
+            content: "＿＿";
+            display: block;
+            font-size: 18px;
+        }
+
+        .blank-star span {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        html,
+        body {
+            translate: no;
+        }
+
+        * {
+            user-select: none !important;
+        }
+
+        .question,
+        .options {
+            filter: blur(0.3px);
+            text-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body oncontextmenu='return false' ondragstart='return false'>
+    <div id="loginBox">
+
+        <h2>🎓 Login Ujian</h2>
+
+        <div
+            style="background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:10px;margin-bottom:15px;text-align:left;font-size:14px;line-height:1.6;">
+            <b>⚠️ PERINGATAN PENTING SEBELUM MEMULAI UJIAN</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Pastikan koneksi internet stabil sebelum memulai ujian.</li>
+                <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
+                <li>Jangan membuka tab baru atau aplikasi lain selama ujian berlangsung.</li>
+                <li>Keluar dari <b>Fullscreen</b>, pindah tab, atau membuka aplikasi lain lebih dari beberapa detik dihitung sebagai <b>pelanggaran</b>. Pada pelanggaran ke-3, ujian otomatis diselesaikan.</li>
+                <li>Di <b>iPad dan iPhone</b>, keluar dari layar penuh tidak dihitung sebagai pelanggaran, tetapi pindah tab atau aplikasi tetap dihitung.</li>
+                <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
+                <li>Jawaban akan tersimpan hanya selama ujian berlangsung.</li>
+            </ul>
+
+            <b>📱 Jika menggunakan HP:</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Atur waktu layar agar tidak cepat mati.</li>
+                <li>Buka <b>Pengaturan → Tampilan → Screen Timeout</b>.</li>
+                <li>Set minimal <b>10 menit atau lebih</b>.</li>
+            </ul>
+
+            <!-- CHECKBOX DILETAKKAN DI SINI -->
+            <div style="margin-top:12px;padding-left:22px;">
+                <label style="display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:start;">
+                    <input type="checkbox" id="agreeRule" style="margin-top:3px;">
+                    <span>Saya sudah membaca dan memahami semua peringatan di atas.</span>
+                </label>
+            </div>
+
+        </div>
+        <input type="text" id="studentName" placeholder="Masukkan Nama Lengkap Anda">
+        <input type="text" id="className" placeholder="Masukkan Nama Kelas Anda (misalnya: Wakayama)">
+        <input type="password" id="accessCode" placeholder="Masukkan Kode Akses dari Sensei">
+        <br><br>
+        <button onclick="startExam()">🚀 Mulai Ujian</button>
+    </div>
+
+    <div class="container" id="examContainer" style="display:none;">
+        <a href="index.html" class="home-btn">⬅ Kembali ke Beranda</a>
+        <h1>📚 TRY OUT JFT BASIC VERSI 1</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div id="counter" style="font-size:18px; font-weight:bold;"></div>
+            <div id="timer">60:00</div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        <div id="passageBox"></div>
+        <div id="kanjiInstruction" style="display:none; 
+            background:#f8f9fa; 
+            padding:15px; 
+            border-radius:10px; 
+            margin-bottom:15px; 
+            font-size:14px; 
+            line-height:1.6;">
+
+            <strong>【漢字 読み方問題】</strong><br><br>
+
+            ・ひらがなは、きれいに書いてください。<br>
+            ・漢字の読み方だけ書いてください。<br><br>
+
+            <span style="color:#1d0b0b;">
+                （例） はやく<strong><u>書</u></strong>いてください。 → れい 答え: か
+            </span>
+
+        </div>
+        <div class="question notranslate" id="questionText"> </div>
+        <div class="options" id="options"></div>
+        <div class="nav-grid" id="navGrid"></div>
+        <button onclick="finishExam()" id="finishBtn"
+            style="margin-top:20px; padding:12px 30px; background:#e74c3c; color:white; border:none; border-radius:10px; font-size:16px; cursor:pointer;">
+            ⏹️ Selesai Ujian
+        </button>
+        <div id="result"></div>
+        <div class="home-bottom">
+            <a href="index.html" class="home-btn">🏠 Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script>
+        const QUIZ_TIME = 3600; // 60 menit
+        let timeLeft = QUIZ_TIME;
+        let timer;
+        let examFinished = false;
+        let current = 0;
+        let studentName = "";
+        let studentClass = "";
+        let attempt = 1;
+
+
+        // ==============================
+        // ?? ANTI AI / ANTI CHEAT ADVANCED
+        // ==============================
+        function decode(str) { return atob(str); }
+
+      const questions = [
+            // =========================================================
+            // BAGIAN 1: 文字・語彙 (Huruf dan Kosakata)
+            // Target: 12 Soal (sesuai standar JFT)
+            // =========================================================
+
+            // Soal 1-5: Menguji kosakata berdasarkan gambar (Visual)
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "a-cから もっとも いい ものを えらんで ください！", //
+                passage: "",
+                image: "tojftv1/img/baterai.jpg", // Sisipkan path gambar baterai di sini
+                audio: "",
+                text: "<ruby>右<rt>みぎ</rt></ruby>のイラスト➡", //[cite: 1]
+                options: ["でんし", "でんち", "でんとう"], //[cite: 1]
+                answer: "でんち"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "a-cから もっとも いい ものを えらんで ください！", //[cite: 1]
+                passage: "",
+                image: "tojftv1/img/jus.webp", // Sisipkan path gambar jus di sini
+                audio: "",
+                text: "<ruby>右<rt>みぎ</rt></ruby>のイラスト➡", //[cite: 1]
+                options: ["ジューシー", "ジューズ", "ジュース"], //[cite: 1]
+                answer: "ジュース"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "a-cから もっとも いい ものを えらんで ください！", //[cite: 1]
+                passage: "",
+                image: "tojftv1/img/menutup jendela.jpeg", // Sisipkan path gambar menutup jendela
+                audio: "",
+                text: "<ruby>右<rt>みぎ</rt></ruby>のイラスト➡", //[cite: 1]
+                options: ["しめてください", "あいてください", "おいてください"], //[cite: 1]
+                answer: "しめてください"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "a-cから もっとも いい ものを えらんで ください！", //[cite: 1]
+                passage: "",
+                image: "tojftv1/img/olahraga.webp", // Sisipkan path gambar orang olahraga/gym
+                audio: "",
+                text: "<ruby>右<rt>みぎ</rt></ruby>のイラスト➡", //[cite: 1]
+                options: ["どうぶつ", "うんどう", "どうぐ"], //[cite: 1]
+                answer: "うんどう"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "a-cから もっとも いい ものを えらんで ください！", //[cite: 1]
+                passage: "",
+                image: "tojftv1/img/malam.webp", // Sisipkan path gambar malam/bulan
+                audio: "",
+                text: "<ruby>右<rt>みぎ</rt></ruby>のイラスト➡", //[cite: 1]
+                options: ["あさ", "ひる", "よる"], //[cite: 1]
+                answer: "よる"
+            },
+
+            // Soal 6-9: Menguji Penggunaan Kosakata dalam Kalimat
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "<ruby>毎朝<rt>まいあさ</rt></ruby><ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>を＿＿＿。", //[cite: 1]
+                options: ["あらいます", "のみます", "たべます"], //[cite: 1]
+                answer: "のみます"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "ここは<ruby>会議室<rt>かいぎしつ</rt></ruby>です。ここで＿＿＿をします。", //[cite: 1]
+                options: ["<ruby>昼<rt>ひる</rt></ruby>ごはん", "うちあわせ", "きがえ"], //[cite: 1]
+                answer: "うちあわせ"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "この<ruby>紙<rt>かみ</rt></ruby>に<ruby>名前<rt>なまえ</rt></ruby>と<ruby>電話番号<rt>でんわばんごう</rt></ruby>を＿＿＿ください。", //[cite: 1]
+                options: ["かきて", "かりて", "かいて"], //[cite: 1]
+                answer: "かいて"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "テレビはあまり＿＿＿。", //[cite: 1]
+                options: ["みます", "みません", "みました"], // Jawaban disesuaikan menjadi negatif karena ada 'amari'
+                answer: "みません"
+            },
+
+            // Soal 10-12: Pengetahuan Perubahan Bentuk Kata & Cara Baca Kanji
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "ノートに<ruby>答<rt>こた</rt></ruby>えを＿＿＿ください。", //[cite: 1]
+                options: ["かいて", "かきて", "かかって"],
+                answer: "かいて"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "<ruby>日本<rt>にほん</rt></ruby>では、ホテルで＿＿＿います。", //[cite: 1]
+                options: ["はたらきて", "はたらって", "はたらいて"],
+                answer: "はたらいて"
+            },
+            {
+                section: "文字・語彙 (Huruf dan Kosakata)",
+                intro: "＿＿の ことばは ひらがなで どう 書きますか。最も よいものを a・b・c から １つ えらんでください。",
+                passage: "",
+                image: "",
+                audio: "",
+                text: "<u>国</u>では<ruby>漢字<rt>かんじ</rt></ruby>を<ruby>使<rt>つか</rt></ruby>わないから、<ruby>漢字<rt>かんじ</rt></ruby>が<ruby>苦手<rt>にがて</rt></ruby>です。", //[cite: 1]
+                options: ["くに", "まち", "むら"],
+                answer: "くに"
+            },
+            // =========================================================
+          // BAGIAN 2: 会話・表現 (Percakapan dan Ekspresi)
+          // Target: 12 Soal (Sesuai standar JFT Basic A2)
+          // Menguji respons yang tepat dalam percakapan dan tata bahasa
+          // =========================================================
+
+          // Soal 13-16: Merespons Percakapan Singkat
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "A: 「この ケーキ、おいしいですよ。<ruby>一<rt>ひと</rt></ruby>つ いかがですか。」<br>B: 「＿＿＿＿＿。」",
+              image: "",
+              audio: "",
+              text: "Bさんは 何と 言いますか。",
+              options: [
+                  "はい、いただきます",
+                  "はい、ごちそうさまでした",
+                  "はい、おねがいします"
+              ],
+              answer: "はい、いただきます"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "A: 「すみません、この <ruby>電車<rt>でんしゃ</rt></ruby>は <ruby>東京<rt>とうきょう</rt></ruby>へ <ruby>行<rt>い</rt></ruby>きますか。」<br>B: 「いいえ、＿＿＿＿＿。つぎの <ruby>電車<rt>でんしゃ</rt></ruby>ですよ。」",
+              image: "",
+              audio: "",
+              text: "Bさんは 何と 言いますか。",
+              options: [
+                  "<ruby>行<rt>い</rt></ruby>きません",
+                  "<ruby>行<rt>い</rt></ruby>きませんでした",
+                  "<ruby>行<rt>い</rt></ruby>って いません"
+              ],
+              answer: "<ruby>行<rt>い</rt></ruby>きません"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "A: 「これは みんなの かさです。<ruby>お金<rt>かね</rt></ruby>は いりません。<ruby>明日<rt>あした</rt></ruby> あの <ruby>箱<rt>はこ</rt></ruby>に ＿＿＿＿＿ ください。」<br>B: 「はい、わかりました。」", //[cite: 30]
+              image: "",
+              audio: "",
+              text: "Aさんは 何と 言いますか。",
+              options: [
+                  "かえして",
+                  "かして",
+                  "すてて"
+              ],
+              answer: "かえして"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "A: 「はじめまして、スミスです。イギリスから ＿＿＿＿＿。」<br>B: 「はじめまして、<ruby>田中<rt>たなか</rt></ruby>です。よろしくお願いします。」",
+              image: "",
+              audio: "",
+              text: "Aさんは 何と 言いますか。",
+              options: [
+                  "きます",
+                  "きました",
+                  "きて います"
+              ],
+              answer: "きました"
+          },
+
+          // Soal 17-20: Tata Bahasa (Partikel & Bentuk Kata Kerja)
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "",
+              text: "<ruby>昨日<rt>きのう</rt></ruby>は <ruby>友達<rt>ともだち</rt></ruby>＿＿ <ruby>映画<rt>えいが</rt></ruby>を <ruby>見<rt>み</rt></ruby>に <ruby>行<rt>い</rt></ruby>きました。",
+              options: [
+                  "が",
+                  "と",
+                  "を"
+              ],
+              answer: "と"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "",
+              text: "この ペンは とても ＿＿＿＿＿ です。",
+              options: [
+                  "かきやすい",
+                  "かくやすい",
+                  "かきやすく"
+              ],
+              answer: "かきやすい"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "",
+              text: "<ruby>天気予報<rt>てんきよほう</rt></ruby>に よると、あしたは <ruby>雨<rt>あめ</rt></ruby>が ＿＿＿＿＿ そうです。",
+              options: [
+                  "<ruby>降<rt>ふ</rt></ruby>る",
+                  "<ruby>降<rt>ふ</rt></ruby>り",
+                  "<ruby>降<rt>ふ</rt></ruby>って"
+              ],
+              answer: "<ruby>降<rt>ふ</rt></ruby>る"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "",
+              text: "ここに <ruby>車<rt>くるま</rt></ruby>を ＿＿＿＿＿ いけません。",
+              options: [
+                  "とめて",
+                  "とめは",
+                  "とめては"
+              ],
+              answer: "とめては"
+          },
+
+          // Soal 21-24: Ekspresi dan Pola Kalimat
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "A: 「この <ruby>本<rt>ほん</rt></ruby>、おもしろいですよ。<ruby>読<rt>よ</rt></ruby>んで ＿＿＿＿＿。」<br>B: 「ありがとう。じゃあ、かりても いいですか。」",
+              image: "",
+              audio: "",
+              text: "Aさんは 何と 言いますか。",
+              options: [
+                  "みませんでした",
+                  "みませんか",
+                  "みましたか"
+              ],
+              answer: "みませんか"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "",
+              text: "<ruby>日本<rt>にほん</rt></ruby>へ <ruby>来<rt>き</rt></ruby>た ＿＿＿＿＿ ですから、まだ にほんごが わかりません。",
+              options: [
+                  "ばかり",
+                  "まで",
+                  "あと"
+              ],
+              answer: "ばかり"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "",
+              text: "<ruby>疲<rt>つか</rt></ruby>れたので、すこし ＿＿＿＿＿ ほうが いいですよ。",
+              options: [
+                  "やすんだ",
+                  "やすむ",
+                  "やすみます"
+              ],
+              answer: "やすんだ"
+          },
+          {
+              section: "会話・表現 (Percakapan dan Ekspresi)",
+              intro: "＿＿に 何を 入れますか。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "A: 「パーティーは どうでしたか。」<br>B: 「にぎやかで ＿＿＿＿＿。」",
+              image: "",
+              audio: "",
+              text: "Bさんは 何と 言いますか。",
+              options: [
+                  "たのしかったです",
+                  "たのしいでした",
+                  "たのしいかったです"
+              ],
+              answer: "たのしかったです"
+          },
+          // =========================================================
+          // BAGIAN 3: 聴解 (Mendengarkan)
+          // Target: 12 Soal (Sesuai standar JFT Basic A2)
+          // Menguji pemahaman mendengarkan instruksi dan percakapan
+          // =========================================================
+
+          // Soal 25-28: Mendengarkan angka, waktu, dan jumlah
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "tojftv1/img/taiyaki.jpg", // Gambar taiyaki jika ada
+              audio: "tojftv1/audio/choukai_25.mp3",
+              text: "<ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>は たい<ruby>焼<rt>や</rt></ruby>きを いくつ <ruby>買<rt>か</rt></ruby>いますか。", //[cite: 30]
+              options: [
+                  "１つ",
+                  "２つ",
+                  "３つ"
+              ],
+              answer: "３つ"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "tojftv1/img/clock_options.jpg", // Anda bisa menggunakan gambar jam dari referensi Anda
+              audio: "tojftv1/audio/choukai_26.mp3",
+              text: "<ruby>次<rt>つぎ</rt></ruby>の <ruby>電車<rt>でんしゃ</rt></ruby>は <ruby>何時<rt>なんじ</rt></ruby>ですか。",
+              options: [
+                  "<ruby>午後<rt>ごご</rt></ruby>２<ruby>時<rt>じ</rt></ruby>",
+                  "<ruby>午後<rt>ごご</rt></ruby>３<ruby>時<rt>じ</rt></ruby>",
+                  "<ruby>午前<rt>ごぜん</rt></ruby>３<ruby>時<rt>じ</rt></ruby>"
+              ],
+              answer: "<ruby>午後<rt>ごご</rt></ruby>３<ruby>時<rt>じ</rt></ruby>"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_27.mp3",
+              text: "<ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>は ぜんぶで いくら <ruby>払<rt>はら</rt></ruby>いますか。", //[cite: 30]
+              options: [
+                  "５００<ruby>円<rt>えん</rt></ruby>",
+                  "６００<ruby>円<rt>えん</rt></ruby>",
+                  "１００<ruby>円<rt>えん</rt></ruby>"
+              ],
+              answer: "６００<ruby>円<rt>えん</rt></ruby>"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "tojftv1/img/uten_chuushi.jpg", // Gambar 雨天中止 (Uten Chuushi) dari referensi
+              audio: "tojftv1/audio/choukai_28.mp3",
+              text: "<ruby>雨<rt>あめ</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>ったら、サッカーの <ruby>試合<rt>しあい</rt></ruby>は どう なりますか。",
+              options: [
+                  "<ruby>体育館<rt>たいいくかん</rt></ruby>で します",
+                  "<ruby>中止<rt>ちゅうし</rt></ruby>に なります",
+                  "<ruby>来週<rt>らいしゅう</rt></ruby> します"
+              ],
+              answer: "<ruby>中止<rt>ちゅうし</rt></ruby>に なります"
+          },
+
+          // Soal 29-32: Percakapan Liburan dan Kegiatan
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_29.mp3",
+              text: "マイさんは <ruby>休<rt>やす</rt></ruby>みに <ruby>何<rt>なに</rt></ruby>を しましたか。", //[cite: 30]
+              options: [
+                  "<ruby>家<rt>いえ</rt></ruby>で <ruby>休<rt>やす</rt></ruby>みました",
+                  "<ruby>家族<rt>かぞく</rt></ruby>に <ruby>会<rt>あ</rt></ruby>いました",
+                  "<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>を しました"
+              ],
+              answer: "<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>を しました"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "tojftv1/img/beach.jpg",
+              audio: "tojftv1/audio/choukai_30.mp3",
+              text: "カノルさんは <ruby>休<rt>やす</rt></ruby>みに どこに <ruby>行<rt>い</rt></ruby>きましたか。", //[cite: 30]
+              options: [
+                  "<ruby>海<rt>うみ</rt></ruby>",
+                  "<ruby>山<rt>やま</rt></ruby>",
+                  "<ruby>公園<rt>こうえん</rt></ruby>"
+              ],
+              answer: "<ruby>海<rt>うみ</rt></ruby>"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_31.mp3",
+              text: "クリスさんは <ruby>何<rt>なに</rt></ruby>が したいと <ruby>言<rt>い</rt></ruby>って いますか。", //[cite: 30]
+              options: [
+                  "スキーが したいです",
+                  "<ruby>温泉<rt>おんせん</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りたいです",
+                  "お<ruby>寺<rt>てら</rt></ruby>を <ruby>見<rt>み</rt></ruby>たいです"
+              ],
+              answer: "<ruby>温泉<rt>おんせん</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りたいです"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "tojftv1/img/shrine.jpg", // Tautkan ke gambar kuil (seperti di referensi layar CBT)
+              audio: "tojftv1/audio/choukai_32.mp3",
+              text: "<ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>は <ruby>正月<rt>しょうがつ</rt></ruby>休みに <ruby>友達<rt>ともだち</rt></ruby>と <ruby>何<rt>なに</rt></ruby>を しましたか。", //[cite: 31]
+              options: [
+                  "パーティーを しました",
+                  "<ruby>神社<rt>じんじゃ</rt></ruby>へ <ruby>行<rt>い</rt></ruby>きました",
+                  "<ruby>映画<rt>えいが</rt></ruby>を <ruby>見<rt>み</rt></ruby>ました"
+              ],
+              answer: "<ruby>神社<rt>じんじゃ</rt></ruby>へ <ruby>行<rt>い</rt></ruby>きました"
+          },
+
+          // Soal 33-36: Alasan dan Tempat
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_33.mp3",
+              text: "ドノさんは どうして カニを <ruby>食<rt>た</rt></ruby>べませんか。",
+              options: [
+                  "<ruby>高<rt>たか</rt></ruby>い からです",
+                  "<ruby>好<rt>す</rt></ruby>きじゃ ない からです",
+                  "アレルギーが ある からです"
+              ],
+              answer: "アレルギーが ある からです"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_34.mp3",
+              text: "トイレは どこですか。",
+              options: [
+                  "まっすぐ <ruby>行<rt>い</rt></ruby>って、<ruby>左<rt>ひだり</rt></ruby>です",
+                  "まっすぐ <ruby>行<rt>い</rt></ruby>って、<ruby>右<rt>みぎ</rt></ruby>です",
+                  "まっすぐ <ruby>行<rt>い</rt></ruby>って、すぐ そこです"
+              ],
+              answer: "まっすぐ <ruby>行<rt>い</rt></ruby>って、<ruby>右<rt>みぎ</rt></ruby>です"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_35.mp3",
+              text: "<ruby>男<rt>おとこ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>は どこで <ruby>待<rt>ま</rt></ruby>って いますか。",
+              options: [
+                  "<ruby>駅<rt>えき</rt></ruby>の <ruby>中<rt>なか</rt></ruby>",
+                  "コンビニ",
+                  "スーパー"
+              ],
+              answer: "コンビニ"
+          },
+          {
+              section: "聴解 (Mendengarkan)",
+              intro: "音声（おんせい）を 聞いて 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+              passage: "",
+              image: "",
+              audio: "tojftv1/audio/choukai_36.mp3",
+              text: "<ruby>明日<rt>あした</rt></ruby>の <ruby>会議<rt>かいぎ</rt></ruby>は <ruby>何時<rt>なんじ</rt></ruby>からですか。",
+              options: [
+                  "<ruby>午前<rt>ごぜん</rt></ruby>１<ruby>時<rt>じ</rt></ruby>",
+                  "<ruby>午後<rt>ごご</rt></ruby>１<ruby>時<rt>じ</rt></ruby>",
+                  "<ruby>午後<rt>ごご</rt></ruby>２<ruby>時<rt>じ</rt></ruby>"
+              ],
+              answer: "<ruby>午後<rt>ごご</rt></ruby>１<ruby>時<rt>じ</rt></ruby>"
+          },
+          // =========================================================
+  // BAGIAN 4: 読解 (Membaca)
+  // Target: 15 Soal (Sesuai standar JFT Basic A2)
+  // Menguji pemahaman terhadap teks, pesan, dan pengumuman
+  // =========================================================
+
+  // Soal 37-39: Membaca Pesan/Email Pendek
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='border:1px solid #ccc; padding:15px; margin-bottom:15px; background:#f9f9f9;'><p>（メール）</p><p><ruby>田中<rt>たなか</rt></ruby>さん、お<ruby>疲<rt>つか</rt></ruby>れ<ruby>様<rt>さま</rt></ruby>です。<br><ruby>明日<rt>あした</rt></ruby>の<ruby>会議<rt>かいぎ</rt></ruby>ですが、<ruby>予定<rt>よてい</rt></ruby>の<ruby>変更<rt>へんこう</rt></ruby>がありました。<br><ruby>時間<rt>じかん</rt></ruby>は１０<ruby>時<rt>じ</rt></ruby>から１１<ruby>時<rt>じ</rt></ruby>に<ruby>変<rt>か</rt></ruby>わりました。<br><ruby>場所<rt>ばしょ</rt></ruby>は<ruby>会議室<rt>かいぎしつ</rt></ruby>１ではなく、<ruby>会議室<rt>かいぎしつ</rt></ruby>２になりました。<br>よろしくお願いします。<br><ruby>佐藤<rt>さとう</rt></ruby></p></div>",
+    image: "",
+    audio: "",
+    text: "<ruby>明日<rt>あした</rt></ruby>の <ruby>会議<rt>かいぎ</rt></ruby>は <ruby>何時<rt>なんじ</rt></ruby>からですか。",
+    options: [
+      "１０<ruby>時<rt>じ</rt></ruby>", 
+      "１１<ruby>時<rt>じ</rt></ruby>", 
+      "１<ruby>時<rt>じ</rt></ruby>"
+    ],
+    answer: "１１<ruby>時<rt>じ</rt></ruby>"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='border:1px solid #ccc; padding:15px; margin-bottom:15px; background:#f9f9f9;'><p>（メール）</p><p><ruby>田中<rt>たなか</rt></ruby>さん、お<ruby>疲<rt>つか</rt></ruby>れ<ruby>様<rt>さま</rt></ruby>です。<br><ruby>明日<rt>あした</rt></ruby>の<ruby>会議<rt>かいぎ</rt></ruby>ですが、<ruby>予定<rt>よてい</rt></ruby>の<ruby>変更<rt>へんこう</rt></ruby>がありました。<br><ruby>時間<rt>じかん</rt></ruby>は１０<ruby>時<rt>じ</rt></ruby>から１１<ruby>時<rt>じ</rt></ruby>に<ruby>変<rt>か</rt></ruby>わりました。<br><ruby>場所<rt>ばしょ</rt></ruby>は<ruby>会議室<rt>かいぎしつ</rt></ruby>１ではなく、<ruby>会議室<rt>かいぎしつ</rt></ruby>２になりました。<br>よろしくお願いします。<br><ruby>佐藤<rt>さとう</rt></ruby></p></div>",
+    image: "",
+    audio: "",
+    text: "<ruby>明日<rt>あした</rt></ruby>の <ruby>会議<rt>かいぎ</rt></ruby>は どこで ありますか。",
+    options: [
+      "<ruby>会議室<rt>かいぎしつ</rt></ruby>１", 
+      "<ruby>会議室<rt>かいぎしつ</rt></ruby>２", 
+      "<ruby>事務所<rt>じむしょ</rt></ruby>"
+    ],
+    answer: "<ruby>会議室<rt>かいぎしつ</rt></ruby>２"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の メモを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='background:#ffffe0; padding:15px; border-left: 5px solid #f39c12; margin-bottom:15px;'><p>マリアさんへ</p><p>さっき <ruby>山田<rt>やまだ</rt></ruby>さんから <ruby>電話<rt>でんわ</rt></ruby>が ありました。<br>きょうの パーティーは ６<ruby>時<rt>じ</rt></ruby>半からだと <ruby>言<rt>い</rt></ruby>って いました。<br>レストランの <ruby>前<rt>まえ</rt></ruby>で ６<ruby>時<rt>じ</rt></ruby>１５<ruby>分<rt>ふん</rt></ruby>に <ruby>待<rt>ま</rt></ruby>って いて ください。<br>キム</p></div>",
+    image: "",
+    audio: "",
+    text: "マリアさんは <ruby>何時<rt>なんじ</rt></ruby>に <ruby>待<rt>ま</rt></ruby>ちますか。",
+    options: [
+      "６<ruby>時<rt>じ</rt></ruby>", 
+      "６<ruby>時<rt>じ</rt></ruby>１５<ruby>分<rt>ふん</rt></ruby>", 
+      "６<ruby>時<rt>じ</rt></ruby>３０<ruby>分<rt>ふん</rt></ruby>"
+    ],
+    answer: "６<ruby>時<rt>じ</rt></ruby>１５<ruby>分<rt>ふん</rt></ruby>"
+  },
+
+  // Soal 40-42: Membaca Pengumuman Jadwal
+  {
+    section: "読解 (Membaca)",
+    intro: "次の お知らせを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='border:2px dashed #3498db; padding:15px; margin-bottom:15px; text-align:center;'><strong>【<ruby>年末年始<rt>ねんまつねんし</rt></ruby> <ruby>営業<rt>えいぎょう</rt></ruby><ruby>時間<rt>じかん</rt></ruby>の ご<ruby>案内<rt>あんない</rt></ruby>】</strong><br><br>12/30 (月) 11:00 - 20:00<br>12/31 (火) 11:00 - 18:00<br>1/1 (水) <ruby>休業<rt>きゅうぎょう</rt></ruby><br>1/2 (木) <ruby>休業<rt>きゅうぎょう</rt></ruby><br>1/3 (金) 11:00 - 20:00<br><br>※1/3 (金)より、<ruby>通常<rt>つうじょう</rt></ruby><ruby>営業<rt>えいぎょう</rt></ruby>と なります。</div>",
+    image: "",
+    audio: "",
+    text: "１２<ruby>月<rt>がつ</rt></ruby>３１<ruby>日<rt>にち</rt></ruby>は <ruby>何時<rt>なんじ</rt></ruby>まで あいて いますか。",
+    options: [
+      "１８<ruby>時<rt>じ</rt></ruby>（<ruby>午後<rt>ごご</rt></ruby>６<ruby>時<rt>じ</rt></ruby>）", 
+      "２０<ruby>時<rt>じ</rt></ruby>（<ruby>午後<rt>ごご</rt></ruby>８<ruby>時<rt>じ</rt></ruby>）", 
+      "やすみです"
+    ],
+    answer: "１８<ruby>時<rt>じ</rt></ruby>（<ruby>午後<rt>ごご</rt></ruby>６<ruby>時<rt>じ</rt></ruby>）"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の お知らせを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='border:2px dashed #3498db; padding:15px; margin-bottom:15px; text-align:center;'><strong>【<ruby>年末年始<rt>ねんまつねんし</rt></ruby> <ruby>営業<rt>えいぎょう</rt></ruby><ruby>時間<rt>じかん</rt></ruby>の ご<ruby>案内<rt>あんない</rt></ruby>】</strong><br><br>12/30 (月) 11:00 - 20:00<br>12/31 (火) 11:00 - 18:00<br>1/1 (水) <ruby>休業<rt>きゅうぎょう</rt></ruby><br>1/2 (木) <ruby>休業<rt>きゅうぎょう</rt></ruby><br>1/3 (金) 11:00 - 20:00<br><br>※1/3 (金)より、<ruby>通常<rt>つうじょう</rt></ruby><ruby>営業<rt>えいぎょう</rt></ruby>と なります。</div>",
+    image: "",
+    audio: "",
+    text: "１<ruby>月<rt>がつ</rt></ruby>２<ruby>日<rt>にち</rt></ruby>は お<ruby>店<rt>みせ</rt></ruby>へ <ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>に <ruby>行<rt>い</rt></ruby>く ことが できますか。",
+    options: [
+      "はい、できます", 
+      "いいえ、できません", 
+      "１１<ruby>時<rt>じ</rt></ruby>から できます"
+    ],
+    answer: "いいえ、できません"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の メッセージを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='background:#e0f7fa; padding:15px; border-radius:10px; margin-bottom:15px;'><p><strong>To: クラスのみんな</strong></p><p><ruby>来週<rt>らいしゅう</rt></ruby>の <ruby>日曜日<rt>にちようび</rt></ruby>、みんなで バーベキューを します。<br><ruby>場所<rt>ばしょ</rt></ruby>は さくら<ruby>公園<rt>こうえん</rt></ruby>です。<br><ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>は じぶんで <ruby>持<rt>も</rt></ruby>って きて ください。<br><ruby>肉<rt>にく</rt></ruby>と <ruby>野菜<rt>やさい</rt></ruby>は わたしが <ruby>買<rt>か</rt></ruby>います。<br>くる <ruby>人<rt>ひと</rt></ruby>は <ruby>金曜日<rt>きんようび</rt></ruby>までに わたしに おしえて ください。</p></div>",
+    image: "",
+    audio: "",
+    text: "バーベキューに <ruby>行<rt>い</rt></ruby>く <ruby>人<rt>ひと</rt></ruby>は、<ruby>何<rt>なに</rt></ruby>を <ruby>持<rt>も</rt></ruby>って <ruby>行<rt>い</rt></ruby>きますか。",
+    options: [
+      "<ruby>肉<rt>にく</rt></ruby>", 
+      "<ruby>野菜<rt>やさい</rt></ruby>", 
+      "<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>"
+    ],
+    answer: "<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>"
+  },
+
+  // Soal 43-46: Wacana Pendek (Cerita Pengalaman)
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='padding:10px; line-height:1.8;'><p> わたしは <ruby>先週<rt>せんしゅう</rt></ruby>の <ruby>週末<rt>しゅうまつ</rt></ruby>、<ruby>友達<rt>ともだち</rt></ruby>と <ruby>富士山<rt>ふじさん</rt></ruby>の <ruby>近<rt>ちか</rt></ruby>くへ <ruby>行<rt>い</rt></ruby>きました。<br> <ruby>湖<rt>みずうみ</rt></ruby>の まわりを じてんしゃで はしりました。<ruby>天気<rt>てんき</rt></ruby>が よくて、<ruby>富士山<rt>ふじさん</rt></ruby>が きれいに <ruby>見<rt>み</rt></ruby>えました。<br> そのあと、みんなで <ruby>温泉<rt>おんせん</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りました。とても きもちが よかったです。<br> <ruby>夜<rt>よる</rt></ruby>は ホテルで おいしい ほうとうを <ruby>食<rt>た</rt></ruby>べました。</p></div>",
+    image: "",
+    audio: "",
+    text: "この <ruby>人<rt>ひと</rt></ruby>は <ruby>富士山<rt>ふじさん</rt></ruby>に のぼりましたか。",
+    options: [
+      "はい、のぼりました", 
+      "いいえ、のぼっていません", 
+      "わかりません"
+    ],
+    answer: "いいえ、のぼっていません"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='padding:10px; line-height:1.8;'><p> わたしは <ruby>先週<rt>せんしゅう</rt></ruby>の <ruby>週末<rt>しゅうまつ</rt></ruby>、<ruby>友達<rt>ともだち</rt></ruby>と <ruby>富士山<rt>ふじさん</rt></ruby>の <ruby>近<rt>ちか</rt></ruby>くへ <ruby>行<rt>い</rt></ruby>きました。<br> <ruby>湖<rt>みずうみ</rt></ruby>の まわりを じてんしゃで はしりました。<ruby>天気<rt>てんき</rt></ruby>が よくて、<ruby>富士山<rt>ふじさん</rt></ruby>が きれいに <ruby>見<rt>み</rt></ruby>えました。<br> そのあと、みんなで <ruby>温泉<rt>おんせん</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りました。とても きもちが よかったです。<br> <ruby>夜<rt>よる</rt></ruby>は ホテルで おいしい ほうとうを <ruby>食<rt>た</rt></ruby>べました。</p></div>",
+    image: "",
+    audio: "",
+    text: "じてんしゃに のった あとで、<ruby>何<rt>なに</rt></ruby>を しましたか。",
+    options: [
+      "<ruby>温泉<rt>おんせん</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りました", 
+      "ほうとうを <ruby>食<rt>た</rt></ruby>べました", 
+      "<ruby>湖<rt>みずうみ</rt></ruby>へ <ruby>行<rt>い</rt></ruby>きました"
+    ],
+    answer: "<ruby>温泉<rt>おんせん</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りました"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='padding:10px; line-height:1.8;'><p> わたしの <ruby>町<rt>まち</rt></ruby>は <ruby>海<rt>うみ</rt></ruby>と <ruby>山<rt>やま</rt></ruby>が あって、とても きれいな ところです。<br> <ruby>夏<rt>なつ</rt></ruby>は <ruby>海<rt>うみ</rt></ruby>で およぐ ことが できます。<ruby>秋<rt>あき</rt></ruby>は <ruby>山<rt>やま</rt></ruby>の もみじが きれいです。<br> でも、<ruby>冬<rt>ふゆ</rt></ruby>は <ruby>雪<rt>ゆき</rt></ruby>が たくさん <ruby>降<rt>ふ</rt></ruby>るから、とても さむいです。<ruby>電車<rt>でんしゃ</rt></ruby>や バスが よく とまります。<br> さむい ですが、わたしは この <ruby>町<rt>まち</rt></ruby>が <ruby>好<rt>す</rt></ruby>きです。</p></div>",
+    image: "",
+    audio: "",
+    text: "この <ruby>町<rt>まち</rt></ruby>の <ruby>冬<rt>ふゆ</rt></ruby>は どうですか。",
+    options: [
+      "あたたかいです", 
+      "とても さむいです", 
+      "もみじが きれいです"
+    ],
+    answer: "とても さむいです"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='padding:10px; line-height:1.8;'><p> わたしの <ruby>町<rt>まち</rt></ruby>は <ruby>海<rt>うみ</rt></ruby>と <ruby>山<rt>やま</rt></ruby>が あって、とても きれいな ところです。<br> <ruby>夏<rt>なつ</rt></ruby>は <ruby>海<rt>うみ</rt></ruby>で およぐ ことが できます。<ruby>秋<rt>あき</rt></ruby>は <ruby>山<rt>やま</rt></ruby>の もみじが きれいです。<br> でも、<ruby>冬<rt>ふゆ</rt></ruby>は <ruby>雪<rt>ゆき</rt></ruby>が たくさん <ruby>降<rt>ふ</rt></ruby>るから、とても さむいです。<ruby>電車<rt>でんしゃ</rt></ruby>や バスが よく とまります。<br> さむい ですが、わたしは この <ruby>町<rt>まち</rt></ruby>が <ruby>好<rt>す</rt></ruby>きです。</p></div>",
+    image: "",
+    audio: "",
+    text: "<ruby>冬<rt>ふゆ</rt></ruby>に よくない ことは 何ですか。",
+    options: [
+      "<ruby>電車<rt>でんしゃ</rt></ruby>や バスが よく とまります", 
+      "<ruby>雪<rt>ゆき</rt></ruby>が ふりません", 
+      "この <ruby>町<rt>まち</rt></ruby>が きらいです"
+    ],
+    answer: "<ruby>電車<rt>でんしゃ</rt></ruby>や バスが よく とまります"
+  },
+
+  // Soal 47-49: Membaca Poster/Brosur (Tingkat Lanjut/JFT)
+  {
+    section: "読解 (Membaca)",
+    intro: "次の ポスターを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    // Menggunakan informasi dari poster relawan di dokumen referensi[cite: 31]
+    passage: "<div style='border: 2px solid #e74c3c; padding:20px; font-family:sans-serif;'><h3 style='color:#e74c3c; text-align:center;'>日本祭り ボランティアスタッフ募集中！</h3><p><strong>活動日時：</strong> 10月 5日（土）～6日（日）</p><p><strong>仕事内容：</strong><br>① 会場の案内係（20名）<br>② 日本のあそび紹介係（10名）</p><p><strong>参加条件：</strong> 日本語で簡単な会話ができる方</p><p><strong>特典：</strong> お弁当とTシャツをさしあげます。</p></div>", 
+    image: "",
+    audio: "",
+    text: "この ボランティアは <ruby>何日<rt>なんにち</rt></ruby> ありますか。",
+    options: [
+      "１<ruby>日<rt>いちにち</rt></ruby>", 
+      "２<ruby>日<rt>ふつか</rt></ruby>", 
+      "３<ruby>日<rt>みっか</rt></ruby>"
+    ],
+    answer: "２<ruby>日<rt>ふつか</rt></ruby>"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の ポスターを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='border: 2px solid #e74c3c; padding:20px; font-family:sans-serif;'><h3 style='color:#e74c3c; text-align:center;'>日本祭り ボランティアスタッフ募集中！</h3><p><strong>活動日時：</strong> 10月 5日（土）～6日（日）</p><p><strong>仕事内容：</strong><br>① 会場の案内係（20名）<br>② 日本のあそび紹介係（10名）</p><p><strong>参加条件：</strong> 日本語で簡単な会話ができる方</p><p><strong>特典：</strong> お弁当とTシャツをさしあげます。</p></div>", 
+    image: "",
+    audio: "",
+    text: "ボランティアを すると、<ruby>何<rt>なに</rt></ruby>を もらう ことが できますか。",
+    options: [
+      "おかね", 
+      "おべんとう と Ｔシャツ", 
+      "にほんの あそび"
+    ],
+    answer: "おべんとう と Ｔシャツ"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の ポスターを 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='border: 2px solid #e74c3c; padding:20px; font-family:sans-serif;'><h3 style='color:#e74c3c; text-align:center;'>日本祭り ボランティアスタッフ募集中！</h3><p><strong>活動日時：</strong> 10月 5日（土）～6日（日）</p><p><strong>仕事内容：</strong><br>① 会場の案内係（20名）<br>② 日本のあそび紹介係（10名）</p><p><strong>参加条件：</strong> 日本語で簡単な会話ができる方</p><p><strong>特典：</strong> お弁当とTシャツをさしあげます。</p></div>", 
+    image: "",
+    audio: "",
+    text: "ボランティアを したい <ruby>人<rt>ひと</rt></ruby>は、どんな ことが できなければ なりませんか。",
+    options: [
+      "<ruby>日本語<rt>にほんご</rt></ruby>の <ruby>勉強<rt>べんきょう</rt></ruby>が できる こと", 
+      "にほんの あそびが できる こと", 
+      "<ruby>日本語<rt>にほんご</rt></ruby>で かんたんな かいわが できる こと"
+    ],
+    answer: "<ruby>日本語<rt>にほんご</rt></ruby>で かんたんな かいわが できる こと"
+  },
+
+  // Soal 50-51: Wacana Budaya/Informasi
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='padding:10px; line-height:1.8;'><p> <ruby>日本<rt>にほん</rt></ruby>では、いえの なかへ <ruby>入<rt>はい</rt></ruby>る ときに くつを ぬぎます。<br> そして、スリッパを はきます。<ruby>部屋<rt>へや</rt></ruby>の なかでは スリッパですが、たたみの <ruby>部屋<rt>へや</rt></ruby>に <ruby>入<rt>はい</rt></ruby>る ときは、スリッパも ぬぎます。<br> たたみの <ruby>上<rt>うえ</rt></ruby>は くつしたか、はだし（くつしたを はいていない）です。<ruby>外国<rt>がいこく</rt></ruby>の <ruby>人<rt>ひと</rt></ruby>は びっくり するかも しれません。</p></div>",
+    image: "",
+    audio: "",
+    text: "いえの なかに <ruby>入<rt>はい</rt></ruby>る とき、どう しますか。",
+    options: [
+      "くつを ぬぎません", 
+      "くつを ぬいで、スリッパを はきます", 
+      "スリッパを ぬいで、くつを はきます"
+    ],
+    answer: "くつを ぬいで、スリッパを はきます"
+  },
+  {
+    section: "読解 (Membaca)",
+    intro: "次の 文章（ぶんしょう）を 読んで 答えて ください。最も よいものを a・b・c から １つ えらんでください。",
+    passage: "<div style='padding:10px; line-height:1.8;'><p> <ruby>日本<rt>にほん</rt></ruby>では、いえの なかへ <ruby>入<rt>はい</rt></ruby>る ときに くつを ぬぎます。<br> そして、スリッパを はきます。<ruby>部屋<rt>へや</rt></ruby>の なかでは スリッパですが、たたみの <ruby>部屋<rt>へや</rt></ruby>に <ruby>入<rt>はい</rt></ruby>る ときは、スリッパも ぬぎます。<br> たたみの <ruby>上<rt>うえ</rt></ruby>は くつしたか、はだし（くつしたを はいていない）です。<ruby>外国<rt>がいこく</rt></ruby>の <ruby>人<rt>ひと</rt></ruby>は びっくり するかも しれません。</p></div>",
+    image: "",
+    audio: "",
+    text: "たたみの <ruby>部屋<rt>へや</rt></ruby>に <ruby>入<rt>はい</rt></ruby>る ときは どう しますか。",
+    options: [
+      "スリッパを はいて <ruby>入<rt>はい</rt></ruby>ります", 
+      "くつを はいて <ruby>入<rt>はい</rt></ruby>ります", 
+      "スリッパを ぬいで <ruby>入<rt>はい</rt></ruby>ります"
+    ],
+    answer: "スリッパを ぬいで <ruby>入<rt>はい</rt></ruby>ります"
+  }
+
+        ];
+
+        // ANTI-CHEAT
+        document.addEventListener("contextmenu", e => e.preventDefault());
+        document.addEventListener("keydown", e => {
+            if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") ||
+                (e.ctrlKey && e.key === "u") || (e.ctrlKey && e.key === "s") ||
+                (e.ctrlKey && e.key === "a")) {
+                e.preventDefault();
+            }
+        });
+        document.addEventListener("copy", e => e.preventDefault());
+
+        // FULLSCREEN DETECTION
+        function openFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen();
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+            else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+        }
+
+        // [dihapus: anti-cheat lama (fullscreenchange) diganti ANTI-CHEAT v2]
+
+        function startExam() {
+    if (!document.getElementById("agreeRule").checked) {
+        alert("⚠️ Anda harus membaca dan menyetujui peringatan sebelum memulai ujian.");
+        return;
+    }
+
+    const name = document.getElementById("studentName").value.trim();
+    const kelas = document.getElementById("className").value.trim();
+    const code = document.getElementById("accessCode").value.trim();
+
+    // Cek apakah ada kolom yang kosong
+    if (!name || !kelas || !code) {
+        alert("❌ Harap isi Nama, Kelas, dan Kode Akses terlebih dahulu!");
+        return;
+    }
+
+    // Tentukan password/kode akses yang benar di sini (Bisa Anda ganti)
+    const PASSWORD_BENAR = "SENSEI123"; 
+
+    // Cek apakah password salah
+    if (code !== PASSWORD_BENAR) {
+        alert("❌ Kode Akses salah! Silakan hubungi Sensei.");
+        return;
+    }
+
+    // Jika benar, simpan nama dan kelas
+    studentName = name;
+    studentClass = kelas;
+
+    let savedAttempt = localStorage.getItem("attempt_" + name);
+    attempt = savedAttempt ? parseInt(savedAttempt) + 1 : 1;
+    localStorage.setItem("attempt_" + name, attempt);
+    localStorage.removeItem('quiz_answers_' + name);
+
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("examContainer").style.display = "block";
+    
+    openFullscreen(); // Atau sesuaikan dengan nama fungsi fullscreen Anda
+    
+    // RESET
+    current = 0;
+    answers = new Array(questions.length).fill(null);
+    timeLeft = QUIZ_TIME;
+    examFinished = false;
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+    
+    generateNav();
+    loadQuestion();
+    startTimer();
+}
+       
+        function loadQuestion() {
+            if (examFinished) return;
+
+            const q = questions[current];
+            // ======================
+            // ======================
+            // TAMPILKAN INSTRUKSI SEBELUM NO 57
+            // ======================
+            const kanjiBox = document.getElementById("kanjiInstruction");
+
+            if (current === 56) { // soal nomor 57
+                kanjiBox.style.display = "block";
+            } else {
+                kanjiBox.style.display = "none";
+            }
+
+         /* =========================
+   TAMPILKAN PASSAGE, AUDIO DAN GAMBAR
+   ========================= */
+            const passageBox = document.getElementById("passageBox");
+            passageBox.innerHTML = ""; // Bersihkan isi sebelumnya
+            let contentHtml = "";
+            // Jika ada audio, tambahkan tag audio
+            if (q.audio) {
+                contentHtml += `<div style="text-align: center; margin-bottom: 15px;">
+                     <audio controls>
+                         <source src="${q.audio}" type="audio/mp3">
+                         Your browser does not support the audio element.
+                     </audio>
+                  </div>`;
+            }
+
+            // Jika ada gambar, tambahkan tag img
+            if (q.image) {
+                // Tambahkan CSS langsung atau gunakan class untuk styling gambar
+                contentHtml += `<div style="text-align: center; margin-bottom: 15px;">
+                     <img src="${q.image}" alt="Soal Gambar" style="max-width: 100%; max-height: 250px; border-radius: 8px;">
+                  </div>`;
+            }
+
+            // Jika ada passage, tambahkan teks
+            if (q.passage) {
+                contentHtml += `<div class="passage">${q.passage}</div>`;
+            }
+
+            // Tampilkan kotak jika ada gambar atau passage, sembunyikan jika kosong
+            if (contentHtml !== "") {
+                passageBox.innerHTML = contentHtml;
+                passageBox.style.display = "block";
+            } else {
+                passageBox.style.display = "none";
+            }
+
+            /* ======================
+            TAMPILKAN SOAL
+            ====================== */
+            document.getElementById("questionText").innerHTML = (q.intro ? '<div style="font-size:14px;color:#555;margin-bottom:8px;">' + q.intro + '</div>' : "") + q.text;
+            document.getElementById("counter").innerText =
+                `Soal ${current + 1} / ${questions.length}`;
+
+            document.getElementById("progress").style.width =
+                ((current + 1) / questions.length * 100) + "%";
+
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.innerHTML = (i + 1) + ". " + opt;
+
+                if (answers[current] === i)
+                    btn.classList.add("selected");
+
+                btn.onclick = () => {
+                    if (examFinished) return;
+                    answers[current] = i;
+                    loadQuestion();
+                    updateNav();
+                };
+
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function generateNav() {
+            const nav = document.getElementById("navGrid");
+            nav.innerHTML = "";
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement("button");
+                btn.innerText = i + 1;
+                btn.onclick = () => {
+                    if (examFinished) return;
+                    current = i;
+                    loadQuestion();
+                };
+                nav.appendChild(btn);
+            }
+        }
+
+        function updateNav() {
+            const buttons = document.querySelectorAll(".nav-grid button");
+            buttons.forEach((btn, i) => {
+                btn.classList.remove("answered", "current");
+                if (answers[i] !== null) btn.classList.add("answered");
+                if (i === current) btn.classList.add("current");
+                if (examFinished) btn.disabled = true;
+            });
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                if (examFinished) {
+                    clearInterval(timer);
+                    return;
+                }
+                timeLeft--;
+                const min = Math.floor(timeLeft / 60);
+                const sec = timeLeft % 60;
+                document.getElementById("timer").innerText =
+                    `${min < 10 ? "0" : ""}${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+                if (timeLeft <= 0) {
+                    finishExam(true);
+                }
+            }, 1000);
+        }
+
+       function finishExam(timeUp = false) {
+            if (examFinished) return;
+            examFinished = true;
+            clearInterval(timer);
+
+            // ==========================================
+            // SISTEM SKOR JFT BASIC A2
+            // ==========================================
+            let mojiGoi = 0;    // 文字・語彙
+            let kaiwa = 0;      // 会話・表現
+            let choukai = 0;    // 聴解
+            let dokkai = 0;     // 読解
+            let totalBenar = 0;
+
+            let totalMojiGoi = 0;
+            let totalKaiwa = 0;
+            let totalChoukai = 0;
+            let totalDokkai = 0;
+
+            // Evaluasi setiap jawaban
+            answers.forEach((a, i) => {
+                // a adalah index array (0, 1, atau 2). Kita ubah jadi teks untuk dicocokkan dengan kunci jawaban
+                let userAnswerText = a !== null ? questions[i].options[a] : null;
+                let isCorrect = (userAnswerText === questions[i].answer);
+
+                let section = questions[i].section;
+
+                // Klasifikasi dan hitung berdasarkan bagian (section)
+                if (section.includes("文字") || section.includes("Huruf")) {
+                    totalMojiGoi++;
+                    if (isCorrect) mojiGoi++;
+                }
+                else if (section.includes("会話") || section.includes("Percakapan")) {
+                    totalKaiwa++;
+                    if (isCorrect) kaiwa++;
+                }
+                else if (section.includes("聴解") || section.includes("Mendengarkan")) {
+                    totalChoukai++;
+                    if (isCorrect) choukai++;
+                }
+                else if (section.includes("読解") || section.includes("Membaca")) {
+                    totalDokkai++;
+                    if (isCorrect) dokkai++;
+                }
+
+                if (isCorrect) totalBenar++;
+            });
+
+            let totalSoal = questions.length;
+
+            // Konversi nilai per kompetensi (Skala 0-100%)
+            let nilaiMojiGoi = totalMojiGoi > 0 ? Math.round((mojiGoi / totalMojiGoi) * 100) : 0;
+            let nilaiKaiwa = totalKaiwa > 0 ? Math.round((kaiwa / totalKaiwa) * 100) : 0;
+            let nilaiChoukai = totalChoukai > 0 ? Math.round((choukai / totalChoukai) * 100) : 0;
+            let nilaiDokkai = totalDokkai > 0 ? Math.round((dokkai / totalDokkai) * 100) : 0;
+
+            // Konversi Total Skor ke Standar JFT (Maksimal 250 Poin)
+            let skorJFT = Math.round((totalBenar / totalSoal) * 250);
+
+            // Syarat lulus JFT Basic adalah 200 poin
+            let statusLulus = skorJFT >= 200 ? "LULUS" : "TIDAK LULUS";
+            let warnaStatus = skorJFT >= 200 ? "#27ae60" : "#e74c3c"; // Hijau jika lulus, merah jika tidak
+
+            // Kirim Data ke Google Sheet
+            fetch("https://script.google.com/macros/s/AKfycbyrreO-TlQKt9rdfh4sTlRfdBV6Pay7krNGQl7Ku0rQtNafTgCbmn1pkOaPhWE91Bbv/exec", {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify({
+                    nama: studentName,
+                    kelas: typeof studentClass !== 'undefined' ? studentClass : "-", // Menangkap kelas jika ada
+                    attempt: attempt,
+                    paket: "Versi 1", // paket soal TO JFT (dicatat di kolom Paket)
+                    // Data Jumlah Benar
+                    benar_mojigoi: mojiGoi,
+                    benar_kaiwa: kaiwa,
+                    benar_choukai: choukai,
+                    benar_dokkai: dokkai,
+                    total_benar: totalBenar,
+                    // Data Nilai Konversi (0-100)
+                    nilai_mojigoi: nilaiMojiGoi,
+                    nilai_kaiwa: nilaiKaiwa,
+                    nilai_choukai: nilaiChoukai,
+                    nilai_dokkai: nilaiDokkai,
+                    // Skor Akhir JFT
+                    skor_jft: skorJFT,
+                    status_lulus: statusLulus
+                })
+            });
+
+            // Kunci tombol UI agar tidak bisa dijawab lagi
+            document.querySelectorAll(".options button").forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = "0.6";
+                btn.style.cursor = "not-allowed";
+            });
+
+            // Tampilkan Hasil JFT ke Layar Siswa
+            document.getElementById("result").innerHTML = `
+        <div style="text-align:center; padding: 25px; background:#f4f7fb; border: 2px solid #3498db; border-radius:15px;">
+            <h2 style="color:#2c3e50;">📊 Hasil Try Out JFT Basic A2</h2>
+            
+            <div style="font-size:18px; margin:15px 0;">
+                <b>Nama:</b> ${studentName} <br>
+                ${typeof studentClass !== 'undefined' && studentClass !== "" ? `<b>Kelas:</b> ${studentClass} <br>` : ''}
+                <b>Attempt:</b> ${attempt}
+            </div>
+
+            <hr style="border: 1px solid #ddd; margin: 15px 0;">
+
+            <div style="text-align:left; display:inline-block; font-size:16px;">
+                <b>📝 Huruf & Kosakata (文字・語彙):</b> ${mojiGoi}/${totalMojiGoi} benar (${nilaiMojiGoi}%)<br>
+                <b>💬 Percakapan (会話・表現):</b> ${kaiwa}/${totalKaiwa} benar (${nilaiKaiwa}%)<br>
+                <b>🎧 Mendengarkan (聴解):</b> ${choukai}/${totalChoukai} benar (${nilaiChoukai}%)<br>
+                <b>📖 Membaca (読解):</b> ${dokkai}/${totalDokkai} benar (${nilaiDokkai}%)<br>
+            </div>
+
+            <div style="margin-top:25px; padding: 15px; background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <div style="font-size:16px; color:#7f8c8d;">Total Poin JFT</div>
+                <div style="font-size:45px; font-weight:900; color:#3498db; margin: 5px 0;">
+                    ${skorJFT} <span style="font-size:20px;">/ 250</span>
+                </div>
+                <div style="font-size:22px; font-weight:bold; color:${warnaStatus}; margin-top: 10px;">
+                    ${statusLulus}
+                </div>
+                <div style="font-size:14px; color:#95a5a6; margin-top: 5px;">
+                    *Batas kelulusan minimum adalah 200 poin
+                </div>
+            </div>
+            
+            ${timeUp ? `<p style="color:#e74c3c; font-weight:bold; margin-top:15px;">WAKTU HABIS</p>` : ""}
+        </div>
+    `;
+
+            document.getElementById("result").style.display = "block";
+            document.getElementById("finishBtn").style.display = "none"; // Sembunyikan tombol selesai
+
+            // Scroll otomatis ke hasil
+            setTimeout(() => {
+                document.querySelector('.container').scrollTo(0, document.querySelector('#result').offsetTop);
+            }, 100);
+        }
+   
+   
+        var answers = (typeof answers !== "undefined" && answers) ? answers : [];
+
+        // ==============================================================
+        // ANTI-CHEAT v2 — peringatan bertahap, tidak langsung auto-submit
+        // ==============================================================
+        // Aturan:
+        // - Pindah tab / aplikasi / klik di luar jendela < 3 detik  : diabaikan
+        // - Lebih dari 3 detik                                        : 1 pelanggaran
+        // - Keluar fullscreen: diberi 10 detik untuk kembali, lewat itu 1 pelanggaran
+        // - Pelanggaran ke-3                                          : ujian otomatis selesai
+        // - Jika belum ada satu soal pun dijawab, hasil TIDAK dikirim ke sheet
+        // ---------- Perbaikan tampilan ----------
+        // Baris baru (\n) pada teks soal/bacaan biasa ditampilkan sebagai <br>
+        questions.forEach(q => {
+            ["passage", "text"].forEach(k => {
+                if (typeof q[k] === "string" && q[k].includes("\n") && !/<(div|table|ul|p)\b/i.test(q[k])) {
+                    q[k] = q[k].replace(/\n/g, "<br>");
+                }
+            });
+        });
+        // Label timer disesuaikan dengan durasi kuis sebenarnya
+        (function () {
+            const el = document.getElementById("timer");
+            if (el && typeof QUIZ_TIME !== "undefined") {
+                const m = Math.floor(QUIZ_TIME / 60), s = QUIZ_TIME % 60;
+                el.textContent = `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+            }
+        })();
+
+        const AC_MAX_STRIKES = 3;
+        const AC_GRACE_MS = 3000;
+        const AC_FS_RETURN_SEC = 10;
+
+        let acStrikes = 0;
+        let acLog = [];
+        let acAwaySince = null;
+        let acAwayReason = "";
+        let acFsSeen = false;
+        let acFsTimer = null;
+        let acTranslateFlag = false;
+
+        function acExamActive() {
+            const c = document.getElementById("examContainer");
+            return c && c.style.display === "block" && !examFinished;
+        }
+
+        function acFsSupported() {
+            return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        }
+
+        function acIsFullscreen() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+
+        function acAnsweredCount() {
+            return answers.filter(a => a !== null && a !== undefined).length;
+        }
+
+        // ---------- Tampilan peringatan (tanpa alert, supaya tidak memicu blur) ----------
+        const acOverlay = document.createElement("div");
+        acOverlay.id = "acOverlay";
+        acOverlay.style.cssText =
+            "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100000;display:none;" +
+            "align-items:center;justify-content:center;padding:20px;box-sizing:border-box;";
+        acOverlay.innerHTML = `
+            <div style="background:#fff;max-width:460px;width:100%;border-radius:16px;padding:24px;text-align:center;font-family:'Segoe UI',sans-serif;">
+                <div id="acIcon" style="font-size:44px;">⚠️</div>
+                <h2 id="acTitle" style="margin:8px 0;color:#c0392b;font-size:22px;"></h2>
+                <p id="acText" style="font-size:15px;line-height:1.6;color:#333;margin:10px 0 18px;"></p>
+                <div id="acButtons"></div>
+            </div>`;
+        document.body.appendChild(acOverlay);
+
+        function acShow(icon, title, text, buttons) {
+            document.getElementById("acIcon").textContent = icon;
+            document.getElementById("acTitle").textContent = title;
+            document.getElementById("acText").innerHTML = text;
+            const box = document.getElementById("acButtons");
+            box.innerHTML = "";
+            buttons.forEach(b => {
+                const btn = document.createElement("button");
+                btn.textContent = b.label;
+                btn.style.cssText =
+                    "margin:4px;padding:12px 22px;border:none;border-radius:10px;font-size:15px;cursor:pointer;color:#fff;background:" +
+                    (b.color || "#3498db") + ";";
+                btn.onclick = b.onClick;
+                box.appendChild(btn);
+            });
+            acOverlay.style.display = "flex";
+        }
+
+        function acHide() {
+            acOverlay.style.display = "none";
+        }
+
+        function acResumeButton() {
+            return {
+                label: "Lanjutkan Ujian",
+                onClick: () => {
+                    acHide();
+                    if (acFsSupported() && acFsSeen && !acIsFullscreen()) openFullscreen();
+                }
+            };
+        }
+
+        // ---------- Pelanggaran ----------
+        function acStrike(reason) {
+            if (!acExamActive()) return;
+            acStrikes++;
+            acLog.push(reason);
+            if (typeof captureCameraSnapshot === "function") captureCameraSnapshot(reason);
+
+            if (acStrikes >= AC_MAX_STRIKES) {
+                if (acAnsweredCount() === 0) {
+                    acAbortNoAnswer();
+                } else {
+                    acHide();
+                    finishExam(true, { auto: true });
+                }
+                return;
+            }
+
+            acShow("⚠️", `Peringatan ${acStrikes} dari ${AC_MAX_STRIKES - 1}`,
+                `Terdeteksi: <b>${reason}</b>.<br>Jawaban Anda masih tersimpan.<br>` +
+                `Jika terjadi lagi sampai <b>${AC_MAX_STRIKES} kali</b>, ujian akan otomatis diselesaikan.`,
+                [acResumeButton()]);
+        }
+
+        function acAbortNoAnswer() {
+            examFinished = true;
+            if (typeof timer !== "undefined") clearInterval(timer);
+            const v = document.getElementById("cameraFeed");
+            if (v && v.srcObject) { v.srcObject.getTracks().forEach(t => t.stop()); v.style.display = "none"; }
+            acShow("⛔", "Ujian Dihentikan",
+                "Terlalu banyak pelanggaran dan belum ada soal yang dijawab, jadi hasil <b>tidak dikirim</b>.<br>" +
+                "Silakan muat ulang halaman dan mulai lagi dengan tenang.",
+                [{ label: "Muat Ulang Halaman", onClick: () => location.reload() }]);
+        }
+
+        // ---------- Pindah tab / aplikasi / jendela (dengan toleransi 3 detik) ----------
+        function acAwayStart(reason) {
+            if (!acExamActive() || acAwaySince !== null) return;
+            acAwaySince = Date.now();
+            acAwayReason = reason;
+        }
+
+        function acAwayEnd() {
+            if (acAwaySince === null) return;
+            if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+            const duration = Date.now() - acAwaySince;
+            acAwaySince = null;
+            if (duration >= AC_GRACE_MS) {
+                acStrike(`${acAwayReason} (${Math.round(duration / 1000)} detik)`);
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) acAwayStart("Meninggalkan halaman ujian");
+            else acAwayEnd();
+        });
+        window.addEventListener("blur", () => acAwayStart("Membuka jendela atau aplikasi lain"));
+        window.addEventListener("focus", acAwayEnd);
+
+        // ---------- Fullscreen (diberi waktu 10 detik untuk kembali) ----------
+        // iPad / iPhone (iOS & iPadOS): layar penuh di Safari mudah lepas sendiri
+        // karena usapan atau gulir, jadi keluar layar penuh TIDAK dihitung pelanggaran.
+        // iPadOS Safari mengaku "Mac", maka dikenali dari layar sentuhnya.
+        function acPerangkatIOS() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) ||
+                ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+        }
+        function acOnFullscreenChange() {
+            if (acPerangkatIOS()) return;   // iPad/iPhone: tidak dihitung
+            if (acIsFullscreen()) {
+                acFsSeen = true;
+                if (acFsTimer) {
+                    clearInterval(acFsTimer);
+                    acFsTimer = null;
+                    acHide();
+                }
+                return;
+            }
+            if (!acExamActive() || !acFsSeen || acFsTimer) return;
+
+            let left = AC_FS_RETURN_SEC;
+            const render = () => acShow("🖥️", "Anda keluar dari layar penuh",
+                `Klik tombol di bawah untuk kembali dalam <b>${left} detik</b>.<br>Jika tidak, akan dihitung sebagai pelanggaran.`,
+                [{
+                    label: "Kembali ke Layar Penuh", color: "#27ae60",
+                    onClick: () => openFullscreen()
+                }]);
+            render();
+            acFsTimer = setInterval(() => {
+                left--;
+                if (acIsFullscreen() || !acExamActive()) {
+                    clearInterval(acFsTimer); acFsTimer = null; acHide(); return;
+                }
+                if (left <= 0) {
+                    clearInterval(acFsTimer); acFsTimer = null;
+                    acStrike("Keluar dari mode layar penuh lebih dari " + AC_FS_RETURN_SEC + " detik");
+                    return;
+                }
+                render();
+            }, 1000);
+        }
+        document.addEventListener("fullscreenchange", acOnFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", acOnFullscreenChange);
+
+        // ---------- Deteksi auto-translate (Google Translate / Sider) ----------
+        setInterval(() => {
+            if (!acExamActive()) return;
+            const translated =
+                document.documentElement.classList.contains("translated-ltr") ||
+                document.documentElement.classList.contains("translated-rtl") ||
+                !!document.querySelector("sider-app, #sider-app, sider-root, .sider-translate-popup");
+            if (translated && !acTranslateFlag) {
+                acTranslateFlag = true;
+                acStrike("Fitur penerjemah otomatis aktif");
+            }
+            if (!translated) acTranslateFlag = false;
+        }, 1500);
+
+        // ---------- Konfirmasi sebelum klik "Selesai Ujian" ----------
+        const acOriginalFinish = finishExam;
+        finishExam = function (timeUp = false, opts = {}) {
+            if (examFinished) return;
+            const unanswered = answers.length - acAnsweredCount();
+
+            if (!timeUp && !opts.confirmed && unanswered > 0 && acExamActive()) {
+                acShow("❓", "Selesaikan ujian?",
+                    `Masih ada <b>${unanswered} soal</b> yang belum dijawab.<br>Yakin ingin mengakhiri ujian sekarang?`,
+                    [
+                        { label: "Kembali Mengerjakan", color: "#7f8c8d", onClick: () => acHide() },
+                        { label: "Ya, Selesai", color: "#e74c3c", onClick: () => { acHide(); finishExam(false, { confirmed: true }); } }
+                    ]);
+                return;
+            }
+
+            // Jangan kirim hasil kosong kecuali waktu memang habis
+            if (acAnsweredCount() === 0 && !(timeUp && timeLeft <= 0)) {
+                acAbortNoAnswer();
+                return;
+            }
+
+            if (acFsTimer) { clearInterval(acFsTimer); acFsTimer = null; }
+            acHide();
+            acOriginalFinish(timeUp);
+        };
+
+        // ---------- Catat jumlah pelanggaran ke data yang dikirim ----------
+        const acOriginalFetch = window.fetch.bind(window);
+        window.fetch = function (url, options) {
+            try {
+                if (options && typeof options.body === "string") {
+                    const data = JSON.parse(options.body);
+                    if (data && "nama" in data) {
+                        data.pelanggaran = acStrikes;
+                        data.catatan_pelanggaran = acLog.join(" | ");
+                        options = Object.assign({}, options, { body: JSON.stringify(data) });
+                    }
+                }
+            } catch (e) { /* bukan JSON, kirim apa adanya */ }
+            return acOriginalFetch(url, options);
+        };
+
+        // ---------- Matikan modul penalti lama (jika ada di file ini) ----------
+        function acNoop() { }
+        if (typeof triggerCyberPenalty === "function") triggerCyberPenalty = acNoop;
+        if (typeof triggerCheatPenalty === "function") triggerCheatPenalty = acNoop;
+
+    </script>
+<script src="js/pilih-siswa.js"></script>
+<script src="js/pengawas-to.js"></script>
+</body>
+
+</html>
