@@ -60,6 +60,9 @@ body:not(.noFuri) .word b{font-size:1.62em}
 .readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
 @media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
 @media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
+.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere}.drill{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vmin;margin:2vmin 0}
+.drill details{background:white;border-radius:15px;padding:1.6vmin 2vmin;line-height:1.85;font-size:1.27em;cursor:pointer;min-height:16vmin}
+@media(max-width:740px){.drill{grid-template-columns:repeat(2,1fr)}.drill details{font-size:1.02em}}
 </style>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
@@ -427,6 +430,7 @@ const yomi = {
  授業中:'じゅぎょうちゅう',携帯電話:'けいたいでんわ',靴:'くつ',脱:'ぬ',会社:'かいしゃ',駅:'えき',止:'と',持:'も',部屋:'へや',町:'まち',住:'す',犬:'いぬ',家:'いえ',歴史:'れきし',答:'こた',問題:'もんだい',悩:'なや',親:'おや',子:'こ',助:'たす',
  形容詞:'けいようし',動詞:'どうし',時間:'じかん',守:'まも',雪:'ゆき',降:'ふ',日:'ひ',暖:'あたた',服:'ふく',色:'いろ',花:'はな',海:'うみ',見:'み',彼:'かれ',書:'か',手紙:'てがみ',読:'よ',景色:'けしき',美:'うつく',村:'むら',感動:'かんどう',母:'はは',作:'つく',第:'だい',課:'か',質問:'しつもん',大阪:'おおさか',働:'はたら',勤務時間:'きんむじかん',応募:'おうぼ'
 };
+Object.assign(yomi,{"近":"ちか","料理":"りょうり","高":"たか","重":"おも","買":"か","便利":"べんり","歌":"うた","今":"いま","歩":"ある","昨日":"きのう","車":"くるま","夜":"よる","飲":"の","寝":"ね","休":"やす","何":"なに","本":"ほん","今回":"こんかい","旅行":"りょこう","朝":"あさ","起":"お","会議":"かいぎ","雨":"あめ","試合":"しあい","会":"あ","帰":"かえ","授業":"じゅぎょう","土曜日":"どようび","映画":"えいが","名前":"なまえ","毎週":"まいしゅう","月曜日":"げつようび","九時":"くじ","始":"はじ","並":"なら","待":"ま","話":"はな","写真":"しゃしん","撮":"と","電話":"でんわ","庭":"にわ","探":"さが","家族":"かぞく","窓":"まど","木":"き","猫":"ねこ","水":"みず","所":"ところ","髪":"かみ","長":"なが","姉":"あね","鳥":"とり","声":"こえ","聞":"き","目":"め","大":"おお","白":"しろ","川":"かわ","先生":"せんせい","背":"せ","今日":"きょう","荷物":"にもつ","開":"あ","茶":"ちゃ","暑":"あつ","考":"かんが","習":"なら","英語":"えいご","四月":"しがつ","教":"おし","合格":"ごうかく","遅":"おく","寝坊":"ねぼう","忘":"わす","眼鏡":"めがね","走":"はし","練習":"れんしゅう","客":"きゃく","椅子":"いす","用意":"ようい","父":"ちち","将来":"しょうらい","妹":"いもうと","予約":"よやく","野菜":"やさい","新":"あたら","言葉":"ことば","調":"しら","電気":"でんき","残":"のこ","地図":"ちず","疲":"つか","熱":"あつ","履":"は","学校":"がっこう","字":"じ","短":"みじか","鳴":"な"});
 const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
 function annotateLesson(html){
  return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
@@ -557,14 +561,206 @@ function leaveQA(){return !qa.busy&&(!qa.dirty||confirm('Tinggalkan catatan yang
 window.addEventListener('beforeunload',e=>{if(qa.dirty||qa.busy){e.preventDefault();e.returnValue=''}});
 addQA(0,'Kotoba');
 const first=slides.length;
+const deep=[
+ [
+  "Alasan yang saling mendukung",
+  "Gunakan し setelah setiap alasan. Partikel も menekankan bahwa ada kelebihan lain. Kesimpulan bisa muncul di awal atau akhir.",
+  "近いし、安いし、ここにしましょう。",
+  "Dekat dan murah, jadi mari pilih tempat ini.",
+  "この店が好きです。静かだし、料理もおいしいし。",
+  "Saya suka tempat ini. Suasananya tenang dan masakannya pun enak.",
+  "安いし／便利だし",
+  "Kata sifat い tetap utuh. Kata sifat な memakai だ. Pada bentuk lampau gunakan 安かったし dan 便利だったし.",
+  "tambahkan し",
+  "高い:高いし 安い:安いし 静か:静かだし 学生:学生だし 読む:読むし 行かない:行かないし",
+  "駅に近いし、（　）、この町が好きです。",
+  "静かなし/静かだし/静かし",
+  "1",
+  "静か adalah kata sifat な. Pakai bentuk biasa 静かだ sebelum し.",
+  "便利なし、安いし、ここで買います。",
+  "便利だし、安いし、ここで買います。",
+  "どうしてこの店で食べますか。",
+  "安いし、おいしいし、駅にも近いですから。",
+  "Tanyakan alasan memilih kota ini.",
+  "緑も多いし、静かだし、好きです。",
+  "Jelaskan dua alasan belajar bahasa Jepang.",
+  "日本の歌も好きだし、日本で働きたいし、日本語を勉強しています。",
+  "便利 memakai だ sebelum し. な digunakan saat menerangkan nomina.",
+  "Berikan dua alasan mengapa kamu tidak membeli tas ini.",
+  "高いし、重いし、買いません。",
+  "Mahal dan berat, jadi saya tidak membelinya."
+ ],
+ [
+  "Saat keputusan diambil",
+  "Pilih tindakan dalam bentuk kamus atau negatif. Waktu pengambilan keputusan ditunjukkan oleh します atau しました di akhir.",
+  "今日から毎日歩くことにします。",
+  "Mulai hari ini saya putuskan berjalan kaki setiap hari.",
+  "昨日、車を買わないことにしました。",
+  "Kemarin saya memutuskan untuk tidak membeli mobil.",
+  "行かないことにしました／行くことにしませんでした",
+  "Yang pertama berarti memutuskan untuk tidak pergi. Yang kedua menyangkal bahwa keputusan untuk pergi diambil.",
+  "nyatakan keputusan dengan ことにしました",
+  "行く:行くことにしました 寝る:寝ることにしました 買う:買うことにしました 読む:読むことにしました 休む:休むことにしました しない:しないことにしました",
+  "Saya sendiri sudah memutuskan akan belajar. 毎日（　）。",
+  "勉強することにしました/勉強したことにします/勉強しますことにしました",
+  "0",
+  "Tindakan yang direncanakan memakai bentuk kamus. しました di akhir menandai keputusan yang sudah diambil.",
+  "早く寝ますことにしました。",
+  "早く寝ることにしました。",
+  "休みの日は何をしますか。",
+  "家で本を読むことにしました。",
+  "Tanyakan apa yang diputuskan teman tentang bepergian.",
+  "今回は旅行しないことにしました。",
+  "Putuskan satu kebiasaan baru untuk minggu depan.",
+  "来週から朝早く起きることにします。",
+  "Ganti 寝ます menjadi 寝る. Keputusan lampau sudah ditunjukkan oleh しました.",
+  "Putuskan sendiri untuk berhenti minum kopi pada malam hari.",
+  "夜はコーヒーを飲まないことにします。",
+  "Negasi ada pada 飲まない karena yang diputuskan adalah tidak minum."
+ ],
+ [
+  "Mengabarkan hasil rapat",
+  "Saat mengumumkan keputusan bersama, utamakan hasilnya. Waktu kegiatan dan waktu penetapan bisa berbeda.",
+  "昨日の会議で、来月旅行することになりました。",
+  "Rapat kemarin menetapkan perjalanan bulan depan.",
+  "雨で、試合をしないことになりました。",
+  "Karena hujan, diputuskan pertandingan tidak diadakan.",
+  "大阪へ行くことにしました／大阪へ行くことになりました",
+  "Kalimat pertama menonjolkan pilihan pribadi. Kalimat kedua menyampaikan hasil pengaturan, meskipun pembicara ikut berdiskusi.",
+  "laporkan hasil dengan ことになりました",
+  "行く:行くことになりました 休む:休むことになりました 働く:働くことになりました 会う:会うことになりました しない:しないことになりました 帰る:帰ることになりました",
+  "Umumkan hasil rapat. 来週、会議を（　）。",
+  "しますことになります/したことになりました/することになりました",
+  "2",
+  "会議をする adalah kegiatan mendatang. なりました menunjukkan jadwalnya sudah diputuskan.",
+  "来年、日本で働きますことになりました。",
+  "来年、日本で働くことになりました。",
+  "旅行はいつですか。",
+  "来月行くことになりました。",
+  "Umumkan bahwa kelas besok ditiadakan.",
+  "明日は授業をしないことになりました。",
+  "Sampaikan satu keputusan bersama tentang acara kelas.",
+  "土曜日にみんなで映画を見ることになりました。",
+  "Gunakan 働く untuk kegiatan yang akan dilakukan. Bagian なりました menunjukkan hasil penetapan.",
+  "Sekolah menetapkan bahwa siswa akan belajar di rumah besok.",
+  "明日は家で勉強することになりました。",
+  "Sekolah menetapkan keputusan. Pembicara melaporkan hasilnya."
+ ],
+ [
+  "Aturan atau jadwal tetap",
+  "Sebutkan tempat atau waktu berlakunya aturan. Bentuk ない menjelaskan tindakan yang dilarang atau disepakati untuk tidak dilakukan.",
+  "ここでは名前を書くことになっています。",
+  "Di sini ada ketentuan menulis nama.",
+  "毎週月曜日に会議をすることになっています。",
+  "Rapat dijadwalkan setiap Senin.",
+  "休むことになりました／休むことになっています",
+  "Yang pertama mengumumkan hasil keputusan. Yang kedua menjelaskan ketentuan atau jadwal yang berlaku.",
+  "tambahkan ことになっています",
+  "書く:書くことになっています 並ぶ:並ぶことになっています 待つ:待つことになっています 使う:使うことになっています 話さない:話さないことになっています しない:しないことになっています",
+  "Ada larangan memotret. ここでは写真を（　）ことになっています。",
+  "撮ります/撮らない/撮る",
+  "1",
+  "Larangan dinyatakan dengan bentuk ない sebelum こと. 撮る justru menyatakan ketentuan untuk memotret.",
+  "ここでは食べませんことになっています。",
+  "ここでは食べないことになっています。",
+  "ここで電話を使ってもいいですか。",
+  "いいえ、使わないことになっています。",
+  "Tanyakan aturan sepatu saat masuk.",
+  "ここで靴を脱ぐことになっています。",
+  "Jelaskan satu aturan di kelasmu.",
+  "授業中は日本語で話すことになっています。",
+  "Negatif biasa dari 食べる adalah 食べない. Letakkan bentuk sopan di akhir kalimat.",
+  "Katakan kepada siswa baru bahwa kelas dimulai pukul sembilan setiap hari.",
+  "毎日九時に授業を始めることになっています。",
+  "Aturan ini sudah berlaku. Jadwalnya berulang."
+ ],
+ [
+  "Apa yang ada di sana?",
+  "Tentukan dulu benda yang diterangkan. Letakkan benda itu di akhir. Di depannya, jelaskan apa atau siapa yang ada di sana.",
+  "庭のある家を探しています。",
+  "Saya mencari rumah yang memiliki halaman.",
+  "子どものいる家族が多いです。",
+  "Ada banyak keluarga yang memiliki anak.",
+  "店がある。／ 店のある町",
+  "Kalimat mandiri memakai が. Dalam frasa yang menerangkan 町, 店がある町 dan 店のある町 sama-sama bisa digunakan.",
+  "ganti が dengan の dalam frasa",
+  "木がある庭:木のある庭 猫がいる家:猫のいる家 水がない所:水のない所 人がいない町:人のいない町 駅がある町:駅のある町 犬がいる庭:犬のいる庭",
+  "Pilih taman yang ada anak-anaknya. 子どもの（　）公園",
+  "ある/ない/いる",
+  "2",
+  "Anak-anak adalah makhluk hidup. Pilih いる untuk keberadaan dan いない untuk ketiadaan.",
+  "犬のある家に住んでいます。",
+  "犬のいる家に住んでいます。",
+  "どんな家がいいですか。",
+  "庭のある家がいいです。",
+  "Tanyakan kamar seperti apa yang diinginkan.",
+  "窓のある部屋がいいです。",
+  "Sebutkan satu fasilitas yang kamu inginkan di kota tempat tinggalmu.",
+  "駅のある町に住みたいです。",
+  "Anjing adalah hewan, jadi gunakan いる. Bandingkan dengan 庭のある家.",
+  "Carilah kamar tanpa jendela. Apa yang berubah jika kamu menginginkan jendela?",
+  "窓のない部屋／窓のある部屋",
+  "Ganti ない dengan ある. Benda utama tetap 部屋."
+ ],
+ [
+  "Membangun frasa dari kalimat",
+  "Pisahkan ciri dan benda utama. Pada 髪が長い, subjeknya 髪. Saat menerangkan 人, kamu bisa memakai 髪の長い人.",
+  "髪の長い人は姉です。",
+  "Orang yang berambut panjang itu kakak perempuan saya.",
+  "鳥の鳴く声が聞こえます。",
+  "Terdengar suara burung berkicau.",
+  "花のきれいな公園／花を見る人",
+  "の dapat menggantikan が pada 花がきれいな公園. Dalam 花を見る人, bunga adalah objek dan tetap memakai を.",
+  "ubah が menjadi の tanpa mengubah akhir frasa",
+  "髪が長い人:髪の長い人 目が大きい人:目の大きい人 色が白い花:色の白い花 雨が降る日:雨の降る日 海が見える家:海の見える家 水がきれいな川:水のきれいな川",
+  "Pilih sungai yang airnya bersih. 水の（　）川",
+  "きれいな/きれいだ/きれい",
+  "0",
+  "きれい termasuk kata sifat な. Saat menerangkan kata benda, tambahkan な.",
+  "色のきれいだ花を買いました。",
+  "色のきれいな花を買いました。",
+  "どの人が先生ですか。",
+  "背の高い人です。",
+  "Tanyakan tempat tinggal impian.",
+  "海の見える家に住みたいです。",
+  "Jelaskan ciri seseorang tanpa menyebut namanya.",
+  "目の大きい人です。",
+  "Sebelum 花, sambungkan きれい dengan な. Bentuk だ digunakan di akhir pernyataan biasa.",
+  "Jelaskan taman yang bunganya indah. Lalu ganti cirinya menjadi banyak pohon.",
+  "花のきれいな公園／木の多い公園",
+  "きれい memakai な. 多い langsung menerangkan 公園."
+ ]
+];
+function checkChoice(btn,ok){
+ const row=btn.parentElement,status=row.nextElementSibling;
+ for(const b of row.children)b.classList.remove('yes','retry');
+ btn.classList.add(ok?'yes':'retry');
+ status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
+ if(!ok)status.textContent+='Periksa bentuk sebelum dan sesudah bagian kosong.';
+ status.nextElementSibling.hidden=!ok;
+}
 lessons.forEach(([pattern,title,form,rule,jp,id,note,...tasks],i)=>{
  const label='Bunpou '+['1','2','3','4','5.1','5.2'][i];
  add(pattern,`<small>${label}　 /　 第29課</small><h2>${title}</h2><p><mark lang="ja">${form}</mark></p>${rule}<div class="sample"><p class="jp" lang="ja">${jp}</p>${id}</div>${note}`);
+ const [focus,rule2,j1,m1,j2,m2,contrast,why,target,cards,ask,options,key,reason,bad,good,q,a,swap,reply,task,model,fix]=deep[i];
+ const page=(name,body)=>add(label+' · '+name,`<small>${label}　 /　 ${pattern}</small><h2>${name}</h2>${body}`);
+ const ja=x=>'<span lang="ja" class="jp">'+x+'</span>';
+ const reveal=(q,a)=>'<details class="question"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>';
+ page(focus,rule2+reveal(ja(j1),m1)+reveal(ja(j2),m2));
+ page('Dari situasi ke kalimat',deep[i][23]+reveal('Contoh jawaban',ja(deep[i][24])+'<p>'+deep[i][25]+'</p>'));
+ page('Bandingkan bentuk','Jelaskan perbedaannya sebelum membuka pembahasan.'+reveal(ja(contrast),why));
  addQA(i+1,label+" · "+pattern);
+ const again=slides.length;
+ page('Enam giliran cepat','Bergantian, '+target+'. Lalu buat satu kalimat lengkap.'+'<div class="drill">'+cards.split(' ').map(pair=>{const [x,y]=pair.split(':');return '<details lang="ja"><summary>'+x+'</summary><div class="answer">'+y+'</div></details>'}).join('')+'</div>');
+ page('Pilih dan jelaskan','<p>'+ask+'</p><div class="choices">'+options.split('/').map((v,k)=>'<button lang="ja" onclick="checkChoice(this,'+(k===Number(key))+')">'+v+'</button>').join('')+'</div><p role="status"></p><div class="sample" hidden>'+reason+'</div>');
+ page('Temukan kesalahannya','Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu.<div class="sample">✗ '+ja(bad)+'</div>'+reveal('Buka perbaikan',ja(good)+'<p>'+fix+'</p>'));
  tasks.forEach(([a,b,c,d],j)=>{
  const direction=j?'Indonesia → Jepang':'Jepang → Indonesia';
  add(label+' · '+direction,`<small>${label}　 /　 ${pattern}</small><h2>${direction}</h2>Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban.${[[a,b],[c,d]].map(([q,r])=>`<details class="question"><summary class="${j?'':'jp'}" lang="${j?'id':'ja'}">${q}</summary><div class="answer ${j?'jp':''}" lang="${j?'ja':'id'}">${r}</div></details>`).join('')}`);
  });
+ page('Percakapan berpasangan','A bertanya, B menjawab dengan pola hari ini.'+'<div class="sample">'+ja('A　'+q)+'</div>'+reveal('B menjawab dulu, lalu buka contoh',ja('B　'+a))+'Tukar peran. '+reveal(swap,ja(reply)));
+ page('Coba tanpa petunjuk','<p>'+task+'</p><div class="sample">Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya.</div>'+reveal('Bandingkan dengan contoh',ja(model)+'<p>Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi.</p>')+'Masih ragu? <button onclick="go('+again+')">Ulangi enam kartu</button>');
+
 });
 add('Percakapan',`<small>Kaiwa　/　Berpasangan</small><h2>Siapa yang memutuskan?</h2><p>Bandingkan tiga cara menyampaikan rencana. Ganti 大阪 dengan kota pilihan kalian.</p>${[['大阪で働くことにしました。','Saya memutuskan sendiri untuk bekerja di Osaka.'],['大阪で働くことになりました。','Sudah diputuskan bahwa saya akan bekerja di Osaka.'],['大阪で働くことになっています。','Sesuai pengaturan yang berlaku, saya dijadwalkan bekerja di Osaka.']].map(([q,r])=>`<details class="question"><summary lang="ja" class="jp">${q}</summary><div class="answer">${r}</div></details>`).join('')}`);
 add('Penutup',`<small>第29課　/　Tantangan akhir</small><h2>どんな会社で働きたいですか。</h2><p>Jelaskan perusahaan pilihanmu dengan の. Berikan dua alasan dengan し, lalu sampaikan keputusanmu.</p><details class="question"><summary>Contoh jawaban</summary><div class="answer" lang="ja">緑の多い町にある会社で働きたいです。研修もあるし、勤務時間も自由だし、この会社に応募することにしました。</div>Saya ingin bekerja di perusahaan yang berada di kota yang asri. Ada pelatihan dan jam kerjanya fleksibel, jadi saya memutuskan untuk melamar di perusahaan ini.</details><nav><button onclick="go(0)">Ulangi</button><a href="belajar_bab29.html">Video & kuis →</a></nav>`);
