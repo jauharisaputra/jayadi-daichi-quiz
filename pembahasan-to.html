@@ -214,9 +214,10 @@ async function load(open=false,force=false){
   const v=groups.get(room)?.get(id);
   if(!v||(!force&&v.done!==v.total))throw Error('Sesi berubah atau masih ada peserta yang belum selesai.');
   busy(true);$('msg').textContent='Memuat soal…';
-  const r=await fetch(id+'.html',{cache:'no-cache',signal:AbortSignal.timeout(25000)});
-  if(!r.ok)throw Error('File soal belum tersedia untuk paket ini.');
-  const src=await r.text();if(token!==epoch)return;
+  let src; if(/^choukain[45]v[1-5]$/.test(id)){const r=await fetch(id+'.html',{cache:'no-cache'});if(!r.ok)throw Error('Paket tidak tersedia.');src=await r.text()}else{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'ruangJNLC',op:'bahas',id,room,pin}),signal:AbortSignal.timeout(45000)});
+  const response=await r.json();
+  if(!response.ok||!response.html)throw Error(response.error||'Paket belum tersedia.');
+  src=response.html;}if(token!==epoch)return;
   const data=parseExam(src,id);
   if(!data.length||data.some(q=>!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length))throw Error('Periksa kunci pada sumber soal.');
   questions=data;session={room,id};$('picker').hidden=true;$('review').hidden=false;
@@ -316,3 +317,4 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 try{pin=sessionStorage.getItem('pgw_pin')||'';if(pin)load()}catch{}
 </script>
 </html>
+
