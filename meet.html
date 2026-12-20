@@ -3,6 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eff4f7;color:#153452;font:16px/1.55 system-ui}main{max-width:990px;margin:auto;padding:18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:6px 0 22px}a{color:#00665f;font-weight:700}article,section{background:white;border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 6px 24px #10334d0a;min-width:0}article{background:radial-gradient(circle at 91% 12%,#ff956c 0 32px,transparent 33px),linear-gradient(120deg,#102848,#15506b);color:white}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,6vw,52px);letter-spacing:-1px}h2{font-size:21px}article p{color:#cde7ef;max-width:75%}small,label{display:block;font-size:14px;font-weight:600}article small{color:#87ead5;letter-spacing:2px}button,.btn,input,select{font:inherit;padding:11px 14px;border-radius:11px;border:1px solid #cbd8e0;max-width:100%}input,select{width:100%;background:white;color:#18344e;margin:5px 0 14px}button,.btn{background:#00766b;color:white;border:none;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.55}button:hover,.btn:hover{filter:brightness(.93)}.alt{color:#125264;background:#def1f2}.red{background:#a93649}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}#feed{max-height:280px;overflow:auto;overflow-wrap:anywhere}#feed p,#people p{background:#f0f6f8;border-radius:12px;padding:12px}#feed small,#people small{color:#526983}#status{color:#993b20;font-weight:600;margin:12px 0}input[type=checkbox]{width:auto;margin:4px}#shots img{width:100%}footer{font-size:14px;color:#466275}section p,footer{overflow-wrap:anywhere}hr{border:0;border-top:1px solid #dce7ec;margin:20px 0}[hidden]{display:none!important}@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding:12px}}
 main{max-width:1260px}.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(295px,1fr);gap:16px;margin:16px 0}.stage section{padding:18px}.theater{background:#102743;color:white}.theater small{color:#b3d8e5}.theater button{font-size:14px;padding:10px}.theater h2{margin:0}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px;margin:16px 0}figure{position:relative;margin:0;background:#051626;border-radius:14px;overflow:hidden;cursor:pointer}figure video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;max-height:55vh}figure.big{grid-column:1/-1;order:-1}figcaption{position:absolute;bottom:6px;left:7px;font-size:14px;background:#081d34dc;border-radius:8px;padding:4px 9px;max-width:95%;overflow-wrap:anywhere}#controls{display:flex;flex-wrap:wrap;gap:8px}#connection{margin:14px 0}#note{font-size:14px;margin:12px 0 0}#feed{margin-bottom:12px}#chat{position:sticky;bottom:0;background:white;padding-top:8px}.inroom article{padding:16px 22px}.inroom h1{font-size:25px;margin:0}.inroom header{padding-bottom:10px}.inroom article p{margin-bottom:4px}#people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}@media(max-width:800px){.stage{grid-template-columns:1fr}#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}figure:only-child{grid-column:1/-1}.theater button{font-size:13px}.stage section{padding:14px}}
 #history{margin-top:8px}#follow{margin:16px 0}#summary{margin:12px 0;font-weight:bold}.followRow{padding:16px 0;border-top:1px solid #cbd8e0;margin-top:14px}.followRow h3{font-size:16px;margin:10px 0;color:#904227}.followRow textarea{width:100%;font:inherit;padding:10px;border:1px solid #cbd8e0;border-radius:10px}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}summary{cursor:pointer;color:#086260;font-weight:bold;padding:10px 0}#printLetter{display:none}@media print{main>*:not(#printLetter){display:none!important}#printLetter{display:block;font:12pt/1.6 serif;white-space:pre-wrap;overflow-wrap:anywhere}body{background:white;color:black}@page{size:A4;margin:24mm}}
+#soundPanel{margin-top:14px;padding:14px;background:#1a3b59;border-radius:14px}#soundPanel label{color:#e7f7fc}#soundPanel output{float:right;color:#82edda;font-variant-numeric:tabular-nums}#soundPanel input[type=range]{width:100%;margin:6px 0 10px;padding:0;height:22px;accent-color:#61dfc4;cursor:pointer}#soundPanel meter{width:100%;height:12px}#audioNotice{display:block;margin-top:6px;color:#d3e8f4}#shareSound{background:#86edd6;color:#102743}#soundPanel button{margin:6px 0}
 </style>
 <main><header><strong>JNLC &nbsp; / &nbsp; Meet</strong><a href="index.html">← Beranda</a></header>
 <article><small>オンライン教室　 •　 KELAS ONLINE</small><h1>N4 Numata</h1><p id="subtitle">Ruang kelas bahasa Jepang · Online</p><div class="row"><b id="clock"></b><span id="mode">Keaktifan · Rapor N4</span></div></article>
@@ -18,7 +19,12 @@ main{max-width:1260px}.stage{display:grid;grid-template-columns:minmax(0,2fr) mi
 <div id="room" hidden><div class="stage"><section class="theater"><div class="row"><h2>Ruang video</h2><span id="count"></span><button id="leave" class="red">Keluar</button></div>
 <p id="connection" role="status">Kamera dan suara belum aktif. Sensei perlu menghubungkan video lebih dulu.</p>
 <div id="gallery"></div><button id="joinVideo">Hubungkan video</button><button id="listen" hidden>Putar suara</button>
-<div id="controls" hidden><button id="mic">Nyalakan mikrofon</button><button id="cam">Matikan kamera</button><button id="hand" class="alt">Angkat tangan</button><button class="alt" id="share">Bagikan layar</button><button id="hang" class="red">Keluar video</button></div>
+<div id="controls" hidden><button id="mic">Nyalakan mikrofon</button><button id="cam">Matikan kamera</button><button id="hand" class="alt">Angkat tangan</button><button class="alt" id="share">Bagikan layar</button><button id="shareSound" hidden>Layar + audio</button><button id="hang" class="red">Keluar video</button></div>
+<div id="soundPanel" hidden>
+<label id="voiceControls">Volume mikrofon <output id="voiceValue">100%</output><input type="range" min="0" max="100" value="100" id="voiceLevel" aria-label="Volume mikrofon"></label>
+<div id="lessonControls" hidden><label>Volume materi <output id="lessonValue">65%</output><input type="range" min="0" max="100" value="65" id="lessonLevel" aria-label="Volume materi"></label><small>Sinyal audio materi</small><meter id="levelSignal" min="0" max="1" value="0" aria-label="Sinyal audio materi"></meter></div>
+<button id="resumeMixer" hidden>Aktifkan kembali audio</button><small id="audioNotice" role="status"></small>
+</div>
 <div id="participate" hidden style="margin-top:14px"><label>Tujuan bicara · pilih sebelum berbicara<select id="purpose"><option value="Suara">Bicara biasa · tanpa poin</option><option>Tanya lisan</option><option>Jawab lisan</option></select></label>
 <button id="permit" class="alt">Minta izin</button> <span id="activityStatus" role="status"></span><small>Untuk poin lisan, sambungkan video, pilih tujuan, nyalakan mikrofon dan bicara. Pilih lagi untuk giliran berikutnya. Jeda 15 detik.</small></div><div id="permissionNotice" aria-live="polite"></div><p id="note"></p><small>Jika jaringan menghalangi video langsung, seluruh kelas dapat beralih ke <a style="color:#9cefdc" id="video" target="_blank" rel="noopener noreferrer">Jitsi di tab terpisah ↗</a>. Tutup video JNLC dahulu. Jitsi memproses media dan chat di sana.</small></section>
 <section><h2>Chat kelas</h2><div id="feed" aria-live="polite"></div>
@@ -200,7 +206,126 @@ async function signature(id){
  const result=await crypto.subtle.sign('HMAC',secret,new TextEncoder().encode(id));
  return Array.from(new Uint8Array(result),n=>n.toString(16).padStart(2,'0')).join('')
 }
-function outgoing(){return share?new MediaStream([...media.getAudioTracks(),...share.getVideoTracks()]):media}
+// Sensei mengirim satu trek audio yang tetap sama ketika sumber layar berubah.
+let mixer=null,changingScreen=false;
+const audioNotice=text=>$('audioNotice').textContent=text;
+function outgoing(){
+ if(!host||(!mixer&&!share))return media;
+ return new MediaStream([mixer?.track||media.getAudioTracks()[0],(share||media).getVideoTracks()[0]])
+}
+function volume(id){
+ const input=$(id+'Level'),ratio=Number(input.value)/100;
+ $(id+'Value').textContent=input.value+'%';
+ if(mixer)mixer[id].gain.setTargetAtTime(ratio,mixer.ctx.currentTime,.012)
+}
+for(const id of ['voice','lesson'])$(id+'Level').oninput=()=>volume(id);
+function clearLesson(){
+ if(!mixer)return;
+ mixer.input?.disconnect();if(mixer.analyser){mixer.lesson.disconnect(mixer.analyser);mixer.analyser=null}mixer.input=null;
+ clearInterval(mixer.meterTimer);$('levelSignal').value=0
+}
+function releaseMixer(){
+ clearLesson();
+ if(mixer){
+  const previous=mixer;mixer=null;
+  previous.track.stop();previous.ctx.onstatechange=null;previous.ctx.close().catch(()=>{})
+ }
+ $('soundPanel').hidden=true;$('shareSound').hidden=true;$('resumeMixer').hidden=true;
+ $('lessonControls').hidden=true;changingScreen=false;$('share').disabled=false;
+}
+function buildMixer(){
+ if(!host)return;
+ let ctx;
+ try{
+  ctx=new AudioContext();
+  const dest=ctx.createMediaStreamDestination(),voice=ctx.createGain(),lesson=ctx.createGain();
+  const limiter=ctx.createDynamicsCompressor();
+  limiter.threshold.value=-6;limiter.knee.value=4;limiter.ratio.value=12;
+  const micSource=ctx.createMediaStreamSource(media);
+  micSource.connect(voice);voice.connect(limiter);lesson.connect(limiter);limiter.connect(dest);
+  mixer={ctx,dest,track:dest.stream.getAudioTracks()[0],micSource,voice,lesson};
+  volume('voice');volume('lesson');
+  ctx.onstatechange=()=>{if(ctx===mixer?.ctx)$('resumeMixer').hidden=ctx.state==='running'};
+  ctx.onstatechange();ctx.resume().catch(()=>{});
+ }catch{if(ctx)ctx.close().catch(()=>{});mixer=null}
+ $('soundPanel').hidden=false;$('voiceControls').hidden=!mixer;
+ $('shareSound').hidden=!mixer||!navigator.mediaDevices.getDisplayMedia;
+ $('shareSound').disabled=false;
+ audioNotice(!navigator.mediaDevices.getDisplayMedia?'Berbagi layar tidak tersedia di browser ini. Gunakan Chrome di laptop.':!mixer?'Pencampur audio tidak tersedia. Anda tetap bisa berbagi layar tanpa suara materi.':'Untuk Choukai, pilih tab materi dan centang Bagikan audio tab. Hindari audio seluruh sistem karena notifikasi dan suara peserta bisa ikut terdengar.')
+}
+$('resumeMixer').onclick=()=>mixer?.ctx.resume().catch(()=>audioNotice('Ketuk kembali untuk mengaktifkan suara.'));
+function linkLesson(stream){
+ const audio=stream.getAudioTracks().find(t=>t.readyState==='live');
+ if(!audio||!mixer){audioNotice('Layar dibagikan tanpa audio materi. Hentikan berbagi lalu pilih tab materi dan centang Bagikan audio tab.');return}
+ const ctx=mixer.ctx;
+ try{
+  const src=ctx.createMediaStreamSource(new MediaStream([audio]));
+  src.connect(mixer.lesson);mixer.input=src;
+  const analyser=ctx.createAnalyser();analyser.fftSize=512;mixer.lesson.connect(analyser);
+  const data=new Float32Array(analyser.fftSize);
+  mixer.analyser=analyser;
+  mixer.meterTimer=setInterval(()=>{
+   analyser.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;
+   $('levelSignal').value=Math.min(1,Math.sqrt(sum/data.length)*4)
+  },160);
+  audio.onended=()=>{if(share===stream){clearLesson();$('lessonControls').hidden=true;audioNotice('Audio materi berhenti. Layar tetap dibagikan.')}};
+  audio.onmute=()=>{if(share===stream)audioNotice('Sumber audio materi sedang dibisukan oleh browser.')};
+  audio.onunmute=()=>{if(share===stream)audioNotice('Layar dan audio materi aktif.')};
+  $('lessonControls').hidden=false;
+  audioNotice('Layar dan audio materi aktif. Tombol mikrofon hanya mengatur suara Anda.')
+ }catch{clearLesson();audioNotice('Layar aktif, tetapi suara materi gagal terhubung. Pilih ulang tab dengan audio.')}
+}
+function detachScreen(){
+ const old=share;share=null;clearLesson();
+ old?.getTracks().forEach(t=>t.stop());
+ $('lessonControls').hidden=true;
+}
+async function updateScreen(run){
+ const src=outgoing(),video=src.getVideoTracks()[0];
+ tile(myId,'Anda',src,true);paint();
+ $('share').textContent=share?'Hentikan berbagi':'Bagikan layar';
+ $('shareSound').hidden=!!share||!mixer||!navigator.mediaDevices.getDisplayMedia;
+ const result=await Promise.allSettled([...calls.values()].map(async c=>{
+  const sender=c.peerConnection?.getSenders().find(s=>s.track?.kind==='video');
+  if(!sender)throw Error('Sambungan belum siap');
+  await sender.replaceTrack(video)
+ }));
+ if(run===epoch&&result.some(r=>r.status==='rejected'))notice('Sebagian video belum berganti. Minta peserta yang terdampak menyambungkan ulang video.')
+}
+async function stopScreen(){
+ if(!share)return;
+ const run=epoch;detachScreen();audioNotice('Berbagi selesai. Kamera kembali mengikuti pengaturan Anda.');
+ if(media)await updateScreen(run)
+}
+async function present(withAudio){
+ if(!host||!media||changingScreen)return;
+ const run=epoch;
+ changingScreen=true;$('share').disabled=$('shareSound').disabled=true;
+ try{
+  if(share){await stopScreen();return}
+  if(withAudio&&!mixer){audioNotice('Audio materi tidak tersedia di browser ini.');return}
+  mixer?.ctx.resume().catch(()=>{});
+  const capture=await navigator.mediaDevices.getDisplayMedia({
+   video:{displaySurface:'browser',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:15}},
+   audio:withAudio,systemAudio:withAudio?'include':'exclude',selfBrowserSurface:'exclude'
+  });
+  const track=capture.getVideoTracks()[0];
+  if(run!==epoch||!track||track.readyState!=='live'){capture.getTracks().forEach(t=>t.stop());return}
+  share=capture;
+  track.onended=()=>{if(share===capture)stopScreen()};
+  if(withAudio)linkLesson(capture);
+  else{capture.getAudioTracks().forEach(t=>t.stop());audioNotice('Layar aktif tanpa audio materi. Mikrofon tetap bisa digunakan.')}
+  await updateScreen(run)
+ }catch(e){
+  if(run===epoch){
+   if(share)await stopScreen();
+   audioNotice(e.name==='NotAllowedError'?'Berbagi dibatalkan atau izin tidak diberikan.':'Berbagi gagal. Coba gunakan tab materi di Chrome desktop.')
+  }
+ }finally{if(run===epoch){changingScreen=false;$('share').disabled=$('shareSound').disabled=false}}
+}
+$('share').onclick=()=>present(false);
+$('shareSound').onclick=()=>present(true);
+
 function bind(call){
  const id=call.peer;calls.set(id,call);
  call.on('stream',s=>{if(calls.get(id)!==call)return;if(id===hostId)videoStatus(true);tile(id,members.get(id)?.name||'Peserta',s);paint();notice('Terhubung · Ketuk video untuk memperbesar.')});
@@ -276,7 +401,7 @@ function shutdown(msg){
  videoStatus(false);endMeter();
  stop();
  epoch++;const p=peer;peer=null;hub=null;links.clear();channels.clear();members.clear();calls.clear();p?.destroy();
- share?.getTracks().forEach(t=>t.stop());share=null;media?.getTracks().forEach(t=>t.stop());media=null;
+ detachScreen();releaseMixer();media?.getTracks().forEach(t=>t.stop());media=null;
  gallery.replaceChildren();tiles.clear();$('count').textContent='';$('controls').hidden=$('listen').hidden=true;$('joinVideo').hidden=false;$('joinVideo').disabled=done;
  $('share').textContent='Bagikan layar';$('hand').textContent='Angkat tangan';$('joinVideo').textContent='Hubungkan video';raised=false;notice(msg)
 }
@@ -285,27 +410,18 @@ $('joinVideo').onclick=async()=>{
  try{
   const source=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:15,max:20},facingMode:'user'}});
   if(done||run!==epoch){source.getTracks().forEach(t=>t.stop());return}
-  media=source;muted=true;cam=true;media.getAudioTracks()[0].enabled=false;
+  media=source;muted=true;cam=true;media.getAudioTracks()[0].enabled=false;buildMixer();
   $('mic').textContent='Nyalakan mikrofon';$('cam').textContent='Matikan kamera';
   $('joinVideo').hidden=true;$('controls').hidden=false;$('share').hidden=!host||!navigator.mediaDevices.getDisplayMedia;
   if(!sim&&!window.Peer)throw Error('library');
   await connect(run)
  }catch(e){if(run===epoch)shutdown(e.message==='library'?'Layanan video gagal dimuat. Muat ulang halaman.':'Kamera dan mikrofon belum tersedia. Periksa izin dan tutup aplikasi lain yang memakainya.')}
 };
-$('mic').onclick=()=>{muted=!muted;media.getAudioTracks()[0].enabled=!muted;mark(muted?'Mic mati':'Mic aktif');if(muted)endMeter();else startMeter();$('mic').textContent=muted?'Nyalakan mikrofon':'Bisukan mikrofon'};
+$('mic').onclick=()=>{muted=!muted;mixer?.ctx.resume().catch(()=>{});media.getAudioTracks()[0].enabled=!muted;mark(muted?'Mic mati':'Mic aktif');if(muted)endMeter();else startMeter();$('mic').textContent=muted?'Nyalakan mikrofon':'Bisukan mikrofon'};
 $('cam').onclick=()=>{cam=!cam;mark(cam?'Kamera aktif':'Kamera mati');media.getVideoTracks()[0].enabled=cam;$('cam').textContent=cam?'Matikan kamera':'Nyalakan kamera'};
 $('hand').onclick=()=>{raised=!raised;mark(raised?'Angkat tangan':'Turun tangan');$('hand').textContent=raised?'Turunkan tangan':'Angkat tangan';if(members.has(myId))members.get(myId).hand=raised;if(host)sendList();else if(hub?.open)hub.send({hand:raised});paint()};
 $('listen').onclick=()=>{$('listen').hidden=true;tiles.forEach(b=>b.firstChild.play().catch(()=>$('listen').hidden=false))};
 $('hang').onclick=()=>shutdown('Anda keluar dari video. Diskusi masih aktif.');
-$('share').onclick=async()=>{
- const run=epoch;
- try{
- if(share){share.getTracks().forEach(t=>t.stop());share=null}
- else{const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});if(run!==epoch){s.getTracks().forEach(t=>t.stop());return}share=s;s.getVideoTracks()[0].onended=()=>{if(share===s)$('share').click()}}
- const src=outgoing();tile(myId,'Anda',src,true);paint();$('share').textContent=share?'Hentikan berbagi':'Bagikan layar';
- await Promise.all([...calls.values()].map(c=>c.peerConnection.getSenders().find(s=>s.track?.kind==='video')?.replaceTrack(src.getVideoTracks()[0])))
- }catch{notice('Berbagi layar dibatalkan atau tidak tersedia.')}
-};
 setInterval(dial,6000);
 addEventListener('pagehide',()=>shutdown('Video dihentikan.'));
 let access='',historyBusy=false,loadingChoices=false;
