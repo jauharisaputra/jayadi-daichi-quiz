@@ -734,7 +734,7 @@ function page(st, i, n) {
         <div class="sec"><h3><i>A</i>Penilaian Sikap</h3>
           <table class="t"><tr><th>Kriteria</th><th>Nilai (0–100)</th></tr>
           ${row('Kehadiran', 'Persentase kehadiran di kelas', st.hadir)}
-          ${row('Keaktifan', (st.poin29 || st.poin30) ? 'Tanya jawab · ' + [29,30].filter(b=>st['poin'+b]).map(b=>'Bab '+b+' (+'+Number(st['poin'+b])+')').join(' · ') + (st.aktif == null ? ' (menunggu nilai dasar)' : ' · maks. 100') : 'Bertanya, menjawab, dan berinteraksi', st.aktif)}</table></div>
+          ${row('Keaktifan', (st.meetCount ? 'Meet · '+Number(st.meetCount)+' sesi · rata-rata '+fmt(st.meetAvg)+(st.meetBase==null?'':' · dasar '+fmt(st.meetBase)+' (50% masing-masing)')+' · ' : st.meetPending?'Rekap Meet belum terbaca · ':'')+((st.poin29 || st.poin30) ? 'Tanya jawab · ' + [29,30].filter(b=>st['poin'+b]).map(b=>'Bab '+b+' (+'+Number(st['poin'+b])+')').join(' · ') + (st.aktif == null ? ' (menunggu nilai dasar)' : ' · maks. 100') : 'Bertanya, menjawab, dan berinteraksi'), st.aktif)}</table></div>
         <div class="sec"><h3><i>B</i>Penilaian Tugas</h3>
           <table class="t"><tr><th>Kategori</th><th>Nilai (0–100)</th></tr>
           ${row('Keseluruhan Tugas', st.level === 'N4' ? 'Kuis, Fukushuu &amp; Mini Choukai bila sudah dikirim' : 'Kuis bab &amp; Fukushuu', st.tugas)}</table></div>

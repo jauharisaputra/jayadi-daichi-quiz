@@ -4,7 +4,7 @@
 main{max-width:1260px}.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(295px,1fr);gap:16px;margin:16px 0}.stage section{padding:18px}.theater{background:#102743;color:white}.theater small{color:#b3d8e5}.theater button{font-size:14px;padding:10px}.theater h2{margin:0}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px;margin:16px 0}figure{position:relative;margin:0;background:#051626;border-radius:14px;overflow:hidden;cursor:pointer}figure video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;max-height:55vh}figure.big{grid-column:1/-1;order:-1}figcaption{position:absolute;bottom:6px;left:7px;font-size:14px;background:#081d34dc;border-radius:8px;padding:4px 9px;max-width:95%;overflow-wrap:anywhere}#controls{display:flex;flex-wrap:wrap;gap:8px}#connection{margin:14px 0}#note{font-size:14px;margin:12px 0 0}#feed{margin-bottom:12px}#chat{position:sticky;bottom:0;background:white;padding-top:8px}.inroom article{padding:16px 22px}.inroom h1{font-size:25px;margin:0}.inroom header{padding-bottom:10px}.inroom article p{margin-bottom:4px}#people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}@media(max-width:800px){.stage{grid-template-columns:1fr}#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}figure:only-child{grid-column:1/-1}.theater button{font-size:13px}.stage section{padding:14px}}
 </style>
 <main><header><strong>JNLC &nbsp; / &nbsp; Meet</strong><a href="index.html">← Beranda</a></header>
-<article><small>オンライン教室　 •　 UJI COBA</small><h1>N4 Numata</h1><p id="subtitle">Ruang kelas bahasa Jepang · Online</p><div class="row"><b id="clock"></b><span id="mode">Absensi uji terpisah dari rapor</span></div></article>
+<article><small>オンライン教室　 •　 KELAS ONLINE</small><h1>N4 Numata</h1><p id="subtitle">Ruang kelas bahasa Jepang · Online</p><div class="row"><b id="clock"></b><span id="mode">Keaktifan · Rapor N4</span></div></article>
 <p id="status" role="status"></p>
 <div class="grid" id="lobby"><section><h2>Masuk kelas</h2><form id="login">
 <label>Peran<select id="role"><option value="join">Siswa</option><option value="start">Sensei</option></select></label>
@@ -13,17 +13,18 @@ main{max-width:1260px}.stage{display:grid;grid-template-columns:minmax(0,2fr) mi
 <label><span id="credential">Kode akses rapor</span><input type="password" id="code" autocomplete="off"></label>
 <label><input type="checkbox" id="consent"> Saya memahami pencatatan kehadiran, poin dan dokumentasi kelas yang dijelaskan di sini.</label><br>
 <button id="enter">Gabung kelas</button></form><hr><button class="alt" id="demo">Coba simulasi tanpa PIN</button></section>
-<section><h2>Cara mengikuti uji coba</h2><p>1. Sensei memulai sesi. Siswa masuk menggunakan akun N4 Numata.</p><p>2. Tekan <b>Hubungkan video</b> dan izinkan kamera serta mikrofon. Mikrofon awalnya dibisukan. Sensei masuk ke video lebih dulu.</p><p>3. Gunakan <b>Tanya</b> dan <b>Jawab</b> untuk memperoleh poin. Ketuk video untuk memperbesar.</p><hr><small>Kehadiran uji mengukur koneksi halaman. Pesan terlihat oleh kelas. Sensei dapat menyimpan tiga gambar galeri beserta nama dan materi yang dibagikan ke Drive privat. Rekap uji terpisah dari rapor. Video dan audio langsung antarperangkat dapat memperlihatkan IP peserta. PeerJS Cloud dan Google STUN membantu koneksi dengan ID acak dan informasi jaringan. Gunakan jaringan tepercaya.</small></section></div>
+<section><h2>Cara mengikuti kelas</h2><p>1. Sensei memulai sesi. Siswa masuk menggunakan akun N4 Numata.</p><p>2. Tekan <b>Hubungkan video</b> dan izinkan kamera serta mikrofon. Mikrofon awalnya dibisukan. Sensei masuk ke video lebih dulu.</p><p>3. Gunakan <b>Tanya</b> dan <b>Jawab</b> untuk memperoleh poin. Ketuk video untuk memperbesar.</p><hr><small>Durasi mengukur koneksi ke halaman JNLC, termasuk saat video mati. Pesan terlihat oleh kelas. Sensei dapat menyimpan tiga gambar galeri beserta nama dan materi yang dibagikan ke Drive privat. Jam masuk dan keluar, aktivitas serta poin dicatat dalam rekap privat untuk rapor. Deteksi suara berlangsung di perangkat tanpa rekaman. Video dan audio langsung antarperangkat dapat memperlihatkan IP peserta. PeerJS Cloud dan Google STUN membantu koneksi dengan ID acak dan informasi jaringan. Gunakan jaringan tepercaya.</small></section></div>
 <div id="room" hidden><div class="stage"><section class="theater"><div class="row"><h2>Ruang video</h2><span id="count"></span><button id="leave" class="red">Keluar</button></div>
 <p id="connection" role="status">Kamera dan suara belum aktif. Sensei perlu menghubungkan video lebih dulu.</p>
 <div id="gallery"></div><button id="joinVideo">Hubungkan video</button><button id="listen" hidden>Putar suara</button>
 <div id="controls" hidden><button id="mic">Nyalakan mikrofon</button><button id="cam">Matikan kamera</button><button id="hand" class="alt">Angkat tangan</button><button class="alt" id="share">Bagikan layar</button><button id="hang" class="red">Keluar video</button></div>
-<p id="note"></p><small>Jika jaringan menghalangi video langsung, seluruh kelas dapat beralih ke <a style="color:#9cefdc" id="video" target="_blank" rel="noopener noreferrer">Jitsi di tab terpisah ↗</a>. Tutup video JNLC dahulu. Jitsi memproses media dan chat di sana.</small></section>
+<div id="participate" hidden style="margin-top:14px"><label>Tujuan bicara · pilih sebelum berbicara<select id="purpose"><option value="Suara">Bicara biasa · tanpa poin</option><option>Tanya lisan</option><option>Jawab lisan</option></select></label>
+<button id="permit" class="alt">Minta izin</button> <span id="activityStatus" role="status"></span><small>Untuk poin lisan, sambungkan video, pilih tujuan, nyalakan mikrofon dan bicara. Pilih lagi untuk giliran berikutnya. Jeda 15 detik.</small></div><div id="permissionNotice" aria-live="polite"></div><p id="note"></p><small>Jika jaringan menghalangi video langsung, seluruh kelas dapat beralih ke <a style="color:#9cefdc" id="video" target="_blank" rel="noopener noreferrer">Jitsi di tab terpisah ↗</a>. Tutup video JNLC dahulu. Jitsi memproses media dan chat di sana.</small></section>
 <section><h2>Chat kelas</h2><div id="feed" aria-live="polite"></div>
 <form id="chat"><select id="kind" aria-label="Jenis pesan"><option>Chat</option><option value="Tanya">質問 · Tanya</option><option value="Jawab">答え · Jawab</option></select><input id="body" maxlength="240" placeholder="Tulis pesan…" aria-label="Pesan" required><button>Kirim</button></form><small>Pesan diperbarui berkala.</small></section></div>
-<section><h2>Kehadiran & keaktifan</h2><div id="people"></div><small>+5 per pertanyaan atau jawaban berbeda, minimal 3 huruf atau angka. Maksimal 100 poin per sesi. Perlu tinjauan sensei.</small><a id="book" hidden target="_blank" rel="noopener">Rekap privat ↗</a></section>
+<section><h2>Kehadiran & keaktifan</h2><div id="people"></div><small>Durasi terhubung dibanding jadwal memberi hingga 50 poin. Tanya dan jawab tertulis atau lisan +10 per giliran. Chat unik +2 (maks. 10), angkat tangan +2 (jeda 30 detik, maks. 6), izin +2 sekali. Pesan minimal dua huruf atau angka, tanpa duplikasi. Nilai maksimal 100 per sesi. Rata-rata sesi dan nilai dasar masing-masing berbobot 50% bila keduanya tersedia, kemudian ditambah bonus bahan ajar.</small><a id="book" hidden target="_blank" rel="noopener">Rekap privat ↗</a></section>
 <section id="proof" hidden><h2>Bukti kelas</h2><p>Setelah peserta diberi tahu, aktifkan dokumentasi otomatis galeri JNLC untuk menit pertama, pertengahan, dan lima menit sebelum sesi selesai. Materi yang dibagikan ikut terlihat.</p><button id="arm">Aktifkan dokumentasi</button> <button id="stop" hidden class="red">Hentikan</button><p id="timer"></p><div id="shots" class="grid"></div></section></div>
-<footer>JNLC Meet · N4 Numata · Pilot 01</footer></main><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" defer></script><script>
+<footer>JNLC Meet · N4 Numata · Keaktifan per sesi</footer></main><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" defer></script><script>
 const API='https://script.google.com/macros/s/AKfycbw_pyO5qVz5m_eLzUlFmYkRJ0Ajjl5syxqyriHxNphxeOcmqp5bCPyJVDTje0wk_Rm6/exec', $=id=>document.getElementById(id),val=id=>$(id).value.trim(),say=t=>$('status').textContent=t;
 let state,sim=false,host=false,interval,queue=[],armed=false,busy=false,done=false;
 const time=t=>new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour12:false})+' WIB';
@@ -36,12 +37,13 @@ async function request(action,data={}){
 function render(){
  $('subtitle').textContent=state.branch+' · '+state.hours+' WIB · '+state.sensei;
  $('people').replaceChildren();for(let u of state.people){
- let p=document.createElement('p'),s=document.createElement('small');p.textContent=(u.online?'🟢 ':'⚪ ')+u.name+' · '+(u.q+u.b)*5+' poin';
- s.textContent=Math.floor(u.d/60000)+' menit · '+u.q+' pertanyaan · '+u.b+' jawaban';p.append(s);$('people').append(p)}
+ let p=document.createElement('p'),s=document.createElement('small');p.textContent=(u.online?'🟢 ':'⚪ ')+u.name+' · '+(sim?simScore(u):(u.score??0))+' / 100';
+ s.textContent=Math.floor(u.d/60000)+' menit · '+u.q+' tanya · '+u.b+' jawab · '+(u.mq||0)+' tanya lisan · '+(u.mb||0)+' jawab lisan · '+(u.c||0)+' chat · '+(u.h||0)+' angkat tangan · '+(u.i||0)+' izin'+(u.first?' · Masuk '+time(u.first):'')+(!u.online&&u.akhir?' · Terakhir '+time(u.akhir):'');p.append(s);$('people').append(p)}
  let f=$('feed'),latest=state.chat.at(-1)?.at;if(f.dataset.last===String(latest))return;f.dataset.last=latest;f.replaceChildren();if(!latest)f.textContent='Belum ada pesan.';
  for(let m of state.chat){let p=document.createElement('p'),s=document.createElement('small');s.textContent=m.name+' · '+m.kind+' · '+time(m.at);p.append(s,m.body);f.append(p)}f.scrollTop=f.scrollHeight
 }
 function openRoom(){
+ $('participate').hidden=host&&!sim;
  document.body.classList.add('inroom');
  $('lobby').hidden=true;$('room').hidden=false;$('proof').hidden=!host;
  $('video').href='https://meet.jit.si/'+state.room;$('leave').textContent=host?'Akhiri sesi':'Keluar';
@@ -52,10 +54,100 @@ function openRoom(){
 }
 $('login').onsubmit=async e=>{e.preventDefault();host=val('role')==='start';if(!$('consent').checked||!val('code')||(!host&&!val('nis')))return say('Lengkapi data dan persetujuan terlebih dahulu.');if(host&&(!val('begin')||val('finish')<=val('begin')))return say('Periksa jadwal kelas.');$('enter').disabled=$('demo').disabled=true;say('Memeriksa akun JNLC…');try{state=await request(val('role'),{nis:host?'':val('nis'),code:val('code'),hours:val('begin')+'–'+val('finish')});say('');openRoom()}catch(err){say(err.message)}finally{$('code').value='';$('enter').disabled=$('demo').disabled=false}};
 $('demo').onclick=()=>{sim=host=true;say('');$('code').value='';$('mode').textContent='Simulasi · tanpa sinkronisasi';state={at:Date.now(),room:'JNLCdemo'+crypto.randomUUID().replaceAll('-',''),hours:'19:00–20:30',branch:'Online',sensei:'Sensei Demo',people:[{name:'Siswa A',online:true,q:0,b:0,d:0}],chat:[]};openRoom()};
-async function sync(action,data){if(busy||done){if(action!=='pulse')say('Sinkronisasi berlangsung. Coba sebentar lagi.');return}busy=true;
- try{state=await request(action,data);if(action==='send'){$('body').value='';if(host)notifyChat();else if(hub?.open)hub.send({refresh:true})}render();say('')}catch(e){say(e.message);if(/Sesi berakhir|Belum ada sesi/.test(e.message))closeRoom()}finally{busy=false}}
+const pending=[];
+let eventTimer,videoLive=false,voiceCtx,voiceTimer,lastSpeak=0,excused=false,leaving=false;
+function eventText(t){$('activityStatus').textContent=t}
+function mark(k){
+ if(done||!state||(host&&!sim))return;
+ const uid=crypto.randomUUID();
+ if(sim){
+  const u=state.people[0],field={'Angkat tangan':'h','Izin':'i','Tanya lisan':'mq','Jawab lisan':'mb'}[k];
+  if(field&&(field!=='h'||Date.now()-(u.handAt||0)>=30000)){
+   u[field]=(u[field]||0)+1;if(field==='h')u.handAt=Date.now()
+  }
+  eventText('Simulasi · '+k);render();return
+ }
+ pending.push({uid,k});eventText('Menunggu sinkronisasi · '+k);scheduleEvents()
+}
+function scheduleEvents(){
+ if(eventTimer||!pending.length||leaving||done)return;
+ eventTimer=setTimeout(()=>{eventTimer=null;if(!busy)sync('events');else scheduleEvents()},800)
+}
+function simScore(u){
+ return Math.min(100,Math.round(50*Math.min(1,u.d/5400000))+10*(u.q+u.b+(u.mq||0)+(u.mb||0))+2*(Math.min(5,u.c||0)+Math.min(3,u.h||0)+Math.min(1,u.i||0)))
+}
+function videoStatus(on){
+ if(videoLive===on)return;
+ videoLive=on;mark(on?'Video masuk':'Video keluar');
+ if(on&&!muted)mark('Mic aktif')
+}
+function endMeter(){
+ clearInterval(voiceTimer);voiceCtx?.close().catch(()=>{});voiceCtx=null
+}
+function startMeter(){
+ if(host&&!sim)return;
+ endMeter();
+ try{
+ const ctx=voiceCtx=new AudioContext(),meter=ctx.createAnalyser(),sample=new Float32Array(1024);
+ ctx.createMediaStreamSource(media).connect(meter);meter.fftSize=1024;
+ let n=0,quiet=0,spoken=false;
+ voiceTimer=setInterval(()=>{
+  if(!videoLive||muted||done)return;
+  meter.getFloatTimeDomainData(sample);
+  const energy=Math.sqrt(sample.reduce((a,b)=>a+b*b,0)/sample.length);
+  if(energy>0.022){n++;quiet=0}else{quiet++;if(quiet>=8){n=0;spoken=false}}
+  if(n<7||spoken)return;
+  spoken=true;
+  if(Date.now()-lastSpeak<15000){eventText('Jeda poin lisan 15 detik.');return}
+  lastSpeak=Date.now();mark(val('purpose'));$('purpose').value='Suara'
+ },100);
+ ctx.resume().catch(()=>eventText('Pendeteksi suara belum aktif. Coba nyalakan ulang mikrofon.'))
+ }catch{eventText('Deteksi suara tidak tersedia. Gunakan Tanya atau Jawab di chat.')}
+}
+$('purpose').onchange=()=>{if(!muted&&media)startMeter()};
+$('permit').onclick=()=>{
+ excused=!excused;mark(excused?'Izin':'Kembali');$('permit').textContent=excused?'Saya kembali':'Minta izin';
+ if(hub?.open)hub.send({permit:excused})
+};
+async function sync(action,data={}){
+ if(busy||done||leaving){if(action==='send')say('Sedang menyimpan. Kirim kembali sesaat lagi.');return}
+ busy=true;const batch=action==='send'?[]:pending.slice(0,30);
+ try{
+ const result=await request(action,{...data,events:batch});
+ if(done)return;
+ state=result;
+ if(batch.length){pending.splice(0,batch.length);eventText('Tercatat · '+batch.at(-1).k+' · '+time(Date.now()))}
+ if(action==='send'){$('body').value='';if(host)notifyChat();else if(hub?.open)hub.send({refresh:true})}
+ render();say('')
+ }catch(e){say(e.message);if(/Sesi berakhir|Belum ada sesi/.test(e.message))closeRoom()}
+ finally{busy=false;scheduleEvents()}
+}
+async function finishSession(){
+ if(done)return location.reload();
+ if(leaving)return;
+ if(!sim&&host&&!confirm('Akhiri kelas dan masukkan nilai sesi ini ke Keaktifan Rapor N4 Numata? Pastikan interaksi terakhir sudah tersimpan.'))return;
+ leaving=true;$('leave').disabled=true;
+ try{
+ while(busy)await new Promise(r=>setTimeout(r,100));
+ if(done)return;
+ if(videoLive)videoStatus(false);
+ let result={};
+ if(!sim){
+ while(pending.length>30){await request('events',{events:pending.slice(0,30)});pending.splice(0,30)}
+ result=await request(host?'end':'leave',{events:pending.slice()})
+ }
+ closeRoom();
+ if(host&&!sim)$('note').textContent='Sesi selesai · '+result.count+' siswa masuk rekap Keaktifan. Buka ulang rapor untuk melihat nilai.'
+ }catch(e){say(e.message);if(/Sesi berakhir|Belum ada sesi/.test(e.message))closeRoom()}
+ finally{leaving=false;$('leave').disabled=false;scheduleEvents()}
+}
+addEventListener('pagehide',()=>{
+ if(!host&&!sim&&state?.token&&!done&&!leaving){
+ navigator.sendBeacon(API,JSON.stringify({action:'leave',token:state.token,events:pending.slice(0,30)}))
+ }
+});
 const seen=new Set();
-$('chat').onsubmit=e=>{e.preventDefault();let body=val('body'),kind=val('kind');if(!body)return;if(!sim)return sync('send',{kind,body});let k=body.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').slice(0,28);if(kind!=='Chat'&&k.length>=3&&!seen.has(k)&&seen.size<20){seen.add(k);state.people[0][kind==='Tanya'?'q':'b']++}state.chat.push({body,kind,name:'Siswa A',at:Date.now()});$('body').value='';render()};
+$('chat').onsubmit=e=>{e.preventDefault();let body=val('body'),kind=val('kind');if(!body)return;if(!sim)return sync('send',{kind,body});let k=body.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').slice(0,80);if(k.length>=2&&!seen.has(k)&&seen.size<100){seen.add(k);let u=state.people[0],field=kind==='Chat'?'c':kind==='Tanya'?'q':'b';u[field]=(u[field]||0)+1}state.chat.push({body,kind,name:'Siswa A',at:Date.now()});$('body').value='';render()};
 function stop(){armed=false;$('stop').hidden=true;$('arm').hidden=false}
 $('stop').onclick=stop;
 $('arm').onclick=()=>{if(!queue.length||!media){say('Hubungkan video terlebih dahulu dan periksa jadwal.');return}say('');armed=true;$('arm').hidden=true;$('stop').hidden=false};
@@ -64,12 +156,12 @@ async function photo(){
  let active=[...tiles.values()].filter(b=>b.firstChild.readyState>=2&&b.firstChild.videoWidth);if(!active.length){say('Bukti gagal karena video belum tersedia.');return}
  let cols=Math.ceil(Math.sqrt(active.length)),w=1280/cols,h=720/Math.ceil(active.length/cols);
  active.forEach((b,i)=>{let v=b.firstChild,x=i%cols*w,y=Math.floor(i/cols)*h,k=Math.min(w/v.videoWidth,h/v.videoHeight),a=v.videoWidth*k,d=v.videoHeight*k;g.drawImage(v,x+(w-a)/2,y+(h-d)/2,a,d);g.fillStyle='#00172ac9';g.fillRect(x,y+h-32,w,32);g.fillStyle='white';g.font='18px sans-serif';g.fillText(b.lastChild.textContent,x+8,y+h-9,w-16)});
- g.fillStyle='#fff';g.font='bold 26px sans-serif';let now=Date.now();g.fillText('JNLC MEET  /  UJI  •  '+state.branch+'  /  N4 Numata  •  '+state.sensei,30,764,1220);g.font='22px sans-serif';g.fillText(new Date(now).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})+'  •  '+time(now)+'  |  Jadwal '+state.hours+' WIB  |  Mulai sesi '+time(state.at),30,810,1220);
+ g.fillStyle='#fff';g.font='bold 26px sans-serif';let now=Date.now();g.fillText('JNLC MEET  /  NUMATA  •  '+state.branch+'  /  N4 Numata  •  '+state.sensei,30,764,1220);g.font='22px sans-serif';g.fillText(new Date(now).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})+'  •  '+time(now)+'  |  Jadwal '+state.hours+' WIB  |  Mulai sesi '+time(state.at),30,810,1220);
  let url=c.toDataURL('image/jpeg',.76),a=document.createElement('a'),img=new Image();img.src=a.href=url;a.download='Numata-'+now+'.jpg';a.append(img,'Unduh bukti');$('shots').append(a);if(!sim)try{await request('photo',{image:url.split(',')[1]});a.append(' · Tersimpan di Drive')}catch{a.append(' · Gagal unggah, simpan lokal')}
 }
 setInterval(()=>{$('clock').textContent=time(Date.now());if(!state||done)return;if(sim&&state.people.length){state.people[0].d=Date.now()-state.at;render()}if(!host)return;let left=Math.ceil((queue[0]-Date.now())/1000);$('timer').textContent=!queue.length?'Jadwal dokumentasi selesai.':!armed?'Belum aktif. Aktifkan dokumentasi setelah video tersambung.':'Pengambilan berikutnya dalam '+Math.max(left,0)+' detik.';if(armed&&left<=0&&tiles.size){while(queue.length&&queue[0]<=Date.now())queue.shift();photo();if(!queue.length){stop();$('arm').hidden=true}}},1000);
-function closeRoom(){done=true;$('joinVideo').disabled=true;shutdown("Sesi selesai.");stop();clearInterval(interval);$('arm').hidden=true;$('chat').hidden=$('video').hidden=true;$('leave').textContent='Kembali';$('note').textContent='Sesi JNLC selesai. Terima kasih.'}
-$('leave').onclick=async()=>{if(done)return location.reload();if(!sim&&host&&!confirm('Akhiri sesi JNLC untuk seluruh kelas?'))return;try{if(!sim)await request(host?'end':'leave');closeRoom()}catch(e){say(e.message)}};
+function closeRoom(){done=true;$('participate').hidden=true;$('joinVideo').disabled=true;shutdown("Sesi selesai.");stop();clearInterval(interval);$('arm').hidden=true;$('chat').hidden=$('video').hidden=true;$('leave').textContent='Kembali';$('note').textContent='Sesi JNLC selesai. Terima kasih.'}
+$('leave').onclick=finishSession;
 const gallery=$('gallery'),notice=t=>$('connection').textContent=t;
 let peer,media,share,hub,myId,hostId,secret,epoch=0,muted=true,cam=true,raised=false;
 const calls=new Map(),channels=new Map(),members=new Map(),tiles=new Map();
@@ -86,7 +178,7 @@ function tile(id,name,source,self=false){
 }
 function discard(id){let c=calls.get(id);calls.delete(id);c?.close();tiles.get(id)?.remove();tiles.delete(id)}
 function paint(){
- for(const [id,m] of members)if(tiles.has(id))tile(id,(m.hand?'✋ ':'')+(id===hostId?'Sensei · ':'')+m.name+(id===myId?' (Anda)':''));
+ for(const [id,m] of members)if(tiles.has(id))tile(id,(m.permit?'Izin · ':'')+(m.hand?'✋ ':'')+(id===hostId?'Sensei · ':'')+m.name+(id===myId?' (Anda)':''));
  $('count').textContent=tiles.size+' video';
 }
 let refreshTimer;
@@ -109,8 +201,8 @@ async function signature(id){
 function outgoing(){return share?new MediaStream([...media.getAudioTracks(),...share.getVideoTracks()]):media}
 function bind(call){
  const id=call.peer;calls.set(id,call);
- call.on('stream',s=>{if(calls.get(id)!==call)return;tile(id,members.get(id)?.name||'Peserta',s);paint();notice('Terhubung · Ketuk video untuk memperbesar.')});
- const lost=()=>{if(calls.get(id)===call){discard(id);paint();notice('Video peserta terputus. Mencoba menyambungkan ulang…')}};
+ call.on('stream',s=>{if(calls.get(id)!==call)return;if(id===hostId)videoStatus(true);tile(id,members.get(id)?.name||'Peserta',s);paint();notice('Terhubung · Ketuk video untuk memperbesar.')});
+ const lost=()=>{if(calls.get(id)===call){if(id===hostId)videoStatus(false);discard(id);paint();notice('Video peserta terputus. Mencoba menyambungkan ulang…')}};
  call.on('close',lost);call.on('error',lost);
  const pc=call.peerConnection;
  pc?.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed')lost()});
@@ -131,7 +223,7 @@ async function connect(run){
  myId=host?hostId:'student'+crypto.randomUUID().replaceAll('-','');
  const me={id:myId,name:String(host?state.sensei:state.name).slice(0,60),hand:false};
  members.set(myId,me);tile(myId,me.name,media,true);paint();
- if(sim){notice('Pratinjau pribadi · Video tidak dikirim.');return}
+ if(sim){videoStatus(true);notice('Pratinjau pribadi · Video tidak dikirim.');return}
  const proof=await signature(myId);
  if(run!==epoch)return;
  const p=peer=new Peer(myId,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}});
@@ -161,6 +253,7 @@ async function connect(run){
     channels.set(id,c);members.set(id,{id,name:String(m.name).slice(0,60),hand:false})
    }
    if(channels.get(id)!==c)return;
+   if(typeof m.permit==='boolean'){members.get(id).permit=m.permit;$('permissionNotice').textContent=members.get(id).name+(m.permit?' meminta izin.':' sudah kembali.');sendList();return}
    if(m.refresh){notifyChat(id);requestChat();return}members.get(id).hand=!!m.hand;sendList()
   });
   c.on('close',()=>{if(channels.get(id)===c){channels.delete(id);members.delete(id);discard(id);sendList()}});
@@ -178,6 +271,7 @@ async function connect(run){
  p.on('disconnected',()=>{if(run===epoch&&!p.destroyed){notice('Layanan koneksi terputus. Mencoba lagi…');setTimeout(()=>{if(run===epoch&&p.disconnected&&!p.destroyed)p.reconnect()},3000)}});
 }
 function shutdown(msg){
+ videoStatus(false);endMeter();
  stop();
  epoch++;const p=peer;peer=null;hub=null;channels.clear();members.clear();calls.clear();p?.destroy();
  share?.getTracks().forEach(t=>t.stop());share=null;media?.getTracks().forEach(t=>t.stop());media=null;
@@ -196,9 +290,9 @@ $('joinVideo').onclick=async()=>{
   await connect(run)
  }catch(e){if(run===epoch)shutdown(e.message==='library'?'Layanan video gagal dimuat. Muat ulang halaman.':'Kamera dan mikrofon belum tersedia. Periksa izin dan tutup aplikasi lain yang memakainya.')}
 };
-$('mic').onclick=()=>{muted=!muted;media.getAudioTracks()[0].enabled=!muted;$('mic').textContent=muted?'Nyalakan mikrofon':'Bisukan mikrofon'};
-$('cam').onclick=()=>{cam=!cam;media.getVideoTracks()[0].enabled=cam;$('cam').textContent=cam?'Matikan kamera':'Nyalakan kamera'};
-$('hand').onclick=()=>{raised=!raised;$('hand').textContent=raised?'Turunkan tangan':'Angkat tangan';if(members.has(myId))members.get(myId).hand=raised;if(host)sendList();else if(hub?.open)hub.send({hand:raised});paint()};
+$('mic').onclick=()=>{muted=!muted;media.getAudioTracks()[0].enabled=!muted;mark(muted?'Mic mati':'Mic aktif');if(muted)endMeter();else startMeter();$('mic').textContent=muted?'Nyalakan mikrofon':'Bisukan mikrofon'};
+$('cam').onclick=()=>{cam=!cam;mark(cam?'Kamera aktif':'Kamera mati');media.getVideoTracks()[0].enabled=cam;$('cam').textContent=cam?'Matikan kamera':'Nyalakan kamera'};
+$('hand').onclick=()=>{raised=!raised;mark(raised?'Angkat tangan':'Turun tangan');$('hand').textContent=raised?'Turunkan tangan':'Angkat tangan';if(members.has(myId))members.get(myId).hand=raised;if(host)sendList();else if(hub?.open)hub.send({hand:raised});paint()};
 $('listen').onclick=()=>{$('listen').hidden=true;tiles.forEach(b=>b.firstChild.play().catch(()=>$('listen').hidden=false))};
 $('hang').onclick=()=>shutdown('Anda keluar dari video. Diskusi masih aktif.');
 $('share').onclick=async()=>{
