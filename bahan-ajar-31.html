@@ -63,7 +63,7 @@ body:not(.noFuri) .word b{font-size:1.62em}
 .readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
 @media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
 @media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
-</style>
+.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere}</style>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
 <footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
@@ -531,6 +531,7 @@ const yomi = {
  "大": "おお",
  "暗": "くら"
 };
+Object.assign(yomi,{"近":"ちか","重":"おも","便利":"べんり","歌":"うた","歩":"ある","昨日":"きのう","車":"くるま","夜":"よる","寝":"ね","休":"やす","今回":"こんかい","朝":"あさ","起":"お","雨":"あめ","試合":"しあい","会":"あ","帰":"かえ","授業":"じゅぎょう","土曜日":"どようび","名前":"なまえ","毎週":"まいしゅう","月曜日":"げつようび","九時":"くじ","待":"ま","話":"はな","写真":"しゃしん","撮":"と","電話":"でんわ","庭":"にわ","探":"さが","家族":"かぞく","木":"き","猫":"ねこ","所":"ところ","髪":"かみ","姉":"あね","鳥":"とり","声":"こえ","聞":"き","目":"め","白":"しろ","川":"かわ","先生":"せんせい","背":"せ","今日":"きょう","荷物":"にもつ","茶":"ちゃ","店":"みせ","決":"き","住":"す","習":"なら","英語":"えいご","四月":"しがつ","教":"おし","試験":"しけん","合格":"ごうかく","遅":"おく","寝坊":"ねぼう","忘":"わす","眼鏡":"めがね","走":"はし","練習":"れんしゅう","毎朝":"まいあさ","客":"きゃく","用意":"ようい","父":"ちち","学生":"がくせい","将来":"しょうらい","妹":"いもうと","予約":"よやく","野菜":"やさい","見":"み","新":"あたら","言葉":"ことば","調":"しら","電気":"でんき","残":"のこ","地図":"ちず","持":"も","疲":"つか","熱":"あつ","履":"は","学校":"がっこう","字":"じ","短":"みじか"});
 const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
 function annotateLesson(html){
  return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
@@ -718,15 +719,178 @@ const extras=[
 function practice(title,lines){
  add(title,`<small>第31課　/　Latihan lisan</small><h2>${title}</h2>Ucapkan kalimatnya, lalu buka penjelasannya.${lines.map(([q,r])=>'<details class="question"><summary class="jp" lang="ja">'+q+'</summary><div class="answer">'+r+'</div></details>').join('')}`);
 }
+const deep=[
+ [
+  "Apa yang disiapkan lebih dulu?",
+  "Tentukan kegiatan utama, lalu pilih pekerjaan yang perlu selesai sebelumnya. Ubah kata kerja persiapan ke bentuk て atau で dan tambahkan おきます.",
+  "旅行の前に、ホテルを予約しておきます。",
+  "Saya akan memesan hotel sebelum perjalanan.",
+  "明日の授業のために、本を読んでおきました。",
+  "Saya sudah membaca buku sebagai persiapan kelas besok.",
+  "",
+  "",
+  "nyatakan persiapan dengan おきます",
+  "買う:買っておきます 読む:読んでおきます 書く:書いておきます 見る:見ておきます 予約する:予約しておきます 聞く:聞いておきます",
+  "明日の会議の前に、資料を（　）おきます。",
+  "読み/読んだ/読んで",
+  "2",
+  "読む berakhiran む sehingga bentuk penghubungnya 読んで. Tambahkan おきます sesudahnya.",
+  "チケットを買いますおきます。",
+  "チケットを買っておきます。",
+  "旅行の前に何をしておきますか。",
+  "ホテルを予約しておきます。",
+  "Tanyakan persiapan sebelum tamu tiba.",
+  "部屋を掃除しておきます。",
+  "Sebutkan persiapan untuk pelajaran besok.",
+  "新しい言葉を調べておきます。",
+  "買う berubah menjadi 買って. Bagian おきます sudah menyatakan kesopanan.",
+  "Kamu akan memasak malam ini. Tawarkan diri membeli sayur lebih dulu.",
+  "先に野菜を買っておきましょうか。",
+  "ましょうか membuat persiapan itu menjadi tawaran bantuan."
+ ],
+ [
+  "Keadaan yang ingin dipertahankan",
+  "Cari alasan mengapa keadaan sekarang perlu dipertahankan. Gunakan そのまま jika ingin menekankan agar sesuatu dibiarkan seperti semula.",
+  "まだ使いますから、電気をつけておいてください。",
+  "Masih akan dipakai, jadi tolong biarkan lampunya menyala.",
+  "その本はそこに置いておいてください。",
+  "Biarkan buku itu di sana. 置いて berasal dari kata kerja menaruh, lalu おいて menunjukkan keadaan yang dipertahankan.",
+  "",
+  "",
+  "minta agar keadaan dipertahankan dengan おいてください",
+  "開ける:開けておいてください 閉める:閉めておいてください つける:つけておいてください 消す:消しておいてください 置く:置いておいてください 残す:残しておいてください",
+  "Ruangan masih panas. Biarkan jendelanya terbuka. 窓を（　）。",
+  "開けておいてください/閉めておいてください/開けないでください",
+  "0",
+  "開ける berarti membuka. おいてください meminta agar keadaan terbuka itu dipertahankan.",
+  "電気をつけるおいてください。",
+  "電気をつけておいてください。",
+  "ドアを閉めましょうか。",
+  "いいえ、開けておいてください。",
+  "Pasangan ingin merapikan meja. Katakan bahwa kamu masih memakainya.",
+  "まだ使いますから、そのままにしておいてください。",
+  "Minta teman membiarkan satu benda di tempatnya dan berikan alasan.",
+  "あとで読みますから、本はそこに置いておいてください。",
+  "Gunakan bentuk て sebelum おいてください.",
+  "Teman ingin menghapus tulisan di papan. Minta agar tulisan dibiarkan karena belum selesai disalin.",
+  "まだ書いていますから、そのままにしておいてください。",
+  "そのままにする berarti membiarkan keadaan seperti semula."
+ ],
+ [
+  "Dari tindakan ke hasil",
+  "Mulai dari orang yang sengaja menata benda. Jika yang penting adalah hasil saat ini, jadikan benda itu topik dan gunakan kata kerja transitif yang sama dalam bentuk て.",
+  "先生が地図を貼りました。",
+  "Guru menempelkan peta. Kalimat ini menyebut pelaku dan tindakannya.",
+  "壁に地図が貼ってあります。",
+  "Peta sudah tertempel di dinding. Hasil tindakan itu masih terlihat.",
+  "",
+  "",
+  "ubah tindakan menjadi hasil dengan てあります",
+  "書く:書いてあります 置く:置いてあります 貼る:貼ってあります 並べる:並べてあります 閉める:閉めてあります 飾る:飾ってあります",
+  "Tunjukkan hasil tindakan seseorang. ドアが（　）。",
+  "閉まってあります/閉めてあります/閉めます",
+  "1",
+  "閉める adalah kata kerja transitif. 閉まっています juga menggambarkan pintu tertutup, tanpa menekankan tindakan yang disengaja.",
+  "窓があいてあります。",
+  "窓が開けてあります。",
+  "机の上に何がありますか。",
+  "資料が置いてあります。",
+  "Tanyakan di mana jadwal ditulis.",
+  "ここに書いてあります。",
+  "Deskripsikan satu hasil persiapan yang terlihat di kelas.",
+  "椅子が並べてあります。",
+  "あく menyatakan terbukanya sesuatu. Untuk menekankan tindakan sengaja, gunakan 開ける → 開けて.",
+  "Kamu masuk kelas dan melihat nama kelompok sudah tertulis di papan.",
+  "黒板にグループの名前が書いてあります。",
+  "黒板に menunjukkan lokasi. 名前が menunjukkan hasil yang bisa dilihat."
+ ],
+ [
+  "Di mana batas wajarnya?",
+  "すぎます menunjukkan penilaian bahwa sesuatu melewati batas. Tambahkan akibat agar pendengar mengerti mengapa jumlah atau sifat itu menjadi masalah.",
+  "昨日は食べすぎて、おなかが痛くなりました。",
+  "Kemarin saya makan terlalu banyak sampai sakit perut.",
+  "このかばんは重すぎて、持てません。",
+  "Tas ini terlalu berat sehingga tidak bisa saya bawa.",
+  "",
+  "",
+  "nyatakan bahwa sesuatu berlebihan",
+  "飲みます:飲みすぎます 寝ます:寝すぎます 暑い:暑すぎます 高い:高すぎます 静か:静かすぎます きれい:きれいすぎます",
+  "Sup terlalu panas untuk diminum. このスープは（　）。",
+  "熱いすぎます/熱くすぎます/熱すぎます",
+  "2",
+  "Lepas い terakhir dari 熱い sebelum menambahkan すぎます. Pada きれい, い adalah bagian dari kata sifat な sehingga tetap ada.",
+  "この本は高いすぎます。",
+  "この本は高すぎます。",
+  "どうして買いませんか。",
+  "ちょっと高すぎますから。",
+  "Tanyakan mengapa teman tidak memakai sepatu ini.",
+  "小さすぎて、履けません。",
+  "Ceritakan satu hal yang berlebihan dan akibatnya.",
+  "昨日は寝すぎて、学校に遅れました。",
+  "Hilangkan い pada 高い sebelum menambahkan すぎます.",
+  "Filmnya panjang sekali sehingga kamu lelah. Hubungkan penyebab dan akibat.",
+  "映画が長すぎて、疲れました。",
+  "長い menjadi 長すぎます. Gunakan 長すぎて untuk menyambung akibat."
+ ],
+ [
+  "Mengubah sesuatu dengan sengaja",
+  "Tentukan objek yang diubah dan keadaan akhirnya. Untuk kata sifat い gunakan く, untuk kata sifat な gunakan に. Tambahkan してください untuk meminta bantuan.",
+  "字を大きくしてください。",
+  "Tolong perbesar tulisannya.",
+  "教室を静かにしてください。",
+  "Tolong tenangkan suasana kelas.",
+  "",
+  "",
+  "nyatakan tindakan dengan します",
+  "大きい:大きくします 明るい:明るくします 小さい:小さくします 短い:短くします 静か:静かにします きれい:きれいにします",
+  "Minta ruangan dibuat lebih terang. 部屋をもっと（　）してください。",
+  "明るく/明るい/明るに",
+  "0",
+  "明るい adalah kata sifat い sehingga akhirannya berubah menjadi く. に dipakai setelah kata sifat な.",
+  "部屋をきれいくしました。",
+  "部屋をきれいにしました。",
+  "音が小さいですね。",
+  "じゃあ、少し大きくします。",
+  "Mintalah teman merapikan kamar.",
+  "部屋をきれいにしてください。",
+  "Pilih satu hal yang ingin diubah di ruang kelas. Ucapkan permintaannya.",
+  "字をもう少し大きくしてください。",
+  "きれい adalah kata sifat な sehingga memakai に meskipun berakhir dengan bunyi い.",
+  "Di tempat fotokopi, mintalah ukuran tulisan sedikit diperkecil.",
+  "字を少し小さくしてください。",
+  "少し membatasi besarnya perubahan. 字を menandai apa yang diubah."
+ ]
+];
+function checkChoice(btn,ok){
+ const row=btn.parentElement,status=row.nextElementSibling;
+ for(const b of row.children)b.classList.remove('yes','retry');
+ btn.classList.add(ok?'yes':'retry');
+ status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
+ if(!ok)status.textContent+='Periksa bentuk sebelum dan sesudah bagian kosong.';
+ status.nextElementSibling.hidden=!ok;
+}
 lessons.forEach(([pattern,title,form,rule,jp,id,note,...tasks],i)=>{
  const label='Bunpou '+['1.1','1.2','2','3','4'][i];
  add(pattern,`<small>${label}　 /　 第31課</small><h2>${title}</h2><p><mark lang="ja">${form}</mark></p>${rule}<div class="sample"><p class="jp" lang="ja">${jp}</p>${id}</div>${note}`);
+ const [focus,rule2,j1,m1,j2,m2,contrast,why,target,cards,ask,options,key,reason,bad,good,q,a,swap,reply,task,model,fix]=deep[i];
+ const page=(name,body)=>add(label+' · '+name,`<small>${label}　 /　 ${pattern}</small><h2>${name}</h2>${body}`);
+ const ja=x=>'<span lang="ja" class="jp">'+x+'</span>';
+ const reveal=(q,a)=>'<details class="question"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>';
+ page(focus,rule2+reveal(ja(j1),m1)+reveal(ja(j2),m2));
+ page('Dari situasi ke kalimat',deep[i][23]+reveal('Contoh jawaban',ja(deep[i][24])+'<p>'+deep[i][25]+'</p>'));
  const [heading,x,y,z,u]=extras[i];practice(heading,[[x,y],[z,u]]);
  addQA(i+1,label+" · "+pattern);
+ const again=slides.length;
+ page('Enam giliran cepat','Bergantian, '+target+'. Lalu buat satu kalimat lengkap.'+'<div class="drill">'+cards.split(' ').map(pair=>{const [x,y]=pair.split(':');return '<details lang="ja"><summary>'+x+'</summary><div class="answer">'+y+'</div></details>'}).join('')+'</div>');
+ page('Pilih dan jelaskan','<p>'+ask+'</p><div class="choices">'+options.split('/').map((v,k)=>'<button lang="ja" onclick="checkChoice(this,'+(k===Number(key))+')">'+v+'</button>').join('')+'</div><p role="status"></p><div class="sample" hidden>'+reason+'</div>');
+ page('Temukan kesalahannya','Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu.<div class="sample">✗ '+ja(bad)+'</div>'+reveal('Buka perbaikan',ja(good)+'<p>'+fix+'</p>'));
  tasks.forEach(([a,b,c,d],j)=>{
  const direction=j?'Indonesia → Jepang':'Jepang → Indonesia';
  add(label+' · '+direction,`<small>${label}　 /　 ${pattern}</small><h2>${direction}</h2>Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban.${[[a,b],[c,d]].map(([q,r])=>`<details class="question"><summary class="${j?'':'jp'}" lang="${j?'id':'ja'}">${q}</summary><div class="answer ${j?'jp':''}" lang="${j?'ja':'id'}">${r}</div></details>`).join('')}`);
  });
+ page('Percakapan berpasangan','A bertanya, B menjawab dengan pola hari ini.'+'<div class="sample">'+ja('A　'+q)+'</div>'+reveal('B menjawab dulu, lalu buka contoh',ja('B　'+a))+'Tukar peran. '+reveal(swap,ja(reply)));
+ page('Coba tanpa petunjuk','<p>'+task+'</p><div class="sample">Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya.</div>'+reveal('Bandingkan dengan contoh',ja(model)+'<p>Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi.</p>')+'Masih ragu? <button onclick="go('+again+')">Ulangi enam kartu</button>');
+
 });
 practice('Kaiwa · Sebelum lomba',[['A　明日の大会の準備はどうなっていますか。','Bagaimana persiapan untuk lomba besok?'],['B　壁にポスターが貼ってあります。','Poster sudah dipasang di dinding.'],['A　じゃあ、水も冷やしておきましょう。','Kalau begitu, mari kita dinginkan airnya lebih dulu.']]);
 practice('Kaiwa · Saat rapat',[['A　音が大きすぎますね。','Suaranya terlalu keras, ya.'],['B　じゃあ、少し小さくします。','Kalau begitu, saya kecilkan sedikit.'],['A　窓はそのままにしておいてください。','Tolong biarkan jendela tetap seperti itu.']]);
