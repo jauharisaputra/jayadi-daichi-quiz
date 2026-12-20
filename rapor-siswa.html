@@ -186,7 +186,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div class="sw-nama"><label for="s-nama">Nama</label><select id="s-nama" disabled><option value="">— pilih kelas dulu —</option></select></div>
         <div class="sw-nis sw-sembunyi"><label for="s-nis">NIS</label><input id="s-nis" type="text" autocomplete="username" placeholder="mis. JGEC70-A2026xxxx"></div>
         <div><label for="s-kode">Kode Akses</label><input id="s-kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
-        <div><button class="btn" id="s-go">Lihat Rapor</button></div>
+        <div><button class="btn" id="s-go">Lihat Rapor</button> <button type="button" class="btn ghost" id="s-go-meet">Rekap N4 Numata</button></div>
       </div>
       <p class="hint"><a href="#" id="s-ganti">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
       <p class="hint"><span id="s-petunjuk">Pilih kelas dan nama Anda, lalu isi Kode Akses pribadi yang diberikan Sensei. NIS terisi otomatis.</span> Kode ini rahasia — jangan dibagikan ke teman.
@@ -199,7 +199,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><label for="t-level">Level</label>
           <select id="t-level"><option value="N5">N5</option><option value="N4">N4</option></select></div>
         <div><label for="t-pin">PIN Sensei</label><input id="t-pin" type="password" inputmode="numeric" placeholder="••••••"></div>
-        <div><button class="btn" id="t-login">Masuk</button></div>
+        <div><button class="btn" id="t-login">Masuk</button> <button type="button" class="btn ghost" id="t-login-meet">Rekap N4 Numata</button></div>
         <div><button type="button" class="btn ghost" id="mhOpen">🎧 Hasil Mini Choukai</button></div>
         <div><label for="t-kelas">Kelas</label><select id="t-kelas" disabled><option>— masuk dulu —</option></select></div>
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
@@ -230,7 +230,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
       <div class="pantau" id="t-pantau" style="display:none"></div>
       <div class="list" id="t-list"></div>
     </div>
-    <div class="msg" id="msg"></div>
+    <div class="msg" id="msg"></div><section id="meetPanel" hidden style="margin:16px 0;overflow:auto;background:#fff;padding:14px;border-radius:12px"></section>
   </div>
 
   <div class="toolbar" id="toolbar">
@@ -811,6 +811,29 @@ async function busy(btn, fn) {
 }
 try { const last = localStorage.getItem('jnlc_rapor_nis'); if (last) $('#s-nis').value = last; } catch (e) {}
 const DEMO_RAPOR = new URLSearchParams(location.search).has('demo');
+let meetVersion=0;
+function clearMeet(){meetVersion++;$('#meetPanel').hidden=true;$('#meetPanel').replaceChildren()}
+document.querySelectorAll('.tab,#s-go,#t-login,#s-ganti').forEach(b=>b.addEventListener('click',clearMeet));
+document.querySelectorAll('#t-level,#s-level,#t-pin,#s-kode,#s-nama,#s-nis,#s-kelas,#t-kelas').forEach(b=>b.addEventListener('input',clearMeet));
+function showMeet(host){
+ const btn=$(host?'#t-login-meet':'#s-go-meet');
+ return busy(btn,async()=>{
+ clearMeet();const version=meetVersion,body={action:'meetRecap'};
+ if(host){
+ body.pin=$('#t-pin').value.trim();if(!body.pin)throw Error('Isi PIN Sensei terlebih dahulu.');
+ }else{
+ body.kode=$('#s-kode').value.trim();
+ if(SW_CARA==='nama'){if($('#s-kelas').value.trim().toLowerCase()!=='numata')throw Error('Pilih kelas Numata dan nama Anda.');body.nama=$('#s-nama').value}
+ else body.nis=$('#s-nis').value.trim();
+ if(!body.kode||(!body.nama&&!body.nis))throw Error('Pilih identitas dan isi kode rapor Numata.');
+ }
+ const response=await apiPost(body);if(version!==meetVersion)return;
+ const panel=$('#meetPanel');panel.hidden=false;
+ panel.innerHTML='<h3>N4 Numata · Rekap berjalan</h3><p>Absensi Online hingga hari ini. Persentase dihitung dari hari yang telah diberi status. Nilai akhir belum diterbitkan melalui rekap ini.</p><table style="width:100%;min-width:440px;text-align:left"><thead><tr><th>Siswa</th><th>Hadir</th><th>X</th><th>Keaktifan</th><th>Sesi Meet</th></tr></thead><tbody>'+response.items.map(o=>'<tr><td>'+esc(o.nama)+'</td><td>'+Number(o.h)+' / '+Number(o.n)+(o.hadir==null?'':' · '+fmt(o.hadir)+'%')+'</td><td>'+Number(o.x)+'</td><td>'+(o.pending?'Belum terbaca':fmt(o.aktif))+'</td><td>'+Number(o.count)+'</td></tr>').join('')+'</tbody></table>';
+ $('#pages').replaceChildren();CURRENT=[];$('#toolbar').classList.remove('show');panel.scrollIntoView({block:'nearest'});
+ })
+}
+$('#s-go-meet').onclick=()=>showMeet(false);$('#t-login-meet').onclick=()=>showMeet(true);
 $('#s-go').onclick = () => busy($('#s-go'), async () => {
   let nis = $('#s-nis').value.trim();
   const kode = $('#s-kode').value.trim().toUpperCase().replace(/\s+/g, '');
