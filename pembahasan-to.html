@@ -31,7 +31,7 @@ aside{padding:15px}#part{font-weight:700;color:#006c64}#bodyQ{font-size:clamp(20
 <main>
 <h1 id="heading">Mode Pembahasan TO</h1>
 <form id="login">
-<strong id="subject">J.TEST F-G (N5) · D-E (N4) · JFT Basic</strong>
+<strong id="subject">J.TEST F-G (N5) · D-E (N4) · Paket Lengkap · JFT Basic</strong>
 <p>Gunakan PIN Rapor Sensei. Setelah ujian selesai, bagikan layar ini kepada siswa untuk membahas soal bersama.</p>
 <label>PIN Sensei<input id="pin" type="password" required inputmode="numeric" autocomplete="off"></label>
 <button class="primary" id="enter">Masuk</button>
@@ -115,7 +115,38 @@ const chapters=new Map([
  ['fukushuubab35-38','Fukushuu N4 · Bab 35–38'],
  ['fukushuubab39-42','Fukushuu N4 · Bab 39–42']
 ]);
+// TO J.TEST Paket Lengkap (tojtest_*): window.PAKET berisi JSON murni, dibaca dengan JSON.parse (tanpa menjalankan kode).
+function readPaket(src){
+ const m=/window\.PAKET\s*=\s*/.exec(src);
+ if(!m)throw Error('Data soal paket tidak ditemukan.');
+ const end=src.indexOf('<\/script>',m.index);
+ const raw=src.slice(m.index+m[0].length,end<0?undefined:end).trim().replace(/;$/,'');
+ try{return JSON.parse(raw)}catch{throw Error('Format soal paket belum didukung.')}
+}
+const BAGIAN_NAMA={tata:'Bunpou & Goi',dokkai:'Dokkai',kanji:'Kanji',kijutsu:'Kijutsu'};
+function parsePaket(src){
+ const P=readPaket(src),cfg=P.config||{},B=cfg.BAGIAN||{},keys=Object.keys(B),ck=P.choukai||{};
+ const awal=keys.slice(0,-1).map(k=>B[k].sampai);
+ let passage='';
+ const tertulis=(P.tertulis||[]).map((q,i)=>{
+  if(awal.includes(i))passage='';   // bacaan direset tiap bagian, sama seperti halaman ujian
+  passage=q.passage||passage;
+  const k=keys.find(k=>i<B[k].sampai)||keys[keys.length-1];
+  return {text:q.text,options:q.options,answer:q.answer,passage,section:'Tertulis · '+(BAGIAN_NAMA[k]||k)};
+ });
+ let n=0;
+ const choukai=(ck.sections||[]).flatMap(s=>s.questions.map(q=>{
+  n++;
+  const jml=n<=ck.opsi4Sampai?4:3;
+  return {ck:true,section:'Choukai · '+s.name,intro:s.intro,
+   text:q.text||(q.type==='image'?'':q.content)||'Simak rekaman.',image:q.type==='image'?q.content:null,
+   options:Array.isArray(q.options)&&q.options.length===jml?q.options:Array.from({length:jml},(_,i)=>String(i+1)),
+   answer:(ck.kunci||{})[n]-1,audio:ck.audio||null};
+ }));
+ return tertulis.concat(choukai);
+}
 function parseExam(src,id){
+ if(id.startsWith('tojtest_'))return parsePaket(src);
  if(chapters.has(id)){
   let reading='';
   return readData(src,'questions').map((q,i)=>{
@@ -132,7 +163,7 @@ function parseExam(src,id){
   let n=0;
   return readData(src,'examSections').flatMap(s=>s.questions.map(q=>{
    n++;
-   return {section:s.name,intro:s.intro,text:q.text||(q.type==='image'?'':q.content)||'Simak rekaman.',image:q.type==='image'?q.content:null,
+   return {ck:true,section:s.name,intro:s.intro,text:q.text||(q.type==='image'?'':q.content)||'Simak rekaman.',image:q.type==='image'?q.content:null,
     options:q.options||Array.from({length:n<=(fg?7:12)?4:3},(_,i)=>String(i+1)),answer:key[n]-1,audio};
   }));
  }
@@ -147,6 +178,7 @@ function parseExam(src,id){
 }
 const $=id=>document.getElementById(id);
 const kinds={ton5v:'J.TEST F-G (N5)',ton4_v:'J.TEST D-E (N4)',tojft_v:'JFT Basic',choukain5v:'Choukai F-G (N5)',choukain4v:'Choukai D-E (N4)'};
+const paketJenis={fg:'TO J.TEST F-G (N5)',de:'TO J.TEST D-E (N4)'};
 if(fukuMode){
  document.title='Pembahasan Fukushuu · JNLC';
  $('heading').textContent='Mode Pembahasan Fukushuu';
@@ -155,6 +187,8 @@ if(fukuMode){
 }
 function label(id){
  if(fukuMode)return chapters.get(id)||'';
+ const p=/^tojtest_(fg|de)(\d{3})$/.exec(id);
+ if(p)return paketJenis[p[1]]+' · Ronde '+p[2]+' · Paket Lengkap';
  const m=/^(ton5v|ton4_v|tojft_v|choukain[45]v)([1-9]|1[01])$/.exec(id);
  return m?kinds[m[1]]+' · Versi '+m[2]:'';
 }
@@ -272,7 +306,7 @@ function render(i){
   const replay=document.createElement('button');replay.textContent='↶ 10 detik';replay.onclick=()=>a.currentTime=Math.max(0,a.currentTime-10);
   m.replaceChildren(a,replay);
  }
- if(q.intro&&session.id.startsWith('choukai')){
+ if(q.intro&&q.ck){
   const d=document.createElement('details');d.innerHTML='<summary>Petunjuk & contoh</summary>';rich(d,q.intro);root.append(d);
  }else if(q.intro)rich(root,q.intro);
  if(q.passage)rich(root,q.passage,'reading');
@@ -280,7 +314,7 @@ function render(i){
  rich(root,q.text);
  q.options.forEach((o,j)=>{
   const row=document.createElement('div');row.className='choice';
-  if(!session.id.startsWith('choukai')||String(o)!==String(j+1)){
+  if(!q.ck||String(o)!==String(j+1)){
    const num=document.createElement('b');num.textContent=String(j+1)+'.';row.append(num);
   }
   rich(row,o);root.append(row);
