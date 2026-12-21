@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no" class="notranslate">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>TO J.TEST D-E (N4) · Ronde 173</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+            margin: 0;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .home-btn:hover {
+            background: #217dbb;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #counter {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #timer.urgent {
+            animation: blink 1s step-start infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #ddd;
+            border-radius: 20px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #3498db;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        #passageBox {
+            display: none;
+            background: #f8f9fa;
+            border-left: 5px solid #3498db;
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            line-height: 1.9;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        #passageBox table {
+            max-width: 100%;
+        }
+
+        .info-box {
+            display: none;
+            background: #fffbea;
+            border: 1px solid #f1c40f;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .question {
+            font-size: 20px;
+            margin: 20px 0;
+            line-height: 1.9;
+        }
+
+        rt {
+            font-size: 0.55em;
+        }
+
+        .options button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            color: #222;
+        }
+
+        .options button.selected {
+            background: #3498db;
+            color: white;
+        }
+
+        .options button:disabled,
+        .step-nav button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .step-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .step-nav button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #95a5a6;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        .nav-grid button {
+            padding: 8px 0;
+            border-radius: 6px;
+            border: none;
+            background: #ddd;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .nav-grid button.answered {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .nav-grid button.current {
+            background: #3498db;
+            color: white;
+            outline: 2px solid #1d6fa5;
+        }
+
+        .nav-grid button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #finishBtn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #finishBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 18px;
+            display: none;
+        }
+
+        .home-bottom {
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        #loginBox {
+            max-width: 500px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        #loginBox input[type=text],
+        #loginBox input[type=password] {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        #loginBox button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        #modal .box {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        #modal h3 {
+            margin-top: 0;
+        }
+
+        #modal .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        #modal .actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+        }
+
+        #modal .actions button.secondary {
+            background: #95a5a6;
+        }
+
+        #modal .actions button.danger {
+            background: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 18px;
+            }
+
+            .nav-grid {
+                grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+            }
+
+            .question {
+                font-size: 18px;
+            }
+        }
+
+        u {
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+            text-decoration-color: #000;
+        }
+
+        .blank-star {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+        }
+
+        .blank-star::after {
+            content: "＿＿";
+            display: block;
+            font-size: 18px;
+        }
+
+        .blank-star span {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* ===== Paket lengkap: label bagian, Choukai, hasil ===== */
+        .fase-label {
+            display: inline-block;
+            background: #8e44ad;
+            color: #fff;
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .paket-info {
+            background: #eef6ff;
+            border: 1px solid #b6d4fe;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        #passageBox table.tabel-bacaan { border-collapse: collapse; width: 100%; font-size: 15px; }
+        #passageBox table.tabel-bacaan th, #passageBox table.tabel-bacaan td { border: 1px solid #555; padding: 6px; vertical-align: top; }
+        #passageBox table.tabel-bacaan th { background: #e9ecef; }
+        #choukaiBox { display: none; }
+        .choukai-intro { background: #f5eefa; border: 1px solid #d2b4de; border-radius: 12px; padding: 18px; line-height: 1.7; }
+        .choukai-intro ul { padding-left: 22px; }
+        .btn-besar { display: block; margin: 18px auto 0; padding: 14px 30px; font-size: 20px; border: none; border-radius: 12px; background: #8e44ad; color: #fff; cursor: pointer; }
+        #audioStatus { background: #fdf2e9; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 15px; }
+        #btnAudio { display: none; padding: 10px 20px; border: none; border-radius: 8px; background: #e67e22; color: #fff; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        #questionsC .section-title { font-size: 1.2em; margin-top: 22px; font-weight: bold; color: #1e3a8a; }
+        #questionsC .section-intro { margin: 8px 0; padding: 8px; background: #eef2ff; border-radius: 6px; font-size: 15px; }
+        #questionsC .section-intro img { max-width: 100%; }
+        .question-c { margin-bottom: 18px; padding: 10px; border-bottom: 1px solid #eee; }
+        .question-c img { max-width: 100%; display: block; margin-bottom: 10px; }
+        .question-c table { border-collapse: collapse; }
+        .question-c table th, .question-c table td { border: 1px solid #000; padding: 5px; text-align: center; }
+        .opsi-c label { border: 1px solid #1e3a8a; border-radius: 6px; padding: 8px 14px; margin: 4px 6px 4px 0; cursor: pointer; display: inline-block; font-size: 17px; }
+        .opsi-c label:has(input:checked) { background: #1e3a8a; color: #fff; }
+        @media (min-width: 769px) { .question-large img { max-width: 85%; margin: 0 auto 10px auto; } }
+        #kumpulBtn { display: block; width: 100%; margin-top: 20px; padding: 14px; font-size: 18px; border: none; border-radius: 10px; background: #e74c3c; color: #fff; cursor: pointer; }
+        .hasil-box { text-align: center; padding: 25px; background: #e8f5e8; border-radius: 15px; }
+        .hasil-box h2 { color: #27ae60; }
+        .hasil-box .merah { color: #c0392b; font-weight: bold; }
+        .tabel-hasil { margin: 0 auto; border-collapse: collapse; font-size: 16px; background: #fff; }
+        .tabel-hasil th, .tabel-hasil td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        .tabel-hasil th { background: #2c3e50; color: #fff; }
+        .tabel-hasil tr.sub td { background: #f1f3f5; }
+        .skor-total { font-size: 26px; font-weight: bold; color: #2c3e50; margin: 20px 0 12px; }
+        .status-lulus { display: inline-block; font-size: 22px; padding: 12px 25px; border-radius: 12px; }
+        .status-lulus.lulus { background: #d4edda; color: #155724; border: 3px solid #28a745; }
+        .status-lulus.gagal { background: #f8d7da; color: #721c24; border: 3px solid #dc3545; }
+        .hasil-box .kecil { font-size: 14px; color: #555; }
+        .retry-btn { margin-top: 10px; padding: 10px 20px; border: none; border-radius: 8px; background: #e67e22; color: white; font-size: 15px; cursor: pointer; }
+    </style>
+</head>
+
+<body oncontextmenu="return false" ondragstart="return false">
+    <div id="loginBox">
+
+        <h2>🎓 TO J.TEST D-E (N4) · Ronde 173</h2>
+        <div class="paket-info">📦 <b>Satu paket ujian:</b> Tes tertulis 74 soal (70 menit, 350 poin) lalu Choukai 38 soal (35 menit, 350 poin). Total 700 poin, lulus 70% = 490 poin.</div>
+
+        <div
+            style="background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:10px;margin-bottom:15px;text-align:left;font-size:14px;line-height:1.6;">
+            <b>⚠️ PERINGATAN PENTING SEBELUM MEMULAI UJIAN</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Ujian ini terdiri dari <b>2 bagian berurutan</b>: tes tertulis, lalu Choukai. Setelah tes tertulis selesai, Anda tidak bisa kembali ke soal tertulis.</li>
+                <li>Pastikan koneksi internet stabil sebelum memulai ujian.</li>
+                <li>Siapkan <b>earphone/headset</b> dan nyalakan volume untuk Choukai. Audio Choukai tidak bisa dijeda atau diulang.</li>
+                <li>Jangan menekan tombol <b>Back</b>, <b>Refresh</b>, atau menutup browser.</li>
+                <li>Keluar dari <b>Fullscreen</b>, pindah tab, atau membuka aplikasi lain dihitung sebagai
+                    <b>pelanggaran</b>. Setelah <b>3 kali</b> (dihitung untuk seluruh ujian), ujian otomatis diselesaikan.</li>
+                <li>Di <b>iPad dan iPhone</b>, keluar dari layar penuh tidak dihitung sebagai pelanggaran, tetapi pindah tab atau aplikasi tetap dihitung.</li>
+                <li>Jangan mencoba <b>copy, screenshot, inspect element, atau developer tools</b>.</li>
+                <li>Jika halaman tidak sengaja ter-refresh, login lagi dengan <b>nama yang sama</b> untuk melanjutkan.
+                    Waktu tetap berjalan.</li>
+            </ul>
+
+            <b>📱 Jika menggunakan HP:</b>
+
+            <ul style="padding-left:22px;margin-top:8px;">
+                <li>Atur waktu layar agar tidak cepat mati.</li>
+                <li>Buka <b>Pengaturan → Tampilan → Screen Timeout</b>.</li>
+                <li>Set minimal <b>10 menit atau lebih</b>.</li>
+                <li>Matikan notifikasi / aktifkan mode <b>Jangan Ganggu</b>.</li>
+            </ul>
+
+            <div style="margin-top:12px;padding-left:22px;">
+                <label style="display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:start;">
+                    <input type="checkbox" id="agreeRule" style="margin-top:3px;">
+                    <span>Saya sudah membaca dan memahami semua peringatan di atas.</span>
+                </label>
+            </div>
+
+        </div>
+        <input type="text" id="studentName" placeholder="Masukkan Nama Lengkap Anda" autocomplete="name">
+        <input type="text" id="className" placeholder="Masukkan Nama Kelas Anda (Contoh: Wakayama)">
+        <input type="password" id="accessCode" placeholder="Masukkan Kode Akses Ujian">
+        <br><br>
+        <button type="button" onclick="startExam()">🚀 Mulai Ujian</button>
+        <br><br>
+        <a href="index.html" class="home-btn">⬅ Kembali ke Beranda</a>
+    </div>
+
+    <div class="container" id="examContainer" style="display:none;">
+        <h1>📚 TO J.TEST D-E (N4) · Ronde 173</h1>
+        <div class="fase-label" id="faseLabel"></div>
+        <div class="topbar">
+            <div id="counter"></div>
+            <div id="timer">--:--</div>
+        </div>
+
+        <div id="tertulisBox">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+            <div id="passageBox" class="notranslate"></div>
+            <div id="kanjiInstruction" class="info-box">
+                <strong>【漢字 読み方問題】</strong><br>
+                下線の漢字の読み方として、正しいものを１つ選んでください。<br>
+                <span style="color:#555;">（例） はやく<strong><u>書</u></strong>いてください。 → 答え: か</span>
+            </div>
+            <div id="starHint" class="info-box">
+                <strong>【並べ替え問題】</strong> 文を正しく並べたとき、<b>☆</b> に入る言葉を１つ選んでください。<br>
+                <span style="color:#555;">(Susun kalimat yang benar, lalu pilih kata yang masuk di posisi ☆.)</span>
+            </div>
+            <div class="question notranslate" id="questionText"></div>
+            <div class="options notranslate" id="options"></div>
+            <div class="step-nav">
+                <button type="button" id="prevBtn" onclick="go(-1)">◀ Sebelumnya</button>
+                <button type="button" id="nextBtn" onclick="go(1)">Berikutnya ▶</button>
+            </div>
+            <div class="nav-grid" id="navGrid"></div>
+            <button type="button" onclick="confirmFinish()" id="finishBtn">⏹️ Selesai Tes Tertulis → Lanjut Choukai</button>
+        </div>
+
+        <div id="choukaiBox">
+            <div class="choukai-intro" id="choukaiIntro">
+                <b>✅ Tes tertulis sudah tersimpan.</b> Sekarang bagian <b>Choukai (聴解)</b>.
+                <ul>
+                    <li>Pasang earphone/headset dan nyalakan volume.</li>
+                    <li>Waktu Choukai 35 menit, mulai saat Anda menekan tombol di bawah.</li>
+                    <li>Audio diputar satu kali dari awal sampai akhir dan tidak bisa dijeda atau diulang.</li>
+                    <li>Pilih jawaban 1, 2, 3, atau 4 untuk setiap soal, lalu tekan <b>Kumpulkan</b> di akhir.</li>
+                </ul>
+                <button type="button" class="btn-besar" id="btnMulaiChoukai" onclick="mulaiChoukai()">▶ Mulai Choukai</button>
+            </div>
+            <div id="choukaiSoal" style="display:none;">
+                <div id="audioStatus">⏳ Memuat audio…</div>
+                <button type="button" id="btnAudio" onclick="putarAudio(true)">🔊 Putar audio</button>
+                <div id="questionsC" class="notranslate"></div>
+                <button type="button" id="kumpulBtn" onclick="confirmFinishChoukai()">⏹️ Kumpulkan Ujian</button>
+            </div>
+        </div>
+
+        <div id="result"></div>
+        <div class="home-bottom" id="homeBottom">
+            <a href="index.html" class="home-btn">🏠 Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <audio id="audioC" preload="auto" style="display:none" src="jtestdev3/audio/jtestde173.mp3"></audio>
+
+    <div id="modal" role="dialog" aria-modal="true">
+        <div class="box">
+            <h3 id="modalTitle"></h3>
+            <div id="modalBody" style="line-height:1.6;"></div>
+            <div class="actions" id="modalActions"></div>
+        </div>
+    </div>
+
+    <script>window.PAKET = {"config":{"ID":"tojtest_de173","ID_LAMA":"tojtest_de173","VERSI":"J.TEST D-E 173 (Paket)","JUDUL":"TO J.TEST D-E (N4) · Ronde 173","KODE_AKSES":"SENSEI123","WAKTU_DETIK":4200,"MAX_PELANGGARAN":3,"BATAS_LULUS":70,"BAGIAN":{"tata":{"sampai":30,"poin":5},"dokkai":{"sampai":46,"poin":5},"kanji":{"sampai":66,"poin":4},"kijutsu":{"sampai":74,"poin":5}},"KANJI_BACA":[57,66],"ENDPOINT":"https://script.google.com/macros/s/AKfycbxqRPorFRr1IfjElLrXguzkYXq6q0axIvviKhewdGZww4em31SHvmk3UIENMcI6Wtw1/exec"},"tertulis":[{"text":"1. 誰もいないのに、電気（　　）ついています。","options":["で","を","に","が"],"answer":3,"passage":"<strong>Ａ</strong> 次の文の（　）に１・２・３・４の中から一番いい言葉を入れてください。"},{"text":"2. 仕事の時間になったので、（　　）なくてはいけません。","options":["行き","行こう","行か","行く"],"answer":2},{"text":"3. 弟は、ゲームの機械を（　　）がっています。","options":["ほしい","ほしく","ほしいと","ほし"],"answer":3},{"text":"4. たいふう（　　）、電車が遅れています。","options":["のつもり","のため","のはず","みたい"],"answer":1},{"text":"5. 食べ物を（　　）すぎて、冷蔵庫に入りません。","options":["買い","買って","買う","買った"],"answer":0},{"text":"6. このタオルは、まだ（　　）ありません。","options":["洗える","洗って","洗おう","洗う"],"answer":1},{"text":"7. 部長は、あさっての会議に（　　）予定です。","options":["出席される","出席しよう","出席すれば","出席した"],"answer":0},{"text":"8. 部長さえ（　　）、私はこのプロジェクトをすすめていいと思います。","options":["いいと","よくないと","よかった","よければ"],"answer":3},{"text":"9. Ａ：「あっ。ガスの火（　　）よ」<br>Ｂ：「え、ほんとう？　消したつもりだったけど」","options":["つけるしかない","つけたとは限らない","つけっぱなしだ","つけたに違いない"],"answer":2},{"text":"10. Ａ：「どうして日本語の勉強を始めたんですか」<br>Ｂ：「日本のアニメを見た（　　）日本に興味を持ったんです」","options":["割には","とおりに","としたら","のをきっかけに"],"answer":3},{"text":"11. カレンダーを壁に（　　）。","options":["勝ちました","かけました","触りました","ぬりました"],"answer":1,"passage":"<strong>Ｂ</strong> 次の文の（　）に１・２・３・４の中から一番いい言葉を入れてください。"},{"text":"12. 太ったので、（　　）をします。","options":["ダイエット","ロビー","チャンス","カタログ"],"answer":0},{"text":"13. 東京から大阪に（　　）になりました。","options":["原因","特別","運転","転勤"],"answer":3},{"text":"14. Ａ：「あれが見えますか」<br>Ｂ：「ええ、（　　）見えます」","options":["はっきり","けっして","ちっとも","かわりに"],"answer":0},{"text":"15. この（　　）景色を見てください。","options":["浅い","厳しい","美しい","ねむい"],"answer":2},{"text":"16. 会社では、（　　）先輩が仕事を教えてくれました。","options":["便利な","得意な","親切な","むだな"],"answer":2},{"text":"17. Ａ：「どうしたんですか」<br>Ｂ：「機械が壊れたので（　　）いるんです」","options":["競争して","修理して","承知して","経験して"],"answer":1},{"text":"18. もう必要がない物でも、（　　）捨てられません。","options":["もったいなくて","えらくて","かゆくて","おとなしくて"],"answer":0},{"text":"19. 私たちが作っているものが、先月宇宙に飛んだ（　　）に使われました。","options":["ピクニック","マラソン","ロケット","マーケット"],"answer":2},{"text":"20. お客さんが（　　）店に入って来ました。","options":["一体","まったく","なんで","次々と"],"answer":3},{"text":"21. この商品を買った<u>わけ</u>を教えてもらえますか。","options":["店","日","値段","理由"],"answer":3,"passage":"<strong>Ｃ</strong> 次の文の<u>　　</u>の意味に一番ちかいものを１・２・３・４の中から選んでください。"},{"text":"22. エスカレーターを<u>ストップします</u>。","options":["使います","止めます","調べます","掃除します"],"answer":1},{"text":"23. 今日の中山さんは、いつもと違って<u>おかしい</u>ですね。","options":["へん","熱心","しずか","元気"],"answer":0},{"text":"24. スーパーで<u>ミルク</u>を買いました。","options":["水","牛乳","くだもの","魚"],"answer":1},{"text":"25. 部長の話を聞いて、<u>びっくりしました</u>。","options":["うれしかったです","悲しかったです","驚きました","怒りました"],"answer":2},{"text":"26. 仕事が終わったら、道具を<u>きちんと</u>片づけてください。","options":["どんどん","やっぱり","もう少し","きれいに"],"answer":3},{"text":"27. 会議室の椅子は、<u>足りていますか</u>。","options":["壊れていますか","直していますか","十分ですか","不便ですか"],"answer":2},{"text":"28. 電車で<u>約</u>２時間かかります。","options":["だいたい","ぴったり","たしか","間違いなく"],"answer":0},{"text":"29. 彼の<u>アイデア</u>は、とてもいいと思います。","options":["表現","考え","発見","したこと"],"answer":1},{"text":"30. ドアを<u>開けっぱなしにしないで</u>ください。","options":["絶対、開けないで","開けたり閉めたりしないで","開けたままにしないで","開けたら閉めないで"],"answer":2},{"text":"31. リンさんは、いつ駅に着きますか。","options":["10時ごろです。","10時20分ごろです。","10時30分ごろです。","11時ごろです。"],"answer":3,"passage":"<strong>【３１－３２】</strong> 次のメールを読んで、問題に答えてください。<br><br>\nこれは、リンさんと吉田さんのメールです。<br><br>\nリン：吉田さん、今、バスに乗っています。10時20分ごろに駅に着くと思います。<br>\n吉田：わかりました。私は、10時半ごろに駅に着きます。<br>\nリン：すみません。今、気がつきました。バスをまちがえました。公園前のバス停で降りて、駅へ行くバスに乗ります。11時ごろに駅に着きます。<br>\n吉田：わかりました。気を付けて来てください。駅のちかくにある本屋で待っていますね。<br>\nリン：レストランと靴屋の間にある本屋ですか。<br>\n吉田：はい、そうです。<br>\nリン：わかりました。"},{"text":"32. 吉田さんは、このあと、どうしますか。","options":["駅へ行って、駅でリンさんを待ちます。","本屋へ行って、本屋でリンさんを待ちます。","公園前のバス停からバスに乗ります。","レストランへ行って、食事します。"],"answer":1},{"text":"33. 「<u>同じこと</u>」とは、どんなことですか。","options":["道にごみを落とさないで歩くことです。","ごみを拾ったり、花を植えたりすることです。","早い時間に仕事に行くことです。","青いふくの人たちにあいさつをすることです。"],"answer":1,"passage":"<strong>【３３】</strong> 次の文章を読んで、問題に答えてください。<br><br>\n私が住んでいる町は、とてもきれいです。道も公園もほとんどごみが落ちていませんし、きれいな花や木があります。それがふつうだと思っていました。ある日、私がいつもより早い時間に家を出ると、同じ青いふくを着ている人たちがいました。その人たちは、ごみを拾ったり、花を植えたりしていました。どの人もちかくに住んでいる人で、仕事ではないとあとで知りました。私は、時間がなくて、<u>同じこと</u>はできません。でも、次に会ったとき、あいさつをして「いつもありがとうございます」と伝えたいです。"},{"text":"34. 「私」が今、仕事で大変だと思っていることは、何ですか。","options":["ふくの着方や帽子のかぶり方を守ることです。","おべんとうやおかずの種類を覚えることです。","おべんとうの中のごみを見つけることです。","おべんとうにおかずをきれいに入れることです。"],"answer":0,"passage":"<strong>【３４】</strong> 次の文章を読んで、問題に答えてください。<br><br>\n今、私は、おべんとうを作る仕事をしています。おかずの種類がとても多いので、どのおべんとうにどのおかずを入れるのか、なかなか覚えられませんでした。はじめは、とても大変でしたが、今は慣れました。この仕事では、おべんとうの中にごみが入らないようにすることが大切なので、働くときのふくの着方や帽子のかぶり方が決まっています。これが一番大変です。例えば、必ず帽子をかぶって、かみの毛をぜんぶ帽子の中に入れなければなりません。それから、マスクもしなければなりません。ときどき、かみの毛が帽子から出ていたり、ふくの着方を間違えていたりして、今でも注意されるときがあります。"},{"text":"35. 「楽しかった場所」が日本なのは、だれですか。","options":["AさんとDさんです。","BさんとCさんです。","AさんとBさんとCさんです。","AさんとCさんとDさんです。"],"answer":0,"passage":"<strong>【３５－３６】</strong> 次の文章を読んで、問題に答えてください。<br><br>\n日本に住む外国人４人に「楽しかった場所はどこか」聞きました。<br><br>\n<b>Aさん</b><br>日本の海です。私の国にも海がありますが、国にいるとき行く機会がありませんでした。日本に来てから初めて海に行きました。家族で行きましたが、子どもたちとたくさん遊びました。<br><br>\n<b>Bさん</b><br>私の国にある有名な山です。学校の友だちや先生と一緒に登りました。家族で登ったこともあります。一番高いところまで、みんなで話しながら登りました。話が楽しくて、疲れませんでした。<br><br>\n<b>Cさん</b><br>仕事で行った外国の町をよく覚えています。初めての外国でした。日本ではありません。自分の国と文化が違うので、何でも面白いと思いました。前は１人で行ったので、次は友だちと行きたいです。<br><br>\n<b>Dさん</b><br>夜に日本の動物園に行ったのがとても面白かったです。昼にあまり動かない動物が、夜に何をしているのかを見たくて行きました。夜の動物園に入れるのは、夏の１週間だけです。毎年、その週に友だちと行っています。"},{"text":"36. 「楽しかった場所」に友だちと行ったことがあるのは、だれですか。","options":["AさんとCさんです。","AさんとDさんです。","BさんとCさんです。","BさんとDさんです。"],"answer":3},{"text":"37. 社員は、このお知らせを読んだあと、どうしますか。","options":["資料を持っていたら、総務部の石川さんに連絡します。","廊下や机のまわりに荷物があったら、片付けます。","廊下にある箱は、机のちかくに置いておきます。","使っていない資料を持っていたら、すぐに捨てます。"],"answer":1,"passage":"<strong>【３７－３８】</strong> 次のお知らせを読んで、問題に答えてください。<br><br>\n<div style=\"border:1px solid #999;padding:10px\"><div style=\"text-align:right\">2024年3月13日</div>社員各位<div style=\"text-align:right\">総務部　石川</div><center>事務所をきれいにすることについて</center><br>\n事務所が片付けられていないという話を社員からよく聞きます。お客様も来られる場所ですし、仕事にも関係しますので、特に次のことに注意して、できるだけ早く事務所の片付けをしてください。<br><br>\n１．机の上の使用していない資料<br>　　重要な情報もあるので、机の中や棚にしまってください。資料を次に使いたい人も探しやすくなります。<br>\n２．廊下と机のまわり<br>　　箱や荷物を置かないようにしてください。人がとおりにくく、危険です。いらないものは、捨ててください。<br><br>\nよろしくお願いします。<div style=\"text-align:right\">以上</div></div>"},{"text":"38. お知らせの内容と合っているのは、どれですか。","options":["客から事務所が汚いと言われました。","片付けたら、総務部の石川さんに確認してもらいます。","今まで箱や荷物が、人がとおる場所にありました。","片付けは、時間があるときに始めればいいです。"],"answer":2},{"text":"39. 明日の食事会には、何人行きますか。","options":["４人です。","５人です。","６人です。","７人です。"],"answer":2,"passage":"<strong>【３９－４０】</strong> 次のメールを読んで、問題に答えてください。<br><br>\n＜チョンさんから田口課長へ送ったメール＞<br>\n<div style=\"border:1px solid #999;padding:8px\">田口課長<br>福岡への出張、おつかれさまです。青井電機の加藤さんから連絡があって、明日の食事会に一人出席できなくなったそうです。予約するとき、６人で行くと言ったので、５人になったとお店に伝えておきます。<br>チョン</div><br>\n＜田口課長からチョンさんへ送ったメール＞<br>\n<div style=\"border:1px solid #999;padding:8px\">チョンさん<br>連絡ありがとうございます。食事会の人数ですが、実は明日、部長も来たいと言っています。ですから、お店には連絡しなくてもいいですよ。<br>それから私は、明日、夕方、東京に戻りますので、まっすぐお店に行きますね。よろしくお願いします。<br>田口</div><br>\n<div style=\"border:1px solid #999;padding:8px\">田口課長<br>わかりました。それでは、明日、よろしくお願いします。<br>チョン</div>"},{"text":"40. メールの内容と合っているのは、どれですか。","options":["田口課長は、今晩、出張から戻ります。","田口課長とチョンさんは、いっしょにお店に行きます。","青井電機の加藤さんは、食事会に行けません。","食事会のお店は予約してあります。"],"answer":3},{"text":"41. 野田さんは、猫といっしょに住めるアパートを探しています。地下鉄で会社にかよいたいので、地下鉄の駅からちかいアパートに住みたいです。野田さんに合うアパートはどれですか。","options":["さくらハイツです。","シャトレ朝日が丘です。","レジデンス高宮です。","メゾン・ド・すみれです。"],"answer":0,"passage":"<strong>【４１－４２】</strong> 次のお知らせを読んで、問題に答えてください。<br><br>\n<div style=\"border:1px solid #999;padding:10px\"><center><b>小川不動産おすすめアパート情報</b></center><br>\n<table border=\"1\" style=\"border-collapse:collapse;width:100%\">\n<tr><td style=\"vertical-align:top;padding:6px\"><b>さくらハイツ</b><br>家賃：60,000円<br>場所：地下鉄宮下駅から歩いて5分<br>・2階建て1階<br>・インターネット無料<br>・ペットがいてもOK<br>・駐車場あり</td>\n<td style=\"vertical-align:top;padding:6px\"><b>シャトレ朝日が丘</b><br>家賃：45,000円<br>場所：地下鉄野原駅から歩いて7分<br>・4階建て4階<br>・洗濯機は、部屋の中に置けます。<br>・スーパー、コンビニがちかくにあります。</td></tr>\n<tr><td style=\"vertical-align:top;padding:6px\"><b>レジデンス高宮</b><br>家賃：50,000円<br>場所：バス停「原田1丁目」から歩いて3分<br>・4階建て2階<br>・駐車場あり<br>・洗濯機は、部屋の中に置けます。</td>\n<td style=\"vertical-align:top;padding:6px\"><b>メゾン・ド・すみれ</b><br>家賃：70,000円<br>場所：バス停「春日川」から歩いて7分<br>・5階建て1階<br>・キッチンが広くて、料理がしやすいです。<br>・ペットがいてもOK</td></tr></table><br>\nお店にいらっしゃらなくても、インターネットでお部屋の様子をご案内できます。とおくの町から引っ越しを考えているお客様もお気軽にどうぞ。まずは、電話やメールでお問い合わせください。<div style=\"text-align:right\">小川不動産</div></div>"},{"text":"42. 鈴木さんは、車が止められるアパートを探しています。洗濯機は室内に置きたいです。鈴木さんに合うアパートはどれですか。","options":["さくらハイツです。","シャトレ朝日が丘です。","レジデンス高宮です。","メゾン・ド・すみれです。"],"answer":2},{"text":"43. 「私」は、かぜをひいて病院に行く前、どんな生活をしていましたか。","options":["夜遅くに家に帰っていました。","夜遅くまで、勉強していました。","朝早くに起きて、勉強していました。","朝ごはんを食べていませんでした。"],"answer":1,"passage":"<strong>【４３－４４】</strong> 次の文章を読んで、問題に答えてください。<br><br>\n少し前まで私は、夜遅くまで起きていました。仕事に役立てようと、勉強をしていたのです。<br>\nでも、ある日、かぜをひいて病院に行くと、お医者さんに「6時間は寝てください」と言われました。かぜは、寝る時間が少ないせいだけではないかもしれないけれど、生活を変えたほうがいいと思いました。体を壊したら、勉強しても仕事で使えません。<br>\n調べてみると、寝る時間がとても少ないといろいろなことが起こることがわかりました。仕事がすすまず、失敗もしやすくなり、気持ちのバランスをとることも難しくなるそうです。私もそういうことがよくありました。<br>\nできれば6.5時間から7時間は寝て、毎日同じ時間に起きてごはんを食べ、太陽の日を浴びるのが、良いそうです。夕食も遅い時間は良くないということでした。それから、寝る90分前からは、スマホやパソコンなどを見るのはやめたほうがいいともありました。私にとっては、<u>これ</u>が一番難しかったです。<br>\n私は、できるところから変えています。しっかり眠れた日は、体の調子が全然違います。みなさんも、一度寝る時間を増やすことについて考えてみてください。"},{"text":"44. 「<u>これ</u>」とは、何ですか。","options":["毎日6.5時間以上眠ることです。","毎朝同じ時間に起きて、太陽の日を浴びることです。","朝ごはんを食べることと、夕ごはんを遅い時間に食べないことです。","寝る90分前にスマホなどを見ないことです。"],"answer":3},{"text":"45. 「私」は、動物園がある意味について、どう思っていましたか。","options":["動物園は、来た人を楽しませるところだとしか思っていませんでした。","動物や自然のことを考えられる大事な場所だと思っていました。","減っている動物を増やすことが、一番大切な意味だと思っていました。","動物の研究をすすめるために動物園があるのだと思っていました。"],"answer":0,"passage":"<strong>【４５－４６】</strong> 次の文章を読んで、問題に答えてください。<br><br>\n動物園は、珍しい動物がいて見ているだけで楽しく過ごせます。私は、来た人を楽しませることが、動物園がある意味だと思っていました。でも、もっと重要な意味があったのです。<br>\n動物園では、４つの活動が行われています。１つ目は、人びとに楽しんでもらうこと、２つ目は、教育の機会を作ることです。動物が暮らせる自然を人間が壊してしまったため、動物の数が減っています。それなのに、都会に暮らす人たちは、そのような問題に興味を持たないことが多いです。本物の動きや声などを見たり聞いたりして、考えるきっかけにしてもらうのです。<br>\n３つ目は、動物を増やすことです。どの動物園にどの種類の動物がいるかがわかるようにし、良い結婚相手を探すのに役立てています。また、同じ種類の動物を１つの動物園に集めることもしています。４つ目は、調査や研究です。動物園は、珍しい動物が多く、育てるためには詳しく知らなければならないからです。<br>\n動物園全体に来る人は減っていて、園の数も少なくなっています。しかし、動物がすることがよく見えるように変えたいくつかの動物園は、来る人が増えたそうです。他の動物園でも動物の見せ方をよくしようとして、変えています。今度、私も、友人を誘ってひさしぶりに動物園に行きたいと思います。"},{"text":"46. 文章の内容と合っているのは、どれですか。","options":["「私」は、よく動物園に行って珍しい動物を見ています。","動物が減ったために、昔より動物園が少なくなりました。","動物の見せ方を変える動物園が増えてきています。","今も昔も動物園は、動物の同じような場面ばかりを見せています。"],"answer":2},{"text":"47. 会社は、駅から<u>ちかい</u>です。","options":["遠い","近い","強い","弱い"],"answer":1,"passage":"<strong>漢字問題Ａ</strong> 次の<u>ひらがな</u>の漢字をそれぞれ１・２・３・４の中から１つ選んでください。"},{"text":"48. <u>はやし</u>の中を散歩します。","options":["林","森","村","門"],"answer":0},{"text":"49. <u>やさい</u>を作ります。","options":["世界","洋服","工業","野菜"],"answer":3},{"text":"50. 商品を店へ<u>はこんで</u>もらいました。","options":["学んで","死んで","進んで","運んで"],"answer":3},{"text":"51. 私は、<u>いぬ</u>が好きです。","options":["歌","牛","犬","鳥"],"answer":2},{"text":"52. バスで会社に<u>かよって</u>います。","options":["通って","切って","売って","走って"],"answer":0},{"text":"53. このスープは、<u>あじ</u>が薄いです。","options":["市","姉","味","妹"],"answer":2},{"text":"54. <u>ふね</u>に乗ります。","options":["港","線","船","程"],"answer":2},{"text":"55. 紅茶が<u>あつくて</u>飲めません。","options":["細くて","熱くて","速くて","若くて"],"answer":1},{"text":"56. あそこに<u>こうどう</u>があります。","options":["講堂","練習","適当","歴史"],"answer":0},{"text":"57. そこに<u>銀行</u>があります。","options":["きんこう","ぎんこう","ぎんいき","ぎんぎょう"],"answer":1,"passage":"<strong>漢字問題Ｂ</strong> <u>　　</u>の漢字の読み方を１・２・３・４の中から１つ選んでください。"},{"text":"58. <u>低</u>いテーブルを探しています。","options":["ひく","たか","ほそ","ふる"],"answer":0},{"text":"59. <u>映画</u>を見るのが好きです。","options":["えいか","えいが","えが","えいがく"],"answer":1},{"text":"60. <u>急</u>にお腹が痛くなりました。","options":["きゅ","いそ","とつ","きゅう"],"answer":3},{"text":"61. <u>光</u>が消えました。","options":["ほし","あかり","ひかり","ひ"],"answer":2},{"text":"62. <u>台風</u>がちかづいています。","options":["たいふう","だいふう","たいかぜ","だいかぜ"],"answer":0},{"text":"63. パクさんは、<u>都合</u>が悪いです。","options":["とごう","つごう","とあい","つあい"],"answer":1},{"text":"64. 来週から<u>忙</u>しくなりそうです。","options":["たの","さび","いそが","かな"],"answer":2},{"text":"65. これだけで<u>満足</u>です。","options":["まんそく","まんあし","まんぞく","めんぞく"],"answer":2},{"text":"66. <u>涙</u>が出ます。","options":["あせ","ち","いき","なみだ"],"answer":3},{"text":"67. Ａ：いつも図書館で本をたくさん借りていますね。<br>Ｂ：はい。休みの日は、（Ａ）じゅう、家で本を（Ｂ）います。","options":["（Ａ）一日　（Ｂ）読んで","（Ａ）一日　（Ｂ）読み","（Ａ）一回　（Ｂ）読んで","（Ａ）毎日　（Ｂ）読んだ"],"answer":0,"passage":"<strong>記述問題Ａ</strong> 文の（Ａ）と（Ｂ）に入る言葉の組み合わせとして、一番いいものを１・２・３・４の中から選んでください。"},{"text":"68. Ａ：そちらのコピーは、もう（Ａ）ましたか。私もコピーしたいんですが。<br>Ｂ：あと少しなので、もうしばらくお（Ｂ）ください。","options":["（Ａ）終わり　（Ｂ）待って","（Ａ）終わっ　（Ｂ）待ち","（Ａ）終わり　（Ｂ）待ち","（Ａ）終わる　（Ｂ）待ち"],"answer":2},{"text":"69. （電話で）<br>部下：体の（Ａ）が悪いので、今日は、会社を（Ｂ）いただけませんか。<br>上司：わかりました。そうしてください。","options":["（Ａ）具合　（Ｂ）休んで","（Ａ）気分　（Ｂ）休ませて","（Ａ）具合　（Ｂ）休み","（Ａ）具合　（Ｂ）休ませて"],"answer":3},{"text":"70. 私は、ここへ来る途中、雨に（Ａ）て、ふくが（Ｂ）しまいました。","options":["（Ａ）降られ　（Ｂ）ぬれて","（Ａ）降っ　（Ｂ）ぬれて","（Ａ）降られ　（Ｂ）ぬらして","（Ａ）降らせ　（Ｂ）ぬれて"],"answer":0},{"text":"71. ここに【１．あなた → ２．名前 → ３．ボールペン】書いてください。","options":["あなたが名前をボールペンで","あなたの名前をボールペンで","あなたの名前でボールペンを","あなたの名前をボールペンに"],"answer":1,"passage":"<strong>記述問題Ｂ</strong> 【　】の言葉を１．→２．→３．の順に全部使って文を作ります。【　】に入る文として、一番いいものを１・２・３・４の中から選んでください。"},{"text":"72. 先月、私は、出張で【１．北海道 → ２．行く → ３．とき】、東京の社員へのおみやげに、このお菓子を買ってきました。","options":["北海道を行ったとき","北海道へ行くとき","北海道へ行ったとき","北海道で行ったとき"],"answer":2},{"text":"73. 日が暮れて、空が【１．暗い → ２．なる → ３．始める】ました。","options":["暗いになり始め","暗くなり始め","暗くなって始め","暗くなる始め"],"answer":1},{"text":"74. 石田：誰か【１．絵 → ２．かく → ３．上手】人は、いませんか。<br>青木：それなら、山下さんがいいと思います。","options":["絵をかくのが上手だ","絵がかくのが上手な","絵をかくのに上手な","絵をかくのが上手な"],"answer":3}],"choukai":{"endpoint":"https://script.google.com/macros/s/AKfycbwYrT7futaKdDpGetNBNompvAqWr32XnOq9WaSBmvmDFlXZRzF7K5d3xWcrAjNNBjLh/exec","bagian":[{"key":"foto","label":"写真問題 Foto","sampai":6,"poin":5},{"key":"choudokukai","label":"聴読解問題 Choudokkai","sampai":12,"poin":10},{"key":"outou","label":"応答問題 Outou","sampai":28,"poin":10},{"key":"kaiwa","label":"会話・説明問題 Kaiwa","sampai":38,"poin":10}],"opsi4Sampai":12,"ringkas":[13,28],"besar":[29,38],"waktuDetik":2100,"audio":"jtestdev3/audio/jtestde173.mp3","sections":[{"name":"写真問題","intro":"<p>写真問題</p><img src=\"jtestdev3/img/contoh1.jpg\">","questions":[{"type":"image","content":"jtestdev3/img/1.jpg"},{"type":"image","content":"jtestdev3/img/2.jpg"},{"type":"image","content":"jtestdev3/img/3.jpg"},{"type":"image","content":"jtestdev3/img/4.jpg"},{"type":"image","content":"jtestdev3/img/5.jpg"},{"type":"image","content":"jtestdev3/img/6.jpg"}]},{"name":"聴読解問題","intro":"<p>マークしてください</p><img src=\"jtestdev3/img/contoh2.jpg\">","questions":[{"type":"image","content":"jtestdev3/img/7.jpg"},{"type":"image","content":"jtestdev3/img/8.jpg"},{"type":"image","content":"jtestdev3/img/9.jpg"},{"type":"image","content":"jtestdev3/img/10.jpg"},{"type":"image","content":"jtestdev3/img/11.jpg"},{"type":"image","content":"jtestdev3/img/12.jpg"}]},{"name":"応答問題","intro":"<p>（問題だけ聞いて答えてください）</p>","questions":[{"type":"text","content":"問題 13"},{"type":"text","content":"問題 14"},{"type":"text","content":"問題 15"},{"type":"text","content":"問題 16"},{"type":"text","content":"問題 17"},{"type":"text","content":"問題 18"},{"type":"text","content":"問題 19"},{"type":"text","content":"問題 20"},{"type":"text","content":"問題 21"},{"type":"text","content":"問題 22"},{"type":"text","content":"問題 23"},{"type":"text","content":"問題 24"},{"type":"text","content":"問題 25"},{"type":"text","content":"問題 26"},{"type":"text","content":"問題 27"},{"type":"text","content":"問題 28"}]},{"name":"会話・説明問題 (29-38)","intro":"<p>例題<br>1 みみが痛いからです。<br>2 あたまが痛いからです。<br>3 はが痛いからです。</p>","questions":[{"text":"問題 29","options":["<ruby>仕事<rt>しごと</rt></ruby>の前に、<ruby>喫茶店<rt>きっさてん</rt></ruby>で<ruby>食事<rt>しょくじ</rt></ruby>するからです。","8時半から<ruby>会議<rt>かいぎ</rt></ruby>に<ruby>出席<rt>しゅっせき</rt></ruby>するからです。","<ruby>混<rt>こ</rt></ruby>んでいる電車に乗りたくないからです。"]},{"text":"問題 30","options":["会議の<ruby>資料<rt>しりょう</rt></ruby>を読みます。","サンドイッチを食べます。","会議に出ます。"]},{"text":"問題 31","options":["<ruby>他<rt>ほか</rt></ruby>の人が第2<ruby>会議室<rt>かいぎしつ</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うからです。","会議に<ruby>出席<rt>しゅっせき</rt></ruby>する人が<ruby>増<rt>ふ</rt></ruby>えたからです。","第2会議室の<ruby>機械<rt>きかい</rt></ruby>がうまく<ruby>動<rt>うご</rt></ruby>かないからです。"]},{"text":"問題 32","options":["<ruby>資料<rt>しりょう</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ります。","資料のコピーをします。","お<ruby>茶<rt>ちゃ</rt></ruby>を買いに行きます。"]},{"text":"問題 33","options":["高校の友だちと会う<ruby>予定<rt>よてい</rt></ruby>だからです。","学校が休みだからです。","あねの<ruby>結婚式<rt>けっこんしき</rt></ruby>があるからです。"]},{"text":"問題 34","options":["女の人は、今、<ruby>大学生<rt>だいがくせい</rt></ruby>です。","女の人は、今、<ruby>東京<rt>とうきょう</rt></ruby>に<ruby>住<rt>す</rt></ruby>んでいます。","男の人は、これから高校の友だちと会います。"]},{"text":"問題 35","options":["<ruby>仕事<rt>しごと</rt></ruby>がない日です。","仕事がある日の<ruby>朝<rt>あさ</rt></ruby>です。","仕事がある日の<ruby>夜<rt>よる</rt></ruby>です。"]},{"text":"問題 36","options":["男の人が<ruby>作<rt>つく</rt></ruby>った<ruby>米<rt>こめ</rt></ruby>や やさいです。","男の人の<ruby>両親<rt>りょうしん</rt></ruby>が作った米や やさいです。","男の人が作った<ruby>料理<rt>りょうり</rt></ruby>です。"]},{"text":"問題 37","options":["<ruby>妻<rt>つま</rt></ruby>と同じ会社で<ruby>働<rt>はたら</rt></ruby>くことの<ruby>長所<rt>ちょうしょ</rt></ruby>です。","妻と同じ会社で働くことの<ruby>短所<rt>たんしょ</rt></ruby>です。","妻とどこで出会ったかについてです。"]},{"text":"問題 38","options":["子どもがいません。","妻とは、大学で出会いました。","妻と同じ年に、会社に入りました。"]}]}],"kunci":{"1":1,"2":3,"3":2,"4":4,"5":3,"6":1,"7":4,"8":1,"9":3,"10":2,"11":3,"12":2,"13":3,"14":1,"15":2,"16":2,"17":1,"18":1,"19":2,"20":3,"21":2,"22":1,"23":2,"24":3,"25":1,"26":1,"27":3,"28":3,"29":3,"30":1,"31":3,"32":2,"33":3,"34":2,"35":1,"36":2,"37":1,"38":3}}};</script>
+    <script src="js/to-jtest-paket.js"></script>
+<script src="js/pilih-siswa.js"></script>
+<script src="js/pengawas-to.js"></script>
+</body>
+
+</html>
