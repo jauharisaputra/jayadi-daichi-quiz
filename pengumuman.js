@@ -6,7 +6,7 @@ const menus = {
  'daftar-ujian.html':'Daftar Ujian JFT & SSW','lapor-jft.html':'Lapor Hasil JFT',
  'rapor-siswa.html':'Rapor Siswa','progres-saya.html':'Progres Saya',
  'pengajuan-cuti.html':'Ajukan Cuti','daftar-cuti.html':'Daftar Cuti',
- 'kaiwa-kelas.html':'Kaiwa Kelas','#to-n4':'Try Out N4','#to-n5':'Try Out N5','#to-jft':'Try Out JFT'
+ 'kaiwa-kelas.html':'Kaiwa Kelas','#to-paket':'Try Out J.TEST','#to-jft':'Try Out JFT'
 };
 for(let n=1;n<=42;n++){
  menus['belajar_bab'+n+'.html']='Materi Bab '+n;
@@ -123,7 +123,7 @@ function suggest(s){
  if(/kaiwa/i.test(s))return 'kaiwa-kelas.html';
  if(/choukai|fukush[u]+/i.test(s)&&n)return Object.keys(menus).find(k=>k.startsWith(/choukai/i.test(s)?'minichoukai':'fukushuu')&&new RegExp('(?:bab|-)'+n+'-').test(k))||'';
  if(n)return (/worksheet/i.test(s)?'worksheet-':/kuis|quiz/i.test(s)?'bab':'belajar_bab')+n+'.html';
- if(/\bto\b|try out/i.test(s))return /jft/i.test(s)?'#to-jft':/n4/i.test(s)?'#to-n4':/n5/i.test(s)?'#to-n5':'';
+ if(/\bto\b|try out/i.test(s))return /jft/i.test(s)?'#to-jft':'#to-paket';
  return '';
 }
 function draft(raw){
