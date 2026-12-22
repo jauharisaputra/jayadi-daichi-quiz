@@ -26,7 +26,7 @@ const modal=document.createElement('dialog');
 modal.id='jn-dialog';
 modal.setAttribute('aria-labelledby','jn-title');
 modal.innerHTML=`<style>
-#jn-dialog,#jn-open,#jn-editor{font:16px/1.55 system-ui,sans-serif;color:#172944;text-align:left}
+#jn-dialog,.jn-bar,#jn-editor{font:16px/1.55 system-ui,sans-serif;color:#172944;text-align:left}
 #jn-dialog{margin:auto;padding:0;border:0;border-radius:20px;width:min(94vw,570px);max-width:96vw;max-height:90vh;max-height:90dvh;box-shadow:0 20px 90px #09182e50;background:white}
 #jn-dialog[open]{display:flex;flex-direction:column}
 #jn-dialog::backdrop{background:#0c1b33aa}
@@ -39,9 +39,11 @@ body:has(#jn-dialog[open]){overflow:hidden}
 #jn-copy p{margin:0 0 16px;color:#243952;font:inherit}
 #jn-copy p:first-child{background:#fff5df;padding:12px;border-radius:10px}
 #jn-actions{padding:12px 18px;display:grid;gap:8px;border-top:1px solid #dde4ed;overflow:auto;flex-shrink:0;max-height:32dvh}
-#jn-actions a,#jn-editor button,#jn-edit{background:#116750;color:white;font:700 15px/1.4 system-ui;text-decoration:none;text-align:center;padding:11px;border-radius:10px;border:none;cursor:pointer;overflow-wrap:anywhere}
+#jn-actions a,#jn-actions button,#jn-editor button,#jn-edit{background:#116750;color:white;font:700 15px/1.4 system-ui;text-decoration:none;text-align:center;padding:11px;border-radius:10px;border:none;cursor:pointer;overflow-wrap:anywhere}
 #jn-actions a[target]{background:#edf3fa;color:#214472;font-size:14px}
-#jn-open:not([hidden]){display:block;margin:16px auto;width:min(92%,900px);background:#fff5df;border:1px solid #f5c778;padding:14px;border-radius:12px;cursor:pointer;font-weight:bold}
+#jn-actions #jn-next{background:#fff5df;color:#663b00;border:1px solid #f5c778}
+.jn-bar:not([hidden]){display:block;margin:16px auto;width:min(92%,900px);background:#fff5df;border:1px solid #f5c778;padding:14px;border-radius:12px;cursor:pointer;font-weight:bold}
+.jn-bar:not([hidden])+.jn-bar:not([hidden]){margin-top:-6px}
 #jn-editor label{display:block;margin:12px 0;font-weight:bold}
 #jn-editor :is(textarea,select,input){box-sizing:border-box;display:block;width:100%;font:16px/1.45 system-ui;padding:9px;border:1px solid #a9b8ca;border-radius:8px;background:white;color:#172944}
 #jn-editor button{margin:5px 3px 5px 0}
@@ -49,7 +51,7 @@ body:has(#jn-dialog[open]){overflow:hidden}
 </style><header><button id="jn-close" aria-label="Tutup pengumuman" autofocus>×</button><small>JNLC　/　PENGUMUMAN</small><h2 id="jn-title"></h2></header><div id="jn-copy" tabindex="0"></div><div id="jn-actions"></div>`;
 document.body.append(modal);
 $('close').onclick=()=>modal.close();
-function show(d){
+function show(d,rest=[]){
  $('title').textContent=d.title;
  $('copy').replaceChildren();
  for(const block of d.body.split(/\n\s*\n/)){
@@ -69,20 +71,37 @@ function show(d){
  if(Object.hasOwn(menus,d.target))link(editor&&d.target.startsWith('#')?'index.html'+d.target:d.target,menus[d.target]+' →');
  const u=external(d.url);
  if(u)link(u.href,(d.label||'Buka tautan')+' ↗ '+u.hostname,true);
- modal.showModal();$('copy').scrollTop=0;
+ if(rest.length){
+   const b=document.createElement('button');b.type='button';b.id='jn-next';
+   b.textContent='Pengumuman berikutnya: '+rest[0].title+' →';
+   b.onclick=()=>show(rest[0],rest.slice(1));
+   actions.append(b);
+ }
+ if(!modal.open)modal.showModal();$('copy').scrollTop=0;
 }
 const read=()=>fetch('pengumuman.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()});
+// pengumuman.json may hold one announcement (old form) or a list; the first one shown first.
+const list=d=>(Array.isArray(d)?d:[d]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+const live=x=>x.title&&x.body&&!(x.until&&today()>x.until);
 if(open){
  const section=Object.keys(menus).includes(location.hash)&&location.hash?document.querySelector(location.hash):null;
  if(section)section.parentElement.open=true;
+ open.classList.add('jn-bar');
+ const bars=[open];
  async function refresh(){
   try{
-   const d=await read();
+   const all=list(await read()).filter(live);
+   for(const b of bars.splice(1))b.remove();
    open.hidden=true;
-   if(!d.title||!d.body||(d.until&&today()>d.until))return;
-   open.hidden=false;open.textContent='📢  '+d.title+'  ·  Baca kembali';
-   open.onclick=()=>show(d);
-   show(d);
+   if(!all.length)return;
+   let prev=open;
+   all.forEach((d,i)=>{
+    const b=i?document.createElement('button'):open;
+    if(i){b.type='button';b.className='jn-bar';prev.after(b);bars.push(b);prev=b;}
+    b.hidden=false;b.textContent='📢  '+d.title+'  ·  Baca kembali';
+    b.onclick=()=>show(d);
+   });
+   show(all[0],all.slice(1));
   }catch{ /* The rest of the homepage works offline. */ }
  }
  refresh();window.addEventListener('pageshow',e=>{if(e.persisted){modal.close();refresh()}});
@@ -92,6 +111,7 @@ if(!editor)return;
 editor.insertAdjacentHTML('beforeend',`
 <p>Tempel pesan untuk membuat draf secara otomatis di perangkat ini. Periksa tanggal, isi dan tujuan sebelum membagikan. Jangan sertakan data pribadi.</p>
 <label>Pesan asli<textarea id="jn-source" rows="5" autocomplete="off" placeholder="Tempel pesan akademik di sini…"></textarea></label>
+<label>Pengumuman yang diedit<select id="jn-pick"><option value="-1">➕ Pengumuman baru (tampil paling atas)</option></select></label>
 <button id="jn-load">Muat versi terbit</button>
 <label>Judul siswa<input id="jn-heading" maxlength="100"></label>
 <label>Isi untuk siswa<textarea id="jn-body" rows="10"></textarea></label>
@@ -103,7 +123,7 @@ editor.insertAdjacentHTML('beforeend',`
 <button id="jn-share">Salin untuk terbit</button>
 <button id="jn-off" style="background:#87312a">Siapkan penonaktifan</button>
 <p role="status" id="jn-status"></p>
-<div hidden id="jn-publish"><p>Ganti seluruh isi pengumuman.json di GitHub dengan hasil salinan, lalu pilih Commit changes ke main. Hanya pengelola repositori yang bisa menyimpan. Tunggu situs diperbarui.</p>
+<div hidden id="jn-publish"><p>Hasil salinan sudah memuat semua pengumuman yang masih aktif. Ganti seluruh isi pengumuman.json di GitHub dengan hasil salinan, lalu pilih Commit changes ke main. Hanya pengelola repositori yang bisa menyimpan. Tunggu situs diperbarui.</p>
 <textarea id="jn-data" readonly rows="3" aria-label="Data untuk GitHub"></textarea><br>
 <a href="https://github.com/jauharisaputra/jayadi-daichi-quiz/edit/main/pengumuman.json" target="_blank" rel="noopener" id="jn-edit">Buka editor GitHub ↗</a></div>`);
 for(const [v,k] of Object.entries(menus))$('target').add(new Option(k,v));
@@ -164,7 +184,22 @@ editor.oninput=e=>{
   status('Draf berdasarkan pola bahasa. Cek instruksi yang terlewat, data internal dan tujuan tautan.');
  }
 };
-$('load').onclick=async()=>{try{fill(await read());$('source').value='';status('Versi situs dimuat.')}catch{status('Gagal memuat versi situs.')}};
+// Published announcements; the editor changes one of them and keeps the rest.
+let published=null;
+const pickIndex=()=>Number($('pick').value);
+async function load(show){
+ const keep=pickIndex();
+ published=list(await read()).filter(x=>x.title||x.body);
+ const pick=$('pick');
+ while(pick.options.length>1)pick.remove(1);
+ published.forEach((x,i)=>pick.add(new Option((i+1)+'. '+(x.title||'(tanpa judul)')+(x.until?' · sampai '+x.until:'')+(live(x)?'':' · sudah berakhir'),i)));
+ // A pasted message starts a new announcement unless an existing one is picked.
+ pick.value=show&&keep<0&&published.length?0:keep<published.length?keep:-1;
+ if(show)fill(published[pickIndex()]||{});
+}
+$('pick').onchange=()=>{fill(published&&published[pickIndex()]||{});$('source').value='';status('')};
+$('load').onclick=async()=>{try{await load(true);$('source').value='';status('Versi situs dimuat: '+published.length+' pengumuman.')}catch{status('Gagal memuat versi situs.')}};
+load().catch(()=>{});
 function current(){
  const d={title:$('heading').value.trim()};
  for(const k of ['body','target','url','label','until'])d[k]=$(k).value.trim();
@@ -175,13 +210,26 @@ function current(){
  else return d;
 }
 $('preview').onclick=()=>{const d=current();if(d)show(d)};
-async function prepare(d){
- if(!d)return;
- if(d.title&&!confirm('Sudah memeriksa isi dan tujuan tautan? Hanya versi siswa ini yang akan disalin untuk situs publik.'))return;
- $('data').value=JSON.stringify(d,null,2);$('publish').hidden=false;
+async function prepare(items,ask){
+ if(!items)return;
+ if(ask&&!confirm('Sudah memeriksa isi dan tujuan tautan? Hanya versi siswa ini yang akan disalin untuk situs publik.'))return;
+ $('data').value=JSON.stringify(items,null,2);$('publish').hidden=false;
  try{await navigator.clipboard.writeText($('data').value);status('Disalin. Selesaikan di GitHub agar perubahan tampil untuk semua siswa.')}
  catch{$('data').select();status('Salin teks yang dipilih lalu buka GitHub.')}
 }
-$('share').onclick=()=>prepare(current());
-$('off').onclick=()=>prepare({});
+function others(){
+ if(!published){status('Muat versi terbit dulu agar pengumuman lain tidak terhapus.');return}
+ const i=pickIndex();
+ return {i,rest:published.filter((x,j)=>j!==i)};
+}
+$('share').onclick=()=>{
+ const d=current(),o=d&&others();if(!o)return;
+ const items=(o.i<0?[d,...o.rest]:published.map((x,j)=>j===o.i?d:x)).filter(live);
+ prepare(items,true);
+};
+$('off').onclick=()=>{
+ const o=others();if(!o)return;
+ if(o.i<0){status('Pilih pengumuman terbit yang akan dinonaktifkan.');return}
+ prepare(o.rest.filter(live),false);
+};
 })();
