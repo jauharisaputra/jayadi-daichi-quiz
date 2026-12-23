@@ -204,6 +204,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
         <div><label for="t-kelas">Kelas</label><select id="t-kelas" disabled><option>— masuk dulu —</option></select></div>
         <div><button class="btn green" id="t-load" disabled>Tampilkan Rapor Kelas</button></div>
         <div><button class="btn ghost" id="t-pantau-btn" disabled>📊 Pantauan Kelas</button></div>
+        <div><button class="btn ghost" id="t-rekap-btn" disabled title="Siswa yang alpa lebih dari 2 kali atau masih remedial, di semua kelas Anda (disusun tiap Senin pagi)">🗓️ Rekap Minggu Ini</button></div>
         <div><button class="btn ghost" id="t-ujian-btn" disabled>📝 Pendaftaran Ujian</button></div>
         <div><button class="btn ghost" id="t-to-btn" disabled>📅 Jadwal TO N4</button></div>
         <div><button class="btn ghost" id="t-cuti-btn" disabled>🗓️ Surat Cuti</button></div>
@@ -228,6 +229,7 @@ table.w tr.tot td{border-bottom:0;border-top:1.4px solid var(--navy);font-weight
       <div class="pantau" id="t-mcu" style="display:none"></div>
       <div class="pantau" id="t-pindah" style="display:none"></div>
       <div class="pantau" id="t-pantau" style="display:none"></div>
+      <div class="pantau" id="t-rekap" style="display:none"></div>
       <div class="list" id="t-list"></div>
     </div>
     <div class="msg" id="msg"></div><section id="meetPanel" hidden style="margin:16px 0;overflow:auto;background:#fff;padding:14px;border-radius:12px"></section>
@@ -384,6 +386,42 @@ document.addEventListener('click', async e => {
   if (b.dataset.pt === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener'); return; }
   try { await navigator.clipboard.writeText(teks); const a = b.textContent; b.textContent = '✅ Tersalin'; b.classList.add('ok'); setTimeout(() => { b.textContent = a; b.classList.remove('ok'); }, 1800); }
   catch (err) { prompt('Salin pesan berikut:', teks); }
+});
+
+/* ===== REKAP MINGGU INI: alpa > 2 dan remedial, semua kelas sensei (disusun tiap Senin pagi) ===== */
+let RK = null;
+function tampilRekap() {
+  const box = $('#t-rekap'), d = RK; if (!d) return;
+  const perlu = d.kelas.filter(k => k.siswa.length), aman = d.kelas.filter(k => !k.siswa.length && !k.galat), gagal = d.kelas.filter(k => k.galat);
+  const keras = d.kelas.reduce((n, k) => n + k.siswa.filter(s => s.keras).length, 0);
+  const rem = d.kelas.reduce((n, k) => n + k.siswa.filter(s => (s.remedial || []).length).length, 0);
+  box.innerHTML = `<h4>🗓️ Rekap Minggu Ini <span class="hint" style="font-weight:400">(disusun ${d.dibuat ? esc(tgl(d.dibuat)) : 'baru saja'})</span></h4>
+    <div class="hint" style="margin:0">Semua kelas ${d.user && d.user.admin ? '' : 'Anda '}di N5 dan N4: <b>${keras}</b> siswa alpa lebih dari 2 kali (peringatan keras) dan <b>${rem}</b> siswa masih remedial (Kuis Bab, Mini Choukai, Kaiwa, atau Worksheet di bawah 70). Fukushuu tidak dihitung karena tidak bisa diulang. Rekap diperbarui otomatis tiap Senin pukul 06.00 WIB; untuk data terbaru satu kelas, buka Pantauan Kelas.</div>
+    ${perlu.map(k => { const i = d.kelas.indexOf(k); return `<div style="margin-top:12px"><b>${esc(k.kelas)}</b> · ${esc(k.level)}${d.user && d.user.admin ? ' · ' + esc(k.sensei || '') : ''}
+      <span style="white-space:nowrap"><button type="button" class="mini" data-rk="salin" data-i="${i}">📋 Salin</button><button type="button" class="mini wa" data-rk="wa" data-i="${i}">WhatsApp</button></span>
+      <div class="geser"><table><tr><th>Nama</th><th>Alpa</th><th>Remedial</th></tr>${k.siswa.map(s => `<tr><td><b>${esc(s.nama)}</b><div class="hint" style="margin:0">${esc(s.nis || 'tanpa NIS')}</div></td>
+        <td>${s.keras ? '<b style="color:#b91c1c">' + s.alpa + '×</b><div class="hint" style="margin:0;color:#b91c1c">peringatan keras</div>' : s.alpa + '×'}${s.hadir === null || s.hadir === undefined || s.hadir === '' ? '' : '<div class="hint" style="margin:0">hadir ' + fmt(s.hadir) + '%</div>'}</td>
+        <td>${(s.remedial || []).length ? esc(s.remedial.join(', ')) : '–'}</td></tr>`).join('')}</table></div></div>`; }).join('')}
+    ${aman.length ? `<div class="hint" style="margin:10px 0 0">Aman minggu ini: ${aman.map(k => esc(k.kelas) + ' (' + esc(k.level) + ')').join(', ')}.</div>` : ''}
+    ${gagal.length ? `<div class="hint" style="margin:6px 0 0;color:#b91c1c">Belum terbaca: ${gagal.map(k => esc(k.kelas) + ' (' + esc(k.level) + ')').join(', ')}. Cek lewat Pantauan Kelas.</div>` : ''}
+    ${!d.kelas.length ? '<div class="hint">Belum ada kelas di rekap ini.</div>' : ''}`;
+  box.style.display = '';
+}
+$('#t-rekap-btn').onclick = () => busy($('#t-rekap-btn'), async () => {
+  msg('Memuat rekap minggu ini…', 'ok');
+  try { RK = await api({ action: 'rekapMinggu', level: $('#t-level').value, pin: PIN }); }
+  catch (e) { if (/aksi tidak dikenal/i.test(e.message)) throw new Error('Rekap Minggu Ini belum dipasang di server rapor. Hubungi Admin.'); throw e; }
+  tampilRekap();
+  const n = RK.kelas.filter(k => k.siswa.length).length;
+  msg(n ? `${n} kelas punya siswa yang perlu perhatian minggu ini.` : 'Semua kelas aman minggu ini.', 'ok');
+  $('#t-rekap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-rk]'); if (!b || !RK) return;
+  const teks = RK.kelas[+b.dataset.i].teksWa || '';
+  if (b.dataset.rk === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener'); return; }
+  try { await navigator.clipboard.writeText(teks); const a = b.textContent; b.textContent = '✅ Tersalin'; b.classList.add('ok'); setTimeout(() => { b.textContent = a; b.classList.remove('ok'); }, 1800); }
+  catch (err) { prompt('Salin rekap berikut:', teks); }
 });
 
 /* ===== ISI NIS YANG MASIH KOSONG (sensei kelas tsb.) ===== */
@@ -959,7 +997,7 @@ $('#t-login').onclick = () => busy($('#t-login'), async () => {
   const d = await api({ action: 'classes', level: $('#t-level').value, pin: PIN });
   const sel = $('#t-kelas');
   sel.innerHTML = d.classes.map(c => `<option value="${esc(c.kelas)}">${esc(c.kelas)} (${c.jumlah} siswa)${c.baru ? ' · kelas baru, belum ada di Raport' : ''}</option>`).join('');
-  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false; $('#t-to-btn').disabled = false; $('#t-mcu-btn').disabled = false;
+  sel.disabled = false; $('#t-load').disabled = false; $('#t-pantau-btn').disabled = false; $('#t-rekap-btn').disabled = false; $('#t-ujian-btn').disabled = false; $('#t-cuti-btn').disabled = false; $('#t-to-btn').disabled = false; $('#t-mcu-btn').disabled = false;
   muatUjian(true).catch(() => {});
   muatTo(true).catch(() => {});
   muatCuti(true).catch(() => {});
@@ -1116,6 +1154,12 @@ function demo(p) {
     { nama: 'Siswa Contoh Satu', nis: 'CONTOH-0001', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 92, rata: 88.5, rendah: [], hadir: 100, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], kaiwa: [{ unit: 1, bab: '1–4', nilai: 88 }, { unit: 5, bab: '5–8', nilai: 64 }], worksheet: [{ bab: 29, nilai: 82.5, otomatis: 70 }, { bab: 30, nilai: null, otomatis: 62 }], jft: { terbaik: 215, kali: 2, terakhir: '2026-11-28', lulus: true }, jtest: { nama: 'J.TEST F-G', maks: 350, maksT: 175, maksC: 175, batas: 245, kali: 2, tertulisTerbaik: 152, choukaiTerbaik: 140, terbaik: { tgl: '2026-12-21', tertulis: 152, choukai: 128, total: 280 }, lulus: true, terakhir: '2026-12-21', sesi: [] }, choukai: [{ bab: '1-4', terbaik: 86, terakhir: 82, kali: 3, waktu: '2026-12-11 16:13' }, { bab: '5-8', terbaik: 77, terakhir: 77, kali: 1, waktu: '2026-12-15 15:50' }], tanda: { belumKuis: false, rendah: false, absen: false } },
     { nama: 'Siswa Contoh Dua', nis: 'CONTOH-0002', dinilai: false, kuisSelesai: 5, kuisTarget: 8, belum: [6, 7, 8], nilaiAkhir: null, rata: 72, rendah: ['Bab 4'], hadir: 66.7, totalPertemuan: 12, alpaBeruntun: 2, terakhir: [], jft: { terbaik: 170, kali: 1, terakhir: '2026-11-20', lulus: false }, jtest: { nama: 'J.TEST F-G', maks: 350, maksT: 175, maksC: 175, batas: 245, kali: 1, tertulisTerbaik: 98, choukaiTerbaik: null, terbaik: null, lulus: false, terakhir: '2026-12-21', sesi: [] }, tanda: { belumKuis: true, rendah: true, absen: true } },
     { nama: 'Siswa Contoh Tiga', nis: 'CONTOH-0003', dinilai: false, kuisSelesai: 8, kuisTarget: 8, belum: [], nilaiAkhir: 55, rata: 61, rendah: ['Bab 3', 'Bab 8'], hadir: 91.7, totalPertemuan: 12, alpaBeruntun: 0, terakhir: [], tanda: { belumKuis: false, rendah: true, absen: false } }], choukaiLain: [{ nama: 'kiel', bab: '1-4', terbaik: 64, kali: 1 }] };
+  if (p.action === 'rekapMinggu') return { ok: true, user: { nama: 'Sensei Contoh', admin: false }, dibuat: '2026-12-28T09:00:00+07:00', kelas: [
+    { level: 'N5', kelas: 'Kelas Contoh', sensei: 'Sensei Contoh', siswa: [
+      { nama: 'Siswa Contoh Dua', nis: 'CONTOH-0002', alpa: 3, hadir: 66.7, keras: true, remedial: ['Kuis Bab 4', 'Mini Choukai 5-8 (60)'] },
+      { nama: 'Siswa Contoh Tiga', nis: 'CONTOH-0003', alpa: 0, hadir: 91.7, keras: false, remedial: ['Kuis Bab 3', 'Kuis Bab 8', 'Kaiwa Bab 5–8 (64)'] }],
+      teksWa: '*Rekap mingguan Kelas Contoh (N5)*\nSenin, 28 Desember 2026\n\n*Alpa lebih dari 2 kali (PERINGATAN KERAS, berpengaruh ke kelulusan):*\n1. Siswa Contoh Dua: alpa 3 kali, kehadiran 66.7%\n\n*Masih remedial (nilai di bawah 70):*\n1. Siswa Contoh Dua: Kuis Bab 4, Mini Choukai 5-8 (60)\n2. Siswa Contoh Tiga: Kuis Bab 3, Kuis Bab 8, Kaiwa Bab 5–8 (64)\n\nKuis Bab boleh diulang sendiri. Mini Choukai, Kaiwa, dan Worksheet diulang bersama Sensei.' },
+    { level: 'N4', kelas: 'Kelas Contoh N4', sensei: 'Sensei Contoh', siswa: [], teksWa: '' }] };
   if (p.action === 'isiNis') return { ok: true, nis: String(p.nis).toUpperCase(), kode: 'CONTOH04', nama: p.nama, kelas: 'Kelas Contoh' };
   if (p.action === 'class') return { ok: true, meta, students: S.map((s, i) => ({ ...s, kodeAkses: 'CONTOH0' + (i + 1) })) };
   return { ok: true, meta, students: S.filter(s => s.nis === p.nis).slice(0, 1) };
