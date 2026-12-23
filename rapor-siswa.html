@@ -290,15 +290,31 @@ function api(params) {
 /* ===== PANTAUAN KELAS: siapa yang perlu diingatkan ===== */
 const WEB_JNLC = 'https://jauharisaputra.github.io/jayadi-daichi-quiz/';
 let PT = null, PT_FILTER = 'perlu';
-const perlu = s => s.tanda.belumKuis || s.tanda.rendah || s.tanda.absen;
+/* Aturan ulang: kuis bab boleh diulang hanya jika masih remedial (< 70); Fukushuu tidak bisa diulang;
+   Mini Choukai, Kaiwa, dan Worksheet boleh diulang jika nilainya rendah (< 70). Alpa > 2 kali = peringatan keras. */
+const BATAS_ULANG = 70, BATAS_ALPA = 2;
+const babRendah = s => (s.rendah || []).filter(r => /^Bab /.test(r));
+const fukRendah = s => (s.rendah || []).filter(r => /^Fukushuu /.test(r));
+const chkRendah = s => (s.choukai || []).filter(c => c.terbaik < BATAS_ULANG);
+/** Jumlah alpa (tanpa keterangan) di seluruh pertemuan. Jika server belum mengirim angka ini, dihitung dari 6 pertemuan terakhir. */
+const jmlAlpa = s => typeof s.alpa === 'number' ? s.alpa : (s.terakhir || []).filter(x => /^(X|A)$/i.test(String(x).trim())).length;
+const alpaKeras = s => jmlAlpa(s) > BATAS_ALPA;
+const perlu = s => s.tanda.belumKuis || s.tanda.rendah || s.tanda.absen || alpaKeras(s) || chkRendah(s).length > 0;
 function pesanPengingat(s) {
   const baris = [];
   if (s.belum.length) baris.push('📚 Kuis yang belum dikerjakan: ' + s.belum.slice(0, 5).map(b => 'Bab ' + b).join(', ') + (s.belum.length > 5 ? ' (+' + (s.belum.length - 5) + ' lagi)' : '') +
     '\n' + s.belum.slice(0, 3).map(b => '   ' + WEB_JNLC + 'bab' + b + '.html').join('\n'));
-  if (s.rendah.length) baris.push('🔁 Nilai masih di bawah 70 (boleh diulang): ' + s.rendah.slice(0, 5).join(', '));
+  const br = babRendah(s), fr = fukRendah(s), cr = chkRendah(s);
+  if (br.length) baris.push('🔁 Kuis bab yang nilainya masih remedial (di bawah 70), boleh diulang: ' + br.slice(0, 5).join(', ') + (br.length > 5 ? ' (+' + (br.length - 5) + ' lagi)' : '') +
+    '\n' + br.slice(0, 3).map(b => '   ' + WEB_JNLC + 'bab' + b.replace(/\D/g, '') + '.html').join('\n'));
+  if (fr.length) baris.push('📘 Nilai ' + fr.slice(0, 4).join(', ') + ' masih di bawah 70. Fukushuu tidak bisa diulang, jadi pelajari kembali materinya ya.');
+  if (cr.length) baris.push('🎧 Mini Choukai yang nilainya masih rendah, boleh diulang: ' + cr.map(c => 'Bab ' + c.bab + ' (' + c.terbaik + ')').join(', '));
+  if (br.length || fr.length || cr.length) baris.push('ℹ️ Yang boleh diulang: kuis bab jika nilainya di bawah 70, serta Mini Choukai, Kaiwa, dan Worksheet jika nilainya rendah. Fukushuu tidak bisa diulang.');
   if (s.jtest && s.jtest.terbaik) baris.push('📝 Try Out ' + s.jtest.nama + ': total terbaik ' + s.jtest.terbaik.total + '/' + s.jtest.maks + ' (tertulis ' + s.jtest.terbaik.tertulis + ' + Choukai ' + s.jtest.terbaik.choukai + ')' + (s.jtest.lulus ? ' — sudah lulus. Mantap!' : ' — batas lulus ' + s.jtest.batas + ', ayo coba lagi!'));
   if (s.jft) baris.push('🎌 Try Out JFT Basic A2: skor terbaik ' + s.jft.terbaik + '/250' + (s.jft.lulus ? ' — sudah lulus (≥ 200). Mantap!' : ' — batas lulus 200, ayo coba lagi!'));
-  if (s.tanda.absen) baris.push('🗓️ Kehadiran kamu ' + (s.hadir === null ? '-' : s.hadir + '%') + (s.alpaBeruntun >= 2 ? ' dan sudah ' + s.alpaBeruntun + ' kali berturut-turut tidak hadir' : '') + '. Usahakan hadir di pertemuan berikutnya ya.');
+  const cuti = 'Jika berhalangan masuk, segera beri tahu Sensei. Jika tidak bisa mengikuti kelas dalam waktu lama, ajukan cuti di:\n   ' + WEB_JNLC + 'pengajuan-cuti.html';
+  if (alpaKeras(s)) baris.push('⚠️ PERINGATAN KERAS: kamu sudah ' + jmlAlpa(s) + ' kali tidak hadir tanpa keterangan (alpa). Ketidakhadiran ini mempengaruhi kelulusan kelas, jadi wajib hadir di setiap pertemuan berikutnya.\n' + cuti);
+  else if (s.tanda.absen) baris.push('🗓️ Kehadiran kamu ' + (s.hadir === null ? '-' : s.hadir + '%') + (s.alpaBeruntun >= 2 ? ' dan sudah ' + s.alpaBeruntun + ' kali berturut-turut tidak hadir' : '') + '. Usahakan hadir di pertemuan berikutnya ya.\n' + cuti);
   return 'Halo ' + s.nama + ', ini pengingat dari Sensei (Jayadi Nihongo Learning Center) 🙏\n\n' + (baris.length ? baris.join('\n\n') : 'Terima kasih sudah rajin belajar, pertahankan ya!') +
     '\n\n📈 Pantau perkembanganmu di Progres Saya:\n' + WEB_JNLC + 'progres-saya.html\n\n頑張ってください！ Semangat!';
 }
@@ -329,11 +345,11 @@ function tampilPantau() {
     </div>
     ${L.length ? `<div class="geser-info" style="padding:0 0 4px">↔ Geser tabel ke samping untuk melihat semua kolom.</div><div class="geser"><table><tr><th>Nama</th><th>Kuis sampai bab ${d.babAkhir || '-'}</th><th>Nilai</th><th>Kehadiran</th><th>TO J.TEST</th><th>JFT</th><th>Mini Choukai</th><th>Perlu</th><th>Ingatkan</th></tr>${L.map(s => {
       const i = d.siswa.indexOf(s);
-      const tg = [s.tanda.belumKuis ? '<span class="tg k">belum kuis</span>' : '', s.tanda.rendah ? '<span class="tg r">nilai rendah</span>' : '', s.tanda.absen ? '<span class="tg a">absen</span>' : ''].join('') || '<span class="tg ok">aman</span>';
+      const tg = [s.tanda.belumKuis ? '<span class="tg k">belum kuis</span>' : '', s.tanda.rendah ? '<span class="tg r">nilai rendah</span>' : '', s.tanda.absen || alpaKeras(s) ? '<span class="tg a">' + (alpaKeras(s) ? 'alpa &gt; 2' : 'absen') + '</span>' : ''].join('') || '<span class="tg ok">aman</span>';
       return `<tr><td><b>${esc(s.nama)}</b><div class="hint" style="margin:0">${esc(s.nis || 'tanpa NIS')}</div></td>
         <td>${s.kuisSelesai}/${s.kuisTarget}${s.belum.length ? '<div class="hint" style="margin:0">belum: ' + esc(s.belum.slice(0, 6).join(', ')) + (s.belum.length > 6 ? '…' : '') + '</div>' : ''}</td>
         <td>${s.rata === null ? '–' : 'rata ' + fmt(s.rata)}${s.rendah.length ? '<div class="hint" style="margin:0">&lt;70: ' + esc(s.rendah.slice(0, 4).join(', ')) + '</div>' : ''}</td>
-        <td>${s.hadir === null ? '–' : fmt(s.hadir) + '%'}${s.alpaBeruntun >= 2 ? '<div class="hint" style="margin:0">' + s.alpaBeruntun + '× alpa berturut</div>' : ''}</td>
+        <td>${s.hadir === null ? '–' : fmt(s.hadir) + '%'}${s.alpaBeruntun >= 2 ? '<div class="hint" style="margin:0">' + s.alpaBeruntun + '× alpa berturut</div>' : ''}${alpaKeras(s) ? '<div class="hint" style="margin:0;color:#b91c1c"><b>' + jmlAlpa(s) + '× alpa</b></div>' : ''}</td>
         <td>${selJtest(s.jtest)}</td>
         <td>${s.jft ? '<b>' + s.jft.terbaik + '</b>/250 ' + (s.jft.lulus ? '✅' : '') + '<div class="hint" style="margin:0">' + s.jft.kali + '× · ' + esc(s.jft.terakhir || '') + '</div>' : '–'}</td>
         <td>${(s.choukai || []).length ? s.choukai.map(c => '<div>Bab ' + esc(c.bab) + ': <b>' + c.terbaik + '</b><span class="hint" style="margin:0"> · ' + c.kali + '×' + (c.kali > 1 ? ', terakhir ' + c.terakhir : '') + '</span></div>').join('') : '–'}</td>
@@ -346,6 +362,7 @@ function tampilPantau() {
 $('#t-pantau-btn').onclick = () => busy($('#t-pantau-btn'), async () => {
   msg('Menyusun pantauan kelas… (beberapa detik)', 'ok');
   PT = await api({ action: 'pantau', level: $('#t-level').value, pin: PIN, kelas: $('#t-kelas').value });
+  PT.siswa.forEach(s => { if (alpaKeras(s)) s.tanda.absen = true; });   // alpa > 2 ikut masuk "Sering absen"
   PT_FILTER = PT.siswa.some(perlu) ? 'perlu' : 'semua';
   tampilPantau();
   msg(`Pantauan ${PT.kelas}: ${PT.siswa.filter(perlu).length} dari ${PT.siswa.length} siswa perlu diingatkan.`, 'ok');
