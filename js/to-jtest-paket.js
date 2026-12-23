@@ -435,6 +435,13 @@ function mulaiChoukai() {
 
 function buatSoalChoukai() {
     const c = $("questionsC");
+    if (!document.getElementById("gayaOpsiTeks")) {
+        const st = document.createElement("style");
+        st.id = "gayaOpsiTeks";
+        st.textContent = ".opsi-c.opsi-teks label { display: block; text-align: left; line-height: 1.8; }" +
+            ".opsi-c.opsi-teks .opsi-teks-isi { margin-left: 10px; }";
+        document.head.appendChild(st);
+    }
     let html = "";
     let nomor = 1;
     CK.sections.forEach(sec => {
@@ -445,17 +452,23 @@ function buatSoalChoukai() {
             if (!(nomor >= CK.ringkas[0] && nomor <= CK.ringkas[1])) {
                 if (q.type === "image") konten = '<img src="' + esc(q.content) + '" alt="Soal ' + nomor + '">';
                 else if (q.type === "text") konten = "<p>" + q.content + "</p>";
-                else konten = q.content || "";
+                else if (q.content) konten = q.content;
+                // Soal berbentuk teks + pilihan (mis. 会話・説明問題 versi D-E 170-174, F-G 144/145/176-180):
+                // teks soal hanya ditampilkan bila bukan sekadar "問題 N".
+                if (q.text && !/^\s*問題\s*\d+\s*$/.test(q.text)) konten += "<p>" + q.text + "</p>";
             }
             const besar = nomor >= CK.besar[0] && nomor <= CK.besar[1];
             const jml = nomor <= CK.opsi4Sampai ? 4 : 3;
+            // Pilihan jawaban tertulis (q.options) ditampilkan di samping nomornya; nilai tetap 1..jml.
+            const teksOpsi = Array.isArray(q.options) && q.options.length === jml ? q.options : null;
             let opsi = "";
             for (let v = 1; v <= jml; v++) {
                 const cek = state.jawabC[nomor] === v ? " checked" : "";
-                opsi += '<label><input type="radio" name="c' + nomor + '" value="' + v + '"' + cek + "> " + v + "</label>";
+                opsi += '<label><input type="radio" name="c' + nomor + '" value="' + v + '"' + cek + "> " + v +
+                    (teksOpsi ? '<span class="opsi-teks-isi">' + teksOpsi[v - 1] + "</span>" : "") + "</label>";
             }
             html += '<div class="question-c' + (besar ? " question-large" : "") + '" id="qc' + nomor + '">' +
-                "<p><b>Soal " + nomor + "</b></p>" + konten + '<div class="opsi-c">' + opsi + "</div></div>";
+                "<p><b>Soal " + nomor + "</b></p>" + konten + '<div class="opsi-c' + (teksOpsi ? " opsi-teks" : "") + '">' + opsi + "</div></div>";
             nomor++;
         });
     });
