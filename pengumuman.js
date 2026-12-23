@@ -16,7 +16,7 @@ for(let n=1;n<=42;n++){
 for(const range of ['1-4','5-8','9-12','13-16','17-20','21-22','23-26','27-30','31-34','35-38','39-42']){
  const n5=parseInt(range)<23;
  menus[(n5?'fukushuu-':'fukushuubab')+range+'.html']='Fukushuu '+range;
- menus['minichoukain'+(n5?5:4)+'bab'+range+'.html']='Mini Choukai '+range;
+ if(['1-4','5-8','27-30','31-34'].includes(range)) menus['minichoukain'+(n5?5:4)+'bab'+range+'.html']='Mini Choukai '+range;
 }
 function external(s){
  try { const u=new URL(s); if(u.protocol==='https:' && !u.username && !u.password && u.hostname.includes('.')) return u; } catch{}
