@@ -327,11 +327,13 @@ function pesanPengingat(s) {
 function selJtest(j) {
   if (!j) return '–';
   const kecil = t => '<div class="hint" style="margin:0">' + t + '</div>';
+  const ragu = j.ragu ? kecil('⚠️ ' + j.ragu + ' hasil lama tidak ditampilkan: namanya sama dengan siswa lain dan kelasnya tidak tercatat') : '';
+  if (!j.kali) return ragu ? '–' + ragu : '–';
   const bagian = 'tertulis ' + (j.tertulisTerbaik === null ? '–' : j.tertulisTerbaik + '/' + j.maksT) + ' · Choukai ' + (j.choukaiTerbaik === null ? '–' : j.choukaiTerbaik + '/' + j.maksC);
-  if (!j.terbaik) return '<span class="hint" style="margin:0">belum lengkap</span>' + kecil(bagian) + kecil(j.kali + '× · ' + esc(j.terakhir || ''));
+  if (!j.terbaik) return '<span class="hint" style="margin:0">belum lengkap</span>' + kecil(bagian) + kecil(j.kali + '× · ' + esc(j.terakhir || '')) + ragu;
   return '<b>' + j.terbaik.total + '</b>/' + j.maks + ' ' + (j.lulus ? '✅' : '') +
     kecil('T ' + j.terbaik.tertulis + ' + C ' + j.terbaik.choukai + ' · ' + esc(j.terbaik.tgl || '')) +
-    kecil(j.kali + '× · lulus ≥ ' + j.batas);
+    kecil(j.kali + '× · lulus ≥ ' + j.batas) + ragu;
 }
 function tampilPantau() {
   const box = $('#t-pantau'), d = PT; if (!d) return;
@@ -339,7 +341,7 @@ function tampilPantau() {
   const L = d.siswa.filter(s => PT_FILTER === 'semua' ? true : PT_FILTER === 'perlu' ? perlu(s) : s.tanda[PT_FILTER]);
   const babInfo = d.babAkhir ? 'Bab terakhir kelas: <b>' + d.babAkhir + '</b> ' + (d.sumberBab === 'absensi' ? '(dari Progres Bab di Absensi)' : '(perkiraan: bab yang sudah dicapai separuh kelas)') : 'Bab terakhir kelas belum diketahui';
   box.innerHTML = `<h4>📊 Pantauan ${esc(d.kelas)} · ${esc(d.level)} <span class="hint" style="font-weight:400">(${esc(d.tab)})</span></h4>
-    <div class="hint" style="margin:0">${babInfo}. Kehadiran dari sheet Absensi; nilai dari kuis & Fukushuu (skor terbaik); TO J.TEST = total tes tertulis + Choukai terbaik dalam satu sesi (lulus 70%; tes tertulis dicocokkan dari nama siswa); JFT = skor terbaik Try Out JFT Basic A2; Mini Choukai = skor terbaik latihan Mini Choukai per bagian bab (ketiganya hanya pantauan, tidak masuk rapor); Kaiwa = nilai terbaru dari Sensei per kelompok bab; Worksheet = nilai tugas harian Bab 29–33 (menunggu = uraian belum dikoreksi Sensei).</div>
+    <div class="hint" style="margin:0">${babInfo}. Kehadiran dari sheet Absensi; nilai dari kuis & Fukushuu (skor terbaik); TO J.TEST = total tes tertulis + Choukai terbaik dalam satu sesi (lulus 70%; dicocokkan dari nama dan kelas siswa); JFT = skor terbaik Try Out JFT Basic A2; Mini Choukai = skor terbaik latihan Mini Choukai per bagian bab (ketiganya hanya pantauan, tidak masuk rapor); Kaiwa = nilai terbaru dari Sensei per kelompok bab; Worksheet = nilai tugas harian Bab 29–33 (menunggu = uraian belum dikoreksi Sensei).</div>
     ${d.kelasBaru ? '<div class="hint" style="margin:6px 0 0">Kelas ini baru ada di sheet Absensi dan belum dimasukkan ke Raport, jadi nilai rapornya belum ada.</div>' : ''}
     <div class="ptab">
       <button data-pf="perlu" class="${PT_FILTER === 'perlu' ? 'on' : ''}">Perlu diingatkan (${np})</button>
