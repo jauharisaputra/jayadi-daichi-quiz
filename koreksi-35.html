@@ -1,0 +1,78 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koreksi Uraian 35 · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f7;color:#18354c;font:16px/1.6 system-ui,sans-serif}main{max-width:830px;margin:auto;padding:16px}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a,summary{color:#046d65;font-weight:650;cursor:pointer;text-decoration:none}header,section,article,footer{border-radius:18px;padding:clamp(16px,4vw,28px);margin:15px 0;background:white;box-shadow:0 3px 15px #153a5010}header{background:linear-gradient(118deg,#103653,#096862);color:white}h1,h2,h3,p{margin:4px 0 12px;line-height:1.45}small{letter-spacing:.06em}button,select,input{padding:12px;font:inherit;border-radius:10px;border:1px solid #b4cad6;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:650}button:hover,input:focus,select:focus{outline:2px solid #149383}button.primary{background:#026b62;color:white;border:0}button:disabled{opacity:.5;cursor:default}input,select{width:100%}label{display:block;margin-bottom:12px;font-weight:600}.row label{flex:1 1 165px}.student{width:100%;text-align:left;margin:6px 0;overflow-wrap:anywhere}.student span{color:#07655e}.student.pending span{color:#965000}blockquote{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf6f5;border-left:4px solid teal;padding:14px;margin:14px 0;font-size:18px;line-height:1.9}details{margin-bottom:16px}details p{padding:10px;background:#fff7dc}article input{width:100px;margin-left:12px}footer{position:sticky;bottom:4px;box-shadow:0 0 24px #16394a24;padding:14px}#notice:not(:empty){position:sticky;top:4px;z-index:2;background:#fff6da;color:#713900;padding:12px;border-radius:12px}#notice.ok:not(:empty){background:#d6f6eb;color:#074e46}[hidden]{display:none}body.busy main{cursor:wait}body.busy #notice{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(90vw,600px)}h2{overflow-wrap:anywhere}
+</style><main><nav><a href="./">← JNLC</a><button id="logout" hidden>Keluar</button></nav>
+<header><small>RUANG SENSEI　 /　 N4　 /　 第35課</small><h1>Koreksi uraian</h1>Worksheet 35 · Tujuan, usaha, dan kemudahan</header>
+<div id="notice" role="status"></div>
+<section id="gate"><form id="login"><h2>Masuk sebagai Sensei</h2><p>Gunakan PIN yang sama dengan menu Rapor, termasuk PIN pemilik. Sensei hanya dapat mengoreksi siswa N4 dan Numata yang diampu.</p><label>PIN Rapor<input type="password" id="pin" inputmode="numeric" autocomplete="off" required maxlength="100"></label><button class="primary">Buka daftar tugas</button></form></section>
+<section id="list" hidden><div class="row"><h2>Pengumpulan</h2><button id="refresh">Muat ulang</button></div><p>Pilih nama siswa untuk memberi atau mengubah nilai uraian. Nilai akhir langsung terlihat oleh siswa setelah disimpan. Pilih Muat ulang untuk melihat tugas terbaru.</p><p id="count"></p><div class="row"><label>Kelas<select id="group"></select></label><label>Status<select id="status"><option value="">Semua status</option><option value="todo">Belum dikoreksi</option><option value="done">Sudah dinilai</option></select></label></div><label>Cari siswa<input type="search" placeholder="Nama atau NIS" id="search"></label><div id="students"></div></section>
+<form hidden id="review"><section><button id="back" type="button">← Daftar tugas</button><h2 id="name"></h2><div id="meta"></div></section><div id="questions"></div><footer><strong id="total" aria-live="polite"></strong><button id="save" class="primary">Simpan nilai</button></footer></form>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), prompts=["Terjemahkan ke bahasa Indonesia. 忘れないように、先生の電話番号を手帳に書いておきました。","Terjemahkan ke bahasa Jepang dengan ～やすい. Penjelasan guru mudah dipahami.","Berdasarkan 私の工夫, jelaskan dalam bahasa Jepang apa yang dilakukan penulis supaya bisa bangun pagi dan apa yang dilakukannya supaya tidak ada barang yang tertinggal.","Kamu sedang flu dan temanmu akan pergi ke minimarket. Dalam bahasa Jepang, minta tolong dengan ～ついでに supaya temanmu membelikan air, lalu katakan dengan ～ように bahwa kamu minum obat supaya flumu cepat sembuh.","Tulis 4–5 kalimat bahasa Jepang tentang kebiasaan baikmu atau caramu belajar. Gunakan ～ように untuk tujuan, ～ようにしています untuk usaha yang rutin, ～やすい atau ～にくい untuk mudah atau sulitnya sesuatu, dan ～のに atau ～ついでに satu kali. Isi 2, pola 3, bahasa 2, alur 1."], api='https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec';
+let pin='',items=[],current=null,dirty=false,busy=false;
+function say(s,ok=false){$('notice').textContent=s;$('notice').className=ok?'ok':''}
+function page(id){for(const n of ['gate','list','review'])$(n).hidden=n!==id;$('logout').hidden=id==='gate';scrollTo(0,0)}
+function el(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+async function call(action,params,cb){
+ if(busy)return;busy=true;document.body.classList.add('busy');document.querySelector('main').inert=true;say(action==='reviewSave'?'Menyimpan nilai…':'Memuat tugas…');
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000);
+ try{
+ const r=await fetch(api,{method:'POST',body:JSON.stringify({chapter:35,action,pin,...params}),signal:ctrl.signal}),d=await r.json();
+ if(d.error){say(d.error);return}
+ say('');cb(d)
+ }catch{say('Belum ada konfirmasi. Periksa koneksi dan muat ulang daftar sebelum mengulangi penyimpanan.')}
+ finally{clearTimeout(timer);busy=false;document.body.classList.remove('busy');document.querySelector('main').inert=false}
+}
+function loadList(){call('reviewList',{},d=>{
+ if(!Array.isArray(d.items))throw Error();items=d.items;$('pin').value='';
+ const g=$('group'),v=g.value;g.replaceChildren(new Option('Semua kelas',''));
+ for(const group of [...new Set(items.map(x=>x.group))].sort())g.add(new Option(group,group));
+ g.value=v;if(g.selectedIndex<0)g.value='';render();page('list')
+})}
+$('login').onsubmit=e=>{e.preventDefault();pin=$('pin').value.trim();loadList()};
+$('refresh').onclick=loadList;
+function render(){
+ 
+ const q=$('search').value.trim().toLowerCase(),group=$('group').value,status=$('status').value,box=$('students');box.replaceChildren();
+ const pending=items.filter(x=>x.final==null).length;
+ $('count').textContent=pending+' belum dikoreksi · '+(items.length-pending)+' sudah dinilai';
+ for(const x of [...items].sort((a,b)=>Number(a.final!=null)-Number(b.final!=null))){
+ if((group&&x.group!==group)||(status&&status!==(x.final==null?'todo':'done'))||!(x.name+' '+x.id).toLowerCase().includes(q))continue;
+ const b=el(box,'button','');b.className='row student'+(x.final==null?' pending':'');el(b,'b',x.name+' · '+x.group+' · '+x.id);el(b,'span',x.final==null?'Koreksi →':x.final+'/100 · Tinjau');b.onclick=()=>call('reviewOpen',{id:x.id},openTask)
+ }
+ if(!box.children.length)el(box,'p',items.length?'Tidak ada hasil yang sesuai.':'Belum ada tugas yang masuk untuk akun ini.')
+}
+for(const k of ['group','status','search'])$(k).oninput=render;
+function openTask(d){
+ current=d;dirty=false;const x=d.item;$('name').textContent=x.name;$('meta').textContent=x.group+' · NIS '+x.id+' · Otomatis '+x.auto+'/80';
+ $('questions').replaceChildren();
+ prompts.forEach((prompt,i)=>{
+ const a=el($('questions'),'article',''),max=i===4?8:3;el(a,'h3','Nomor '+(41+i));el(a,'p',prompt);if(i===2)el(a,'p',"私は朝起きるのが苦手で、よく授業に遅れていました。それで、先月から生活を変えました。朝早く起きられるように、夜十一時までに寝るようにしています。忘れ物をしないように、寝る前にかばんを準備しておきます。かばんの中も、必要な物が見つけやすいように整理しました。今は授業に遅れません。学校へ行くついでに、駅前でパンを買う時間もあります。");
+ el(a,'blockquote',d.answers[i]);const hint=el(a,'details','');el(hint,'summary','Rubrik & contoh jawaban');el(hint,'p',d.guide[i]);
+ const label=el(a,'label','Nilai / '+max),field=el(label,'input','');field.type='number';field.min=0;field.max=max;field.step='0.5';field.required=true;field.inputMode='decimal';field.value=d.scores[i];field.oninput=()=>{dirty=true;update()}
+ });
+ page('review');update()
+}
+function scores(){return Array.from($('questions').querySelectorAll('input'),e=>e.validity.valid&&e.value!==''?e.valueAsNumber:null)}
+function update(){
+ const s=scores(),n=s.filter(x=>x!=null).length,sum=s.reduce((a,b)=>a+b,0);
+ $('total').textContent=n<5?n+'/5 dinilai':'Uraian '+Number(sum.toFixed(2))+'/20 · Total '+Number((current.item.auto+sum).toFixed(2))+'/100';
+ $('save').disabled=n!==5||!dirty
+}
+function leave(){return !dirty||confirm('Tinggalkan perubahan yang belum disimpan?')}
+function closeReview(){dirty=false;current=null;$('questions').replaceChildren();render();page('list')}
+$('back').onclick=()=>{if(leave()){say('');closeReview()}};
+$('review').onsubmit=e=>{
+ e.preventDefault();const x=current.item,s=scores();if(s.includes(null)||!dirty)return;
+ if(!confirm('Simpan nilai '+x.name+'? Nilai akhir akan terlihat oleh siswa.'))return;
+ call('reviewSave',{id:x.id,scores:s,previous:current.scores},d=>{
+ if(!d.saved)throw Error();items=items.map(a=>a.id===x.id?{...a,final:d.final}:a);closeReview();say('Tersimpan · '+x.name+' · '+d.final+'/100',true)
+ })
+};
+$('logout').onclick=()=>{if(leave()){dirty=false;pin='';location.replace(location.pathname)}};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+</script></html>
+
