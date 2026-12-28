@@ -72,6 +72,8 @@ td.n{text-align:right;font-weight:700}
 .lvtabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:700 .88rem Inter,sans-serif;cursor:pointer;color:var(--muted)}
 .lvtabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 footer{text-align:center;color:var(--muted);font-size:.82rem}
+.ganti{display:block;width:100%;max-width:420px;padding:12px 18px;border:1.5px solid #d9dee8;border-radius:999px;background:#fff;color:#0f172a;font:700 .95rem Inter,sans-serif;text-align:center;cursor:pointer}
+.ganti.kembali{border:2px solid #ff9800;background:#fff3e0}
 </style>
 </head>
 <body>
@@ -94,7 +96,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
       <div><label for="kode">Kode Akses</label><input id="kode" type="password" autocomplete="current-password" placeholder="8 karakter dari Sensei"></div>
       <div><button class="btn" id="go">Lihat Progres</button></div>
     </div>
-    <p class="hint"><a href="#" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
+    <p class="hint"><button type="button" class="ganti" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</button></p>
     <p class="hint">Belum punya Kode Akses? Tanyakan ke Sensei kelas Anda. Kode ini rahasia — jangan dibagikan.</p>
     <div class="msg" id="msg"></div>
   </div>
@@ -286,6 +288,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem}
     document.querySelectorAll('.lwNama').forEach(function (el) { el.classList.toggle('hidden', c !== 'nama'); });
     document.querySelectorAll('.lwNis').forEach(function (el) { el.classList.toggle('hidden', c !== 'nis'); });
     $('gantiCara').textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+    $('gantiCara').classList.toggle('kembali', c === 'nis');
     $('gantiCara').parentNode.classList.toggle('hidden', c === 'nis' && !ROSTER.length);
     $('subMasuk').textContent = c === 'nama'
       ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses pribadi yang sama dengan halaman Rapor. NIS terisi otomatis.'
