@@ -129,6 +129,8 @@
       .credentials, .choices { grid-template-columns: 1fr; }
       .action { width: 100%; }
     }
+    .ganti{display:block;width:100%;max-width:420px;padding:12px 18px;border:1.5px solid #d9dee8;border-radius:999px;background:#fff;color:#0f172a;font:inherit;font-weight:700;text-align:center;cursor:pointer}
+    .ganti.kembali{border:2px solid #ff9800;background:#fff3e0}
   </style>
 </head>
 <body>
@@ -150,7 +152,7 @@
         <label data-cara="nis" hidden><span class="label">NIS</span><input class="text-input" name="nis" maxlength="64" autocomplete="username"></label>
         <label><span class="label">Kode Akses</span><input class="text-input" name="kode" type="password" maxlength="32" autocomplete="current-password" required></label>
       </div>
-      <p class="hint"><a href="#" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
+      <p class="hint"><button type="button" class="ganti" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</button></p>
 
       <fieldset>
         <legend>Status JFT</legend>
@@ -244,6 +246,7 @@
       CARA = c;
       form.querySelectorAll('[data-cara]').forEach(el => { el.hidden = el.dataset.cara !== c; });
       gantiCara.textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+      gantiCara.classList.toggle('kembali', c === 'nis');
       gantiCara.parentNode.hidden = c === 'nis' && !ROSTER.length;
       document.getElementById('petunjuk-akses').textContent = c === 'nama'
         ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses yang sama dengan Rapor Saya. NIS terisi otomatis.'

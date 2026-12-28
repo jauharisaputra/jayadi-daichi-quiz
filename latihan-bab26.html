@@ -35,7 +35,6 @@
     button:disabled{opacity:.58;cursor:default}
     .hint{color:var(--muted);font-size:.93rem}
     .cara-sembunyi{display:none!important}
-    #gantiCara{color:#207a6d;font-weight:600}
     .status{margin:12px 0}
     .status:empty{display:none}
     .status.error{color:#9a312b}
@@ -58,6 +57,8 @@
     #hasil h2{scroll-margin-top:20px}
     [hidden]{display:none!important}
     @media(max-width:530px){.fields{grid-template-columns:1fr}main{padding-top:16px}.question label{grid-template-columns:1.8rem 1fr}}
+    .ganti{display:block;width:100%;max-width:420px;padding:12px 18px;border:1.5px solid #d6e3df;border-radius:9px;background:#fff;color:#172d2d;font:inherit;font-weight:700;text-align:center;cursor:pointer}
+    .ganti.kembali{border:2px solid #207a6d;background:#e5f2ee}
   </style>
 </head>
 <body>
@@ -81,7 +82,7 @@
         <label>Kode Akses <input name="kode" type="password" autocomplete="current-password" maxlength="32" required></label>
       </div>
       <p class="hint" id="petunjuk">Pilih kelas dan nama Anda, lalu isi Kode Akses dari Rapor Saya (N4). NIS terisi otomatis.</p>
-      <p class="hint"><a href="#" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</a></p>
+      <p class="hint"><button type="button" class="ganti" id="gantiCara">Nama tidak ada di daftar? Masuk dengan NIS</button></p>
       <button id="start" type="submit" disabled>Mulai atau lanjutkan</button>
       <noscript><p>Aktifkan JavaScript untuk mengerjakan tugas.</p></noscript>
     </form>
@@ -352,6 +353,7 @@
       startForm.querySelectorAll('.cara-nama').forEach(el => el.classList.toggle('cara-sembunyi', c !== 'nama'));
       startForm.querySelectorAll('.cara-nis').forEach(el => el.classList.toggle('cara-sembunyi', c !== 'nis'));
       get('gantiCara').textContent = c === 'nama' ? 'Nama tidak ada di daftar? Masuk dengan NIS' : 'Pilih kelas dan nama dari daftar';
+      get('gantiCara').classList.toggle('kembali', c === 'nis');
       get('gantiCara').parentNode.classList.toggle('cara-sembunyi', c === 'nis' && !roster.length);
       get('petunjuk').textContent = c === 'nama'
         ? 'Pilih kelas dan nama Anda, lalu isi Kode Akses dari Rapor Saya (N4). NIS terisi otomatis.'
