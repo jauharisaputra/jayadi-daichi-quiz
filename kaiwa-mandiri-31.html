@@ -6,8 +6,8 @@
 <main><nav><a href="index.html">← JNLC</a><a href="kaiwa-kelas.html?bab=31">Kaiwa berpasangan</a></nav>
 <header><b>N4　 /　 BAB 31–34</b><h1>Kaiwa Mandiri</h1>Dua dialog · Delapan giliran bicara</header>
 <section id="login"><h2>Latihan percakapan</h2><p>Dengarkan lawan bicara, baca bagianmu, lalu periksa skor tiap ucapan. Kamu bisa mengulang sebelum mengirim hasil.</p>
-<form id="form"><label>NIS<input id="nis" required maxlength="60" autocomplete="username"></label><label>Kode akses rapor<input id="pin" required type="password" maxlength="60" autocomplete="current-password"></label>
-<button class="primary wide" id="enter">Masuk untuk penilaian</button></form><p id="err" role="alert"></p>
+<form id="form"><fieldset id="identity" style="border:0;padding:0;margin:0;min-width:0"><div id="picker"><label>Kelas<select id="kelas" required disabled><option value="">Memuat kelas…</option></select></label><label>Nama siswa<select id="nama" required disabled><option value="">Pilih kelas dahulu</option></select></label></div><label id="manual" hidden>NIS<input id="nis" disabled maxlength="60" autocomplete="username"></label><button type="button" id="swap">Gunakan NIS</button><small id="hint" role="status" style="display:block"></small><label>Kode akses rapor<input id="pin" required type="password" maxlength="60" autocomplete="current-password"></label>
+</fieldset><button class="primary wide" id="enter" disabled>Masuk untuk penilaian</button></form><p id="err" role="alert"></p>
 <button id="guest" class="wide">Coba tanpa menyimpan</button></section>
 <div hidden id="work">
 <div class="row"><b id="name"></b><button id="exit">Keluar</button></div>
@@ -44,12 +44,53 @@ async function call(mode,data){
 }
 function openPractice(name){$('form').reset();$('login').hidden=true;$('work').hidden=false;show('name',name);draw()}
 $('guest').onclick=()=>openPractice('Latihan tanpa rapor')
+const kelas=$('kelas'),nama=$('nama'),rosterUrl='https://script.google.com/macros/s/AKfycbyEtKKGSQe_v92EHQWdHnfoa7WJzQLRRsYzKJ-LBebPbRBJKGIlA1WMLw1h1w2GvvQzJg/exec'
+let roster=[],manual=false
+function ready(){ $('enter').disabled=busy||(!manual&&(!kelas.value||!nama.value)) }
+function switchLogin(useNis){
+ manual=useNis
+ $('manual').hidden=!manual;$('picker').hidden=manual
+ $('nis').disabled=!manual;$('nis').required=manual
+ kelas.disabled=manual||!roster.length;nama.disabled=manual||!kelas.value
+ show('swap',manual?'Pilih kelas dan nama':'Gunakan NIS')
+ $('pin').value='';show('err','');ready()
+}
+$('swap').onclick=()=>switchLogin(!manual)
+kelas.onchange=()=>{
+ nama.replaceChildren(new Option(kelas.value?'Pilih nama siswa':'Pilih kelas dahulu',''))
+ for(const n of new Set(roster.filter(x=>x.kelas===kelas.value).map(x=>x.nama)))nama.add(new Option(n,n))
+ nama.disabled=!kelas.value;$('pin').value='';show('err','');ready()
+}
+nama.onchange=()=>{$('pin').value='';show('err','');ready()}
+const script=document.createElement('script')
+function unavailable(){
+ if(roster.length||auth||$('login').hidden)return
+ if(!manual&&!busy)switchLogin(true)
+ show('hint','Daftar belum tersedia. Gunakan NIS atau muat ulang halaman.')
+}
+const waitRoster=setTimeout(unavailable,30000)
+window.kmRoster=d=>{
+ clearTimeout(waitRoster)
+ if(!d?.ok||!Array.isArray(d.roster))return unavailable()
+ roster=d.roster.filter(x=>x.kelas&&x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'))
+ if(!roster.length)return unavailable()
+ kelas.replaceChildren(new Option('Pilih kelas',''))
+ for(const k of [...new Set(roster.map(x=>x.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})))kelas.add(new Option(k,k))
+ kelas.disabled=manual;show('hint','');ready()
+}
+script.onerror=unavailable;script.src=rosterUrl+'?action=roster&callback=kmRoster';document.head.appendChild(script)
 $('form').onsubmit=async e=>{
- e.preventDefault();if(busy)return
+ e.preventDefault();if(busy||(!manual&&(!kelas.value||!nama.value)))return
  const data={nis:$('nis').value.trim(),kode:$('pin').value.trim()}
- busy=$('guest').disabled=$('enter').disabled=true;show('err','Memeriksa akses…')
- try{const d=await call('login',data);if(!d.name)throw Error('Akses belum tersedia.');auth=data;busy=false;openPractice(d.name+(d.best==null?'':' · Terbaik '+d.best))}
- catch(e){show('err',e.message)}finally{busy=$('guest').disabled=$('enter').disabled=false}
+ busy=$('identity').disabled=$('guest').disabled=$('enter').disabled=true;show('err','Memeriksa akses…')
+ try{
+ if(!manual){
+ const lookup=await call('lookup',{action:'cutiSaya',kelas:kelas.value,nama:nama.value,kode:data.kode})
+ if(!lookup.siswa?.nis)throw Error('Periksa kelas, nama dan kode akses atau gunakan NIS.')
+ data.nis=String(lookup.siswa.nis).trim()
+ }
+ const d=await call('login',data);if(!d.name)throw Error('Akses belum tersedia.');auth=data;busy=false;openPractice(d.name+(d.best==null?'':' · Terbaik '+d.best))}
+ catch(e){show('err',e.message)}finally{busy=$('identity').disabled=$('guest').disabled=false;ready()}
 }
 function draw(){
  const i=2*pos+role,a=answers[pos],done=answers.filter(Boolean),n=done.length,avg=n?+(done.reduce((s,x)=>s+x.best,0)/n).toFixed(2):'–'
