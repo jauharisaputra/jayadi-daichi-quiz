@@ -220,6 +220,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
   <footer>Jayadi Nihongo Learning Center · data tersimpan di database kelas JGEC</footer>
 </div>
 
+<script src="pesan-akses.js"></script>
 <script>
 (function () {
   'use strict';
@@ -498,29 +499,13 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
     }).join('');
   }
   var TAMPIL = { s: [], p: [] };
-  var WEB = 'https://jauharisaputra.github.io/jayadi-daichi-quiz/';
   function tombolBagi(jenis, i) {
     return '<button type="button" class="mini" data-bagi="salin" data-j="' + jenis + '" data-i="' + i + '">📋 Salin</button>' +
       '<button type="button" class="mini wa" data-bagi="wa" data-j="' + jenis + '" data-i="' + i + '">WhatsApp</button>';
   }
-  function pesanSiswa(s) {
-    return 'Halo ' + s.nama + ', berikut akses Rapor & Progres belajar Anda di Jayadi Nihongo Learning Center:\n\n' +
-      'NIS: ' + s.nis + '\nKode Akses: ' + s.kode + '\n\n' +
-      '📈 Progres Saya (nilai bab, Fukushuu, kehadiran):\n' + WEB + 'progres-saya.html\n\n' +
-      '📄 Rapor (setelah kelas selesai dinilai):\n' + WEB + 'rapor-siswa.html\n\n' +
-      'Kode ini rahasia, mohon jangan dibagikan ke orang lain. 🙏';
-  }
-  function pesanSensei(p) {
-    var nama = String(p.nama).split(';')[0].trim();
-    return 'Halo ' + nama + ' Sensei, berikut PIN Rapor JNLC Anda:\n\n' +
-      'PIN: ' + p.pin + '\n\n' +
-      'Cara pakai: buka ' + WEB + 'rapor-siswa.html#sensei , pilih level (N5/N4), masukkan PIN, lalu pilih kelas. ' +
-      'Di sana Sensei bisa mencetak rapor kelas dan melihat kode akses siswa.\n\n' +
-      'PIN ini rahasia, mohon tidak dibagikan. 🙏';
-  }
   function teksBagi(j, i) {
     var x = TAMPIL[j][i]; if (!x) return '';
-    return j === 's' ? pesanSiswa(x) : pesanSensei(x);
+    return j === 's' ? PesanAkses.siswa(x) : PesanAkses.senseiRapor(x);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-bagi]'); if (!b) return;
