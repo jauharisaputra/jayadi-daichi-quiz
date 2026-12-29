@@ -29,7 +29,8 @@ img{max-width:100%;height:auto;display:block;margin:auto;border-radius:4px}.gall
 [hidden]{display:none!important}#report{font-size:14px;min-height:235px}#message{color:#584297;font-size:14px}#error{color:#aa2a34}
 dialog{width:min(95vw,840px);border:none;border-radius:15px}dialog::backdrop{background:#211934b0}dialog img{width:100%;margin-top:12px}
 footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-top:145px}
-@media(max-width:570px){.gallery.five{grid-template-columns:repeat(3,1fr)}article,fieldset,details{padding:12px}#list{grid-template-columns:1fr}.choices:not(.gallery):not(.short){grid-template-columns:1fr}.short{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}#dock{font-size:14px;padding:11px}#dock button{padding:7px}label.option{padding:7px}}
+#audioFiles a,.unduh{display:block;background:#f4f2fb;color:#372965;border-radius:11px;padding:10px;font-size:14px}.unduh{background:#5435ae;color:white;text-align:center;font-size:16px;padding:11px;margin:10px 0}#audioFiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(max-width:570px){#audioFiles{grid-template-columns:1fr}.gallery.five{grid-template-columns:repeat(3,1fr)}article,fieldset,details{padding:12px}#list{grid-template-columns:1fr}.choices:not(.gallery):not(.short){grid-template-columns:1fr}.short{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}#dock{font-size:14px;padding:11px}#dock button{padding:7px}label.option{padding:7px}}
 @media(max-height:460px){#dock{position:static}}
 #submitExam{width:100%;background:#08735d;margin:10px 0}#summary,#student{scroll-margin-top:150px}#outcome{white-space:pre-line;overflow-wrap:anywhere;color:#9f2525}#outcome.success{background:#e1f8ec;color:#075843;padding:16px;text-align:center;border-radius:14px;font-weight:600}#outcome strong{font-size:32px;display:block}#who{font-weight:650}#questions[aria-busy=true]{opacity:.75}</style></head><body><main>
 <header><a href="index.html#menu">← Menu JNLC</a><small>日本語 ・ 聴解 N4</small></header>
@@ -41,6 +42,12 @@ footer{margin-top:24px}#questions{scroll-margin-top:145px}#intro{scroll-margin-t
 <p class="row"><button id="use">Gunakan profil</button><button class="light" id="guest">Latihan mandiri</button></p>
 </details>
 <details id="menu"><summary>Daftar 24 audio & progres</summary><div id="list"></div></details>
+<details id="download"><summary>⬇ Unduh PDF soal & audio</summary>
+<p><small>Untuk belajar tanpa internet. Pakai Wi-Fi bila kuota terbatas.</small></p>
+<a class="unduh" href="mini_choukai/31-34/soal.pdf" download="Mini Choukai N4 Bab 31-34 - Soal.pdf">PDF soal (6,1 MB)</a>
+<a class="unduh" href="mini_choukai/31-34/audio.zip" download="Mini Choukai N4 Bab 31-34 - Audio.zip">Semua audio (ZIP, 58,8 MB)</a>
+<p><small>Setelah ZIP terunduh, buka lewat aplikasi File di HP lalu ekstrak. Atau unduh audio satu per satu:</small></p>
+<div id="audioFiles"></div></details>
 <div id="dock"><nav><button id="back" aria-label="Audio sebelumnya">←</button><strong id="now" aria-live="polite"></strong><button id="forward" aria-label="Audio berikutnya">→</button></nav>
 <audio controls preload="metadata"></audio><p hidden id="failed">Audio belum termuat. <a id="mp3">Buka MP3 ↗</a></p></div>
 <article id="intro"><h2 lang="ja" id="jp"></h2><p id="help"></p><div id="figure" hidden><button type="button" id="ref"><img alt="" loading="eager" style="background:#fff"><span>Perbesar gambar</span></button><a id="original" target="_blank" rel="noopener">Buka gambar di tab baru ↗</a><p hidden id="noImage" role="alert">Gambar belum termuat. <a id="sourcePage" target="_blank" rel="noopener">Lihat halaman asli</a></p></div></article>
@@ -127,6 +134,10 @@ function chooseProfile(){
 }
 $('use').onclick=chooseProfile;$('guest').onclick=()=>use('');
 const cards=titles.map((t,i)=>{const btn=put($('list'),'button');btn.onclick=()=>show(i);return btn});
+titles.forEach((t,i)=>{
+ const a=put($('audioFiles'),'a','⬇ '+pad(i+1)+' · '+t);
+ a.href=dir+pad(i+1)+'.mp3';a.download=pad(i+1)+' - '+t.replace(/[\\/:*?"<>|]/g,'')+'.mp3'
+});
 function refresh(){
  let filled=fields.filter(f=>answers[f.id]).length;
  $('meter').textContent=filled+' / '+total+' terisi';$('bar').value=filled;
