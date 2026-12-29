@@ -2,6 +2,11 @@
 <title>Kaiwa Mandiri · Bab 31–34 | JNLC</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#212826;font:16px/1.5 system-ui,sans-serif}main{max-width:740px;padding:18px;margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#8f1c2e;font-weight:650;text-underline-offset:4px}nav{font-size:14px}header{margin:24px 0 18px;background:#153f38;color:white;padding:24px;border-radius:22px;position:relative;overflow:hidden}header:after{content:'話';position:absolute;right:-8px;top:-44px;font:bold 162px serif;color:#ffffff0c}header b{color:#ffce80;letter-spacing:2px;font-size:12px}h1,h2,p{margin:6px 0}h1{font-size:clamp(26px,6vw,36px)}h2{font-size:19px}section{margin:14px 0;background:white;border-radius:18px;padding:20px;border:1px solid #dee4df}input,select,button{font:inherit;padding:11px 14px;border:1px solid #b9cbc5;border-radius:11px;background:white;color:#16463d;max-width:100%}button{font-weight:700;cursor:pointer;background:#edf5ef;border-color:transparent}button:disabled{opacity:.5;cursor:default}button.primary{background:#ae2238;color:white}label{display:block;font-weight:600;margin:12px 0}input,select,.wide,progress{width:100%}progress{accent-color:#1f7865;height:12px}small,details{color:#4e645e;font-size:14px}#line{font-size:clamp(22px,4vw,29px);line-height:1.65;font-weight:650}#cue{padding:13px;background:#f1f4f0;border-radius:12px}#result{padding:12px 0;overflow-wrap:anywhere}#result strong{color:#11604f;font-size:21px}#mic{flex:1}#msg,#err{font-weight:600;color:#962638}summary{cursor:pointer}button:focus-visible{outline:3px solid orange}[hidden]{display:none!important}
+#other,#line{line-height:2.15;line-break:strict;overflow-wrap:anywhere;margin:12px 0}
+#other{font-size:19px}ruby{ruby-position:over}rt{font-size:.57em;color:#14695c;font-weight:500}
+.hideKana rt{display:none}
+label.kanaSwitch{display:flex;gap:9px;align-items:center;font-size:15px;color:#16463d}
+#furigana{width:20px;height:20px;accent-color:#14695c;margin:0}
 </style>
 <main><nav><a href="index.html">← JNLC</a><a href="kaiwa-kelas.html?bab=31">Kaiwa berpasangan</a></nav>
 <header><b>N4　 /　 BAB 31–34</b><h1>Kaiwa Mandiri</h1>Dua dialog · Delapan giliran bicara</header>
@@ -12,6 +17,7 @@
 <div hidden id="work">
 <div class="row"><b id="name"></b><button id="exit">Keluar</button></div>
 <label>Peran saya<select id="role"><option value="1">B · Menjawab pertanyaan</option><option value="0">A · Mengajukan pertanyaan</option></select></label>
+<label class="kanaSwitch"><input type="checkbox" id="furigana" checked>Tampilkan furigana</label>
 <div class="row"><b id="count"></b><small id="avg"></small></div><progress max="8" id="bar" value="0"></progress>
 <section><small id="scene"></small><h2 id="topic"></h2>
 <div id="cue"><small id="partner"></small><p lang="ja" id="other"></p><button id="listen">▶ Dengar lawan bicara</button></div>
@@ -92,13 +98,30 @@ $('form').onsubmit=async e=>{
  const d=await call('login',data);if(!d.name)throw Error('Akses belum tersedia.');auth=data;busy=false;openPractice(d.name+(d.best==null?'':' · Terbaik '+d.best))}
  catch(e){show('err',e.message)}finally{busy=$('identity').disabled=$('guest').disabled=false;ready()}
 }
+const yomi={
+ 今:'いま',仕事:'しごと',注文:'ちゅうもん',受:'う',片付:'かたづ',教:'おし',客様:'きゃくさま',来:'き',言:'い',
+ 忙:'いそが',時間:'じかん',仲間:'なかま',声:'こえ',合:'あ',分:'わ',経験:'けいけん',生:'い',落:'お',着:'つ',
+ 周:'まわ',人:'ひと',協力:'きょうりょく',家:'いえ',手伝:'てつだ',祖母:'そぼ',買:'か',物:'もの',行:'い',
+ 食事:'しょくじ',作:'つく',一緒:'いっしょ',何:'なに',好:'す',昔:'むかし',写真:'しゃしん',見:'み',話:'はな',
+ 大変:'たいへん',一人:'ひとり',姉:'あね',頼:'たの',学:'まな',相手:'あいて',気持:'きも',聞:'き',相談:'そうだん',大切:'たいせつ'
+}
+function showJapanese(id,text){
+ const el=$(id)
+ el.replaceChildren()
+ for(const word of text.split(/([一-龯々]+)/u)){
+  if(!yomi[word]){el.append(word);continue}
+  const ruby=document.createElement('ruby'),rt=document.createElement('rt')
+  rt.textContent=yomi[word];ruby.append(word,rt);el.append(ruby)
+ }
+}
+$('furigana').onchange=()=>$('work').classList.toggle('hideKana',!$('furigana').checked)
 function draw(){
  const i=2*pos+role,a=answers[pos],done=answers.filter(Boolean),n=done.length,avg=n?+(done.reduce((s,x)=>s+x.best,0)/n).toFixed(2):'–'
  show('scene','DIALOG '+(pos<4?'1':'2')+' / 2　 ·　 GILIRAN '+(pos%4+1)+' / 4')
  show('topic',pos<4?'Melayani tamu':'Mendampingi lansia')
  show('count',n+' dari 8 selesai');$('bar').value=n;show('avg','Rata-rata '+avg)
- show('partner',role?'Pertanyaan lawan bicara':'Jawaban lawan bicara');show('other',jp[i^1]);$('cue').hidden=!role&&!a
- show('line',jp[i]);show('kana',targets[i]);show('meaning',arti[i]);show('result','')
+ show('partner',role?'Pertanyaan lawan bicara':'Jawaban lawan bicara');showJapanese('other',jp[i^1]);$('cue').hidden=!role&&!a
+ showJapanese('line',jp[i]);show('kana',targets[i]);show('meaning',arti[i]);show('result','')
  if(a){const b=document.createElement('strong');b.textContent=a.last+'/100 · Terbaik '+a.best;$('result').append(b,document.createElement('br'),'Terdengar · '+a.text)}
  const lock=!!rec||busy
  for(const id of ['role','example','listen','back','next','send','exit'])$(id).disabled=lock
