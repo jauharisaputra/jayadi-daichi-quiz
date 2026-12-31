@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuis &amp; Worksheet · JNLC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;font:16px system-ui,sans-serif;background:#faf7ef;color:#252e36}
+header{background:#fffdf8;border-bottom:1px solid #ded7cc}
+nav{max-width:920px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px}
+a{color:#943c29;font-weight:800;text-decoration:none;padding:8px 4px}
+select,button{font:inherit;color:inherit;border-radius:10px;background:white;min-height:44px;border:1px solid #ddd5c8;padding:5px 10px}
+select{min-width:0;flex:1;width:100%}
+section{display:flex;gap:6px;flex:1}
+button{flex:1;cursor:pointer;font-weight:650}
+button[aria-pressed=true]{color:white;background:#943c29;border-color:#943c29}
+button:disabled,select:disabled{opacity:.65;cursor:default}
+small{display:block;font-size:12px;font-weight:450}
+iframe{width:100%;flex:1;border:0;min-height:0;background:white}
+@media(max-width:710px){section{flex-basis:100%}nav{gap:5px;padding:5px 10px}select{width:0}}
+</style>
+<header><nav aria-label="Latihan per bab">
+<a href="index.html#latihan" id="home" aria-label="Beranda JNLC">‹ JNLC</a>
+<select id="chapter" aria-label="Pilih bab"><option value="1">N5 · Bab 1 · Salam kenal</option>
+<option value="2">N5 · Bab 2 · Barang siapa ini?</option>
+<option value="3">N5 · Bab 3 · Di mana kasirnya?</option>
+<option value="4">N5 · Bab 4 · Kegiatan sehari-hari</option>
+<option value="5">N5 · Bab 5 · Jadwal saya</option>
+<option value="6">N5 · Bab 6 · Akhir pekan bersama</option>
+<option value="7">N5 · Bab 7 · Seperti apa kotamu?</option>
+<option value="8">N5 · Bab 8 · Apa yang ada di taman?</option>
+<option value="9">N5 · Bab 9 · Hobi dan waktu luang</option>
+<option value="10">N5 · Bab 10 · Pinjam atau pinjamkan?</option>
+<option value="11">N5 · Bab 11 · Pilih tujuan wisata</option>
+<option value="12">N5 · Bab 12 · Cerita perjalanan kemarin</option>
+<option value="13">N5 · Bab 13 · Rencana liburan</option>
+<option value="14">N5 · Bab 14 · Apa yang bisa kamu lakukan?</option>
+<option value="15">N5 · Bab 15 · Permintaan di ruang kelas</option>
+<option value="16">N5 · Bab 16 · Aturan tempat umum</option>
+<option value="17">N5 · Bab 17 · Persiapan berangkat</option>
+<option value="18">N5 · Bab 18 · Pengalaman dan akhir pekan</option>
+<option value="19">N5 · Bab 19 · Pendapat dan pesan</option>
+<option value="20">N5 · Bab 20 · Temukan orangnya</option>
+<option value="21">N5 · Bab 21 · Kalau besok hujan</option>
+<option value="22">N5 · Bab 22 · Hadiah dan bantuan</option>
+<option value="23">N4 · Bab 23 · Jalan menuju stasiun</option>
+<option value="24">N4 · Bab 24 · Sekarang saya bisa</option>
+<option value="25">N4 · Bab 25 · Rencana perjalanan</option>
+<option value="26">N4 · Bab 26 · Sebelum ikut kegiatan</option>
+<option value="27">N4 · Bab 27 · Mendengarkan teman</option>
+<option value="28">N4 · Bab 28 · Apa yang terjadi tadi?</option>
+<option value="29">N4 · Bab 29 · Alasan dan keputusan</option>
+<option value="30">N4 · Bab 30 · Ajakan, niat, dan tujuan</option>
+<option value="31">N4 · Bab 31 · Persiapan dan perubahan keadaan</option>
+<option value="32">N4 · Bab 32 · Saran, kemungkinan, dan tawaran</option>
+<option value="33">N4 · Bab 33 · Syarat, perkiraan, dan keraguan</option>
+<option value="34">N4 · Bab 34 · Tuntas, terlanjur, dan keadaan</option>
+<option value="35">N4 · Bab 35 · Tujuan, usaha, dan kemudahan</option>
+<option value="36">N4 · Bab 36 · Bentuk pasif (受身形)</option>
+<option value="37">N4 · Bab 37 · Kesan, tahapan, dan mencoba</option>
+<option value="38">N4 · Bab 38 · Perintah, larangan, dan pesan</option>
+<option value="39">N4 · Bab 39 · Dugaan, pertentangan, dan sebab akibat</option>
+<option value="40">N4 · Bab 40 · Menyuruh dan memberi izin</option>
+<option value="41">N4 · Bab 41 · Bahasa hormat (尊敬語)</option>
+<option value="42">N4 · Bab 42 · Bahasa rendah hati (謙譲語)</option></select>
+<section aria-label="Pilih kegiatan" aria-live="polite">
+<button id="q">Kuis<small>Belum dibuka</small></button>
+<button id="w">Worksheet<small>Belum dibuka</small></button>
+</section></nav></header>
+<script>
+'use strict';
+const by=id=>document.getElementById(id), select=by('chapter'), home=by('home');
+const url=new URL(location.href);
+select.value=url.searchParams.get('bab');
+if(!select.value)select.value='1';
+const n=select.value, frames={}, status={q:'Siap',w:'Siap'};
+let active,locked=false;
+function render(){
+  select.disabled=by('w').disabled=locked;
+  home.inert=locked;
+  for(const key of ['q','w']){
+    by(key).setAttribute('aria-pressed',String(key===active));
+    by(key).firstElementChild.textContent=key==='w'&&locked?'Setelah kuis':frames[key]?status[key]:'Belum dibuka';
+  }
+}
+function openMode(key){
+  if(locked||active===key)return;
+  if(active)frames[active].hidden=true;
+  active=key;
+  url.searchParams.set('bab',n);
+  url.searchParams.set('mode',key==='q'?'kuis':'worksheet');
+  history.replaceState(null,'',url);
+  document.title=(key==='q'?'Kuis':'Worksheet')+' Bab '+n+' · JNLC';
+  if(!frames[key]){
+    const f=frames[key]=document.createElement('iframe');
+    f.title=document.title;
+    f.allowFullscreen=true;
+    f.onload=()=>connect(key,f);
+    f.src=key==='q'?'bab'+n+'.html':'worksheet-'+n+'.html';
+    document.body.append(f);
+  }
+  frames[key].hidden=false;
+  sync(key);
+  render();
+}
+function sync(key){
+  const src=frames[key==='q'?'w':'q']?.contentDocument,d=frames[key]?.contentDocument;
+  if(!src||!d||src.getElementById("psNama")?.disabled||src.getElementById("psKelas")?.disabled||!d.getElementById(key==='q'?'loginBox':'gate')?.getClientRects().length)return;
+  if(!src.getElementById('psNama')?.value||src.getElementById('manual')?.hidden===false||src.getElementById('studentName')?.style.display==='block')return;
+  for(const id of ['psKelas','psNama']){
+    const val=src.getElementById(id)?.value,field=d.getElementById(id);
+    if(!val||!field||field.disabled||!Array.from(field.options).some(o=>o.value===val))return;
+    if(field.value!==val){field.value=val;field.dispatchEvent(new Event('change',{bubbles:true}))}
+  }
+}
+function connect(key,f){
+  const d=f.contentDocument, el=id=>d.getElementById(id), result=el('result');
+  if(!result){status[key]='Gagal dimuat';render();return}
+  sync(key);
+  const update=()=>{
+    if(key==='q'){
+      locked=!!f.contentWindow.acExamActive?.();
+      const done=result.style.display==='block'&&result.textContent.trim();
+      status.q=locked?'Berlangsung':done?'Selesai':el('loginBox').style.display==='none'?'Dihentikan':'Siap';
+      if(done&&!locked&&!el('continueWorksheet')){
+        const b=d.createElement('button');
+        b.id='continueWorksheet';
+        b.textContent='Lanjut ke Worksheet →';
+        b.style.cssText='display:block;margin:16px auto;padding:14px;background:#943c29;color:white;border:0;border-radius:10px;font-size:16px;cursor:pointer';
+        b.onclick=async()=>{
+          if(d.fullscreenElement)await d.exitFullscreen();
+          else if(d.webkitFullscreenElement)d.webkitExitFullscreen();
+          openMode('w');
+        };
+        result.append(b);
+      }
+    }else{
+      status.w=!result.hidden?'Terkirim':!el('work').hidden?(el('msg').textContent.includes('Latihan mandiri selesai')?'Latihan selesai':'Berlangsung'):'Mulai / cek nilai';
+    }
+    render();
+  };
+  const observer=new MutationObserver(update);
+  for(const id of key==='q'?['examContainer','result','loginBox']:['work','result','gate','msg'])
+    if(el(id))observer.observe(el(id),{attributes:true,attributeFilter:['hidden','style'],childList:true});
+  update();
+  if(key==='q'){
+    const check=f.contentWindow.setInterval(()=>{
+      if(locked&&!f.contentWindow.acExamActive?.())update();
+    },500);
+    f.contentWindow.addEventListener('pagehide',()=>f.contentWindow.clearInterval(check),{once:true});
+  }
+}
+by('q').onclick=()=>openMode('q');
+by('w').onclick=()=>openMode('w');
+select.onchange=()=>{
+  const next=select.value;
+  select.value=n;
+  if(!locked&&next!==n&&(!Object.values(status).includes('Berlangsung')||confirm('Tinggalkan latihan dan pindah bab? Jawaban yang belum dikirim mungkin hilang.')))
+    location.href='latihan-bab.html?bab='+next+'&mode='+url.searchParams.get('mode');
+};
+openMode(url.searchParams.get('mode')==='worksheet'?'w':'q');
+</script></html>
