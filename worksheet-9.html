@@ -1,0 +1,155 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Worksheet 9 · JNLC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#16334b;font:16px/1.6 system-ui,sans-serif}main{margin:auto;max-width:850px;padding:18px}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#046f69;text-decoration:none;font-weight:650}article,section{border-radius:20px;padding:clamp(16px,4vw,32px);background:white;margin:18px 0;box-shadow:0 4px 18px #1232}article{background:linear-gradient(120deg,#103653,#096862);color:white;position:relative;overflow:hidden}article:after{content:'9';position:absolute;font:bold 165px/1 Georgia;right:-6px;bottom:-25px;color:#ffffff12;pointer-events:none}small{font-weight:650;letter-spacing:.06em}h1,h2,p{margin:6px 0 12px;line-height:1.45}h1{font-size:clamp(25px,5vw,38px)}button,input,textarea,select{font:inherit;padding:11px 14px;border-radius:11px;border:1px solid #b9cbd3;background:white;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{border-color:teal}button:disabled{opacity:.55;cursor:default}.primary,button[aria-pressed=true]{background:#046d65;color:white;border-color:#046d65}textarea,input,progress{width:100%;accent-color:#09877b}progress{display:block;height:10px;margin:12px 0}label{display:block;margin-bottom:14px}fieldset{border:0;border-top:1px solid #dde6ec;padding:18px 0;margin:0;min-width:0}b{color:#08766b}fieldset button{margin:4px 6px 4px 0}fieldset p,aside{font-size:18px;line-height:1.9}aside{background:#eaf6f4;padding:15px;border-left:4px solid #148477;white-space:pre-line;margin-bottom:18px}#msg{color:#a53723}#saved{font-size:14px}select{width:min(100%,360px)}[hidden]{display:none}
+#roster .ps-wrap{max-width:none;margin:12px 0}#roster .ps-note{display:none}#roster select{font-size:16px;max-width:100%}#roster label{font-size:16px;font-weight:500}#switchMode{margin:4px 0 14px;padding:5px 0;border:0;color:#046d65;text-decoration:underline;font-size:15px}#roster{min-width:0;overflow:hidden}#roster select{min-width:0}#rosterMsg{font-size:14px;color:#516678}ruby{ruby-position:over}rt{font-size:.59em;color:#047167}body.plain rt{display:none}fieldset button[aria-pressed=true] rt{color:white}aside,fieldset p,fieldset button{line-height:2.2}#furi{font-size:14px;padding:7px 10px}#result{overflow-wrap:anywhere}#result h3{border-top:1px solid #ccdeda;padding-top:1em;color:#05665c}#result blockquote{margin:0;padding:12px 16px;border-left:4px solid #168579;background:#eef8f6;white-space:pre-wrap}</style><main><header><a href="./">← JNLC</a><a href="bahan-ajar-9.html" target="_blank" rel="noopener">Bahan Ajar ↗</a></header>
+<article><small>DAICHI 1　 /　 N5　 /　 第9課</small><h1>Hobi dan waktu luang</h1>Worksheet 9　·　45 soal　·　Tanpa batas waktu</article>
+<section id="gate"><h2>Tugas harian</h2><p>40 soal × 2 poin. Jawaban uraian diperiksa setelah tugas dikirim. Ada 4 jawaban singkat × 3 poin dan 1 karangan × 8 poin. Satu pengumpulan per siswa.</p>
+<form id="login" hidden><div id="roster"><input type="hidden" id="studentName"><input type="hidden" id="studentClass"></div>
+<label id="manual" hidden>NIS<input id="nis" disabled maxlength="40" autocomplete="username"></label>
+<div id="rosterMsg" role="status">Pilih kelas dan nama. Gunakan kode rapor N5.</div>
+<button type="button" id="switchMode">Nama tidak ada? Gunakan NIS</button><label><span id="kodeLabel">Kode Akses Rapor</span><input type="password" required maxlength="60" id="kode" autocomplete="current-password"></label><button class="primary">Mulai / cek nilai</button></form><p id="info">Masuk untuk mengumpulkan tugas.</p><button id="practice">Latihan mandiri tanpa nilai</button></section>
+<div hidden id="work"><nav><button id="furi" aria-pressed="true">Sembunyikan furigana</button><select aria-label="Bagian" id="jump"></select><b id="count"></b></nav><progress max="45" id="bar"></progress><span id="saved"></span><section id="paper"></section><footer><button id="prev">← Kembali</button><button class="primary" id="next">Lanjut →</button></footer></div><section hidden id="result"></section><p role="alert" id="msg"></p><button hidden id="exit">Keluar</button></main>
+<script src="js/pilih-siswa.js"></script>
+<script>
+const parts=[["01 · Kosakata","Pilih arti yang sesuai.",["Apa arti 「ラップ」?|Menggambar [gambar]|Rap|Ayah (saya)","Apa arti 「クラシック」?|Kakak laki-laki (saya)|Tidak ～ sama sekali|Klasik","Apa arti 「上手（な）」?|Horor|Terampil dalam|Ibu (seseorang)","Apa arti 「かく「絵を～」」?|Menggambar [gambar]|Ski|Adik perempuan (saya)","Apa arti 「ミステリー」?|Benar juga|Bola basket|Misteri","Apa arti 「音楽」?|Menggambar [gambar]|Film|Musik"]],["02 · Arti kata","Pilih arti yang sesuai.",["Apa arti 「ミュージカル」?|Sedikit|Musikal|Jazz","Apa arti 「お父さん」?|Ayah (seseorang)|Horor|Sepak bola","Apa arti 「開ける」?|Buka|Ada (waktu/janji)|Jalan-jalan","Apa arti 「よろしくお願いします」?|cepat, awal|Jalan-jalan|Mohon kerjasamanya, senang bertemu dengan anda","Apa arti 「アニメ」?|Boling|Hmm...|Animasi"]],["03 · Padanan Jepang","Pilih kata atau ungkapan yang sesuai.",["Bahasa Jepang untuk 「Jazz」?|お兄さん|ピンポン・卓球|ジャズ","Bahasa Jepang untuk 「Bola basket」?|どうしてですか|バスケットボール|スケート","Bahasa Jepang untuk 「Kisah cinta」?|ラブストーリー|全然|バレーボール","Bahasa Jepang untuk 「Hampir semua」?|大体|全然|映画","Bahasa Jepang untuk 「Voli」?|演歌|バレーボール|そうですね","Bahasa Jepang untuk 「Fantasi」?|弟さん|ファンタジー|ラブストーリー"]],["04 · Pilih ungkapan","Pilih kata atau ungkapan yang sesuai.",["Bahasa Jepang untuk 「Horor」?|かく「絵を～」|そうですね|ホラー","Bahasa Jepang untuk 「Ayah (saya)」?|父|ラップ|ドキュメンタリー","Bahasa Jepang untuk 「Papan salju」?|音楽|スノーボード|上手（な）","Bahasa Jepang untuk 「Kriket」?|弟さん|クラシック|クリケット","Bahasa Jepang untuk 「J-Pop, musik pop Jepang」?|番組|J-ポップ|クリケット"]],["05 · Lengkapi kalimat","Pilih bentuk yang sesuai dengan makna.",["妹は絵（　）上手です。　Adik perempuan saya pandai menggambar.|を|へ|が","英語が全然（　）。　Saya sama sekali tidak mengerti bahasa Inggris.|分かりません|分かります|分かるです"]],["06 · Pola kalimat","Lengkapi bagian dalam kurung.",["今日は時間が（　）。　Hari ini saya tidak punya waktu.|ありません|しません|いません","安いです（　）、買います。　Karena murah, saya akan membelinya.|から|まで|を"]],["07 · Memahami kalimat","Baca kalimat, lalu pilih maknanya.",["Apa maksudnya?　私は音楽が好きです。|Ya, saya sangat paham.|Olahraga seperti apa yang kamu sukai?|Saya suka musik.","Apa maksudnya?　日本語が少し分かります。|Maaf, hari ini saya ada pekerjaan.|Mau berenang bersama?|Saya sedikit mengerti bahasa Jepang.","Apa maksudnya?　私は弟がいます。|Apakah besok ada urusan?|Saya punya adik laki-laki.|Olahraga seperti apa yang kamu sukai?","Apa maksudnya?　雨ですから、家にいます。|Karena hujan, saya di rumah.|Apakah kamu paham kata ini?|Ya, saya sangat paham."]],["08 · Ungkapan Jepang","Cocokkan dengan ungkapan bahasa Jepang.",["Pilih bentuk yang sesuai. Olahraga seperti apa yang kamu sukai?|この言葉が分かりますか。|どんなスポーツが好きですか。|明日、用事がありますか。","Pilih bentuk yang sesuai. Apakah kamu paham kata ini?|この言葉が分かりますか。|一緒に泳ぎませんか。|どんなスポーツが好きですか。","Pilih bentuk yang sesuai. Apakah besok ada urusan?|明日、用事がありますか。|どんなスポーツが好きですか。|一緒に泳ぎませんか。","Pilih bentuk yang sesuai. Mau berenang bersama?|この言葉が分かりますか。|一緒に泳ぎませんか。|明日、用事がありますか。"]],["09 · Respons dan situasi","Cocokkan dengan ungkapan bahasa Jepang.",["Pilih bentuk yang sesuai. Saya suka sepak bola.|はい、仕事があります。|サッカーが好きです。|日本語が少し分かります。","Pilih bentuk yang sesuai. Ya, saya sangat paham.|はい、よく分かります。|日本語が少し分かります。|雨ですから、家にいます。","Pilih bentuk yang sesuai. Ya, saya harus bekerja.|はい、よく分かります。|はい、仕事があります。|雨ですから、家にいます。","Pilih bentuk yang sesuai. Maaf, hari ini saya ada pekerjaan.|日本語が少し分かります。|私は音楽が好きです。|すみません。今日は仕事がありますから。"]],["10 · Membaca","わたしはえいががすきです。えいごがすこしわかります。きょうはじかんがありませんから、えいがをみません。",["Apa kesukaannya?|Film|Musik|Olahraga","Seberapa paham bahasa Inggris?|Sama sekali tidak|Sedikit|Sangat paham"]],["11 · Uraian","Jawab dengan kata-katamu sendiri. Gunakan data fiktif untuk latihan.",["Terjemahkan ke bahasa Indonesia. あねはうたがじょうずです。","Terjemahkan ke bahasa Jepang. Saya tidak mengerti bahasa Prancis.","Jawab dalam bahasa Jepang berdasarkan bacaan. Apa yang tidak ia lakukan hari ini dan mengapa?","Tuliskan dalam bahasa Jepang. Ajak teman bermain karena besok libur.","Tulis 4–5 kalimat bahasa Jepang tentang hobi dan kemampuanmu dengan 好き, 上手 atau 分かります, serta alasan から."]]];
+const $=id=>document.getElementById(id),api='https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec',offset=i=>parts.slice(0,i).reduce((n,x)=>n+x[2].length,0);
+let practice=false,page=0,answers=Array(45).fill(''),key='',user={},busy=false;
+if(api.startsWith('https://')){$('login').hidden=false;$('info').hidden=true}
+$('practice').onclick=()=>{practice=true;key='jnlc9:practice:local';$('gate').hidden=true;$('work').hidden=false;$('exit').hidden=false;
+try{let d=JSON.parse(sessionStorage.getItem(key));if(Array.isArray(d)&&d.length===45&&d.every(x=>typeof x==='string'))answers=d}catch{}
+show(0);progress(true)};
+parts.forEach(([title],i)=>$('jump').add(new Option(title,i)));
+function progress(save){
+ let n=answers.filter(x=>x.trim()).length;
+ $('count').textContent=n+' / 45 terisi';$('bar').value=n;
+ if(save)try{sessionStorage.setItem(key,JSON.stringify(answers));$('saved').textContent=(practice?'Latihan mandiri · ':'')+'Draf tersimpan selama tab ini terbuka.'}catch{$('saved').textContent='Draf tidak dapat disimpan. Jangan muat ulang.'}
+}
+const readings={"私":"わたし","音楽":"おんがく","本":"ほん","一":"いち","家":"いえ","今日":"きょう","明日":"あした","今":"いま","上":"うえ","間":"あいだ","弟":"おとうと","妹":"いもうと","全然":"ぜんぜん","手":"て","仕事":"しごと","時":"じ","日":"ひ","用事":"ようじ","事":"こと","一緒":"いっしょ","上手":"じょうず","好":"す","安":"やす","少":"すこ","日本":"にほん","日本語":"にほんご","時間":"じかん","泳":"およ","絵":"え","英語":"えいご","言":"い","言葉":"ことば","買":"か","雨":"あめ","分":"ふん","歌":"うた","分かる":"わかる","開ける":"あける","番組":"ばんぐみ","お父さん":"おとうさん","お兄さん":"おにいさん","弟さん":"おとうとさん","父":"ちち","兄":"あに","少し":"すこし","大体":"だいたい","よろしくお願いします":"よろしくおねがいします","映画":"えいが","演歌":"えんか"},words=new RegExp(Object.keys(readings).sort((a,b)=>b.length-a.length).join('|'),'gu');
+function annotate(e,s){
+ e.replaceChildren();let at=0;
+ for(const m of s.matchAll(words)){
+  // Kana di awal/akhir kata tidak diberi furigana.
+  let w=m[0],y=readings[w],a=0,z=0;
+  while(/[ぁ-ん]/.test(w[a])&&w[a]===y[a])a++;
+  while(/[ぁ-ん]/.test(w[w.length-1-z])&&w[w.length-1-z]===y[y.length-1-z])z++;
+  const r=document.createElement('ruby'),rt=document.createElement('rt');rt.textContent=y.slice(a,y.length-z);r.lang='ja';r.append(w.slice(a,w.length-z),rt);e.append(s.slice(at,m.index)+w.slice(0,a),r,w.slice(w.length-z));at=m.index+w.length
+ }
+ e.append(s.slice(at))
+}
+$('furi').onclick=()=>{const off=document.body.classList.toggle('plain');$('furi').textContent=off?'Tampilkan furigana':'Sembunyikan furigana';$('furi').setAttribute('aria-pressed',!off)};
+function show(i){
+ page=i;$('jump').value=i;$('msg').textContent='';
+ let [title,note,qs]=parts[i],p=$('paper');
+ p.replaceChildren();
+ function el(parent,tag,value){let e=document.createElement(tag);if(['aside','button','p','h2'].includes(tag))annotate(e,value);else e.textContent=value;parent.append(e);return e}
+ el(p,'h2',title);el(p,i>=7&&i<=9?'aside':'p',note);
+ qs.forEach((q,j)=>{
+ if(i===10&&j===2)el(p,'aside',parts[9][1]);
+ let num=offset(i)+j,[prompt,...opts]=q.split('|'),box=el(p,'fieldset','');
+ box.id='q'+num;box.setAttribute('aria-label','Soal '+(num+1));
+ el(box,'b','No. '+(num+1)+'　·　'+(num<40?2:num===44?8:3)+' poin');
+ el(box,'p',prompt);
+ if(opts.length) opts.forEach((s,k)=>{
+ const v='ABC'[k],b=el(box,'button',v+'　'+s);
+ b.setAttribute('aria-pressed',answers[num]===v);
+ b.onclick=()=>{answers[num]=v;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));progress(true)}
+ });
+ else{
+ let field=el(box,num<40?'input':'textarea','');
+ field.setAttribute('aria-label','Jawaban '+(num+1));field.value=answers[num];field.maxLength=num<40?60:1200;
+ field.rows=num===44?7:3;field.placeholder=num<40?'ひらがな':'Tulis jawaban…';
+ field.oninput=()=>{answers[num]=field.value;progress(true)}
+ }
+ });
+ $('prev').disabled=!i;$('next').textContent=i===10?(practice?'Selesai latihan':'Periksa & kirim'):'Lanjut →';progress(false);scrollTo(0,0)
+}
+$('jump').onchange=e=>show(+e.target.value);$('prev').onclick=()=>show(page-1);
+$('next').onclick=()=>{
+ if(page<10)return show(page+1);
+ let n=answers.findIndex(x=>!x.trim());
+ if(n>=0){show(parts.findIndex((_,i)=>offset(i+1)>n));$('q'+n).querySelector('button,input,textarea').focus();$('saved').textContent='Lengkapi nomor '+(n+1)+' terlebih dahulu.';return}
+ if(practice){$('msg').textContent='Latihan mandiri selesai. Jawaban tidak dikirim ke Sensei.';return}
+ if(confirm('Kirim semua jawaban? Setelah dikirim, jawaban tidak bisa diubah.'))request('submit')
+};
+$('exit').onclick=()=>{try{sessionStorage.removeItem(key)}catch{}location.reload()};
+const classPick=$('psKelas'),namePick=$('psNama');
+function labelKelas(){
+ const numata=classPick?.value.trim().toLowerCase()==='numata';
+ $('kodeLabel').textContent=!$('manual').hidden||!classPick||classPick.disabled||!classPick.value?'Kode Akses Rapor':numata?'Kode Akses Rapor N5 · Numata':'Kode Akses Rapor N5';
+}
+function modeNis(manual){
+ $('manual').hidden=!manual;$('nis').disabled=!manual;$('nis').required=manual;
+ $('roster').hidden=manual;labelKelas();$('kode').value='';$('msg').textContent='';
+ $('switchMode').textContent=manual?'Kembali ke pilihan kelas':'Nama tidak ada? Gunakan NIS';
+ $('rosterMsg').textContent=manual?'Masukkan NIS dan kode rapor. Gunakan kode N5.':'Pilih kelas dan nama. Gunakan kode rapor N5.';
+}
+function rosterUnavailable(){
+ if(!$('manual').hidden)return;
+ modeNis(true);$('rosterMsg').textContent='Daftar belum tersedia. Gunakan NIS atau muat ulang halaman.';
+ $('switchMode').textContent='Muat ulang daftar kelas';$('switchMode').onclick=()=>location.reload()
+}
+$('switchMode').onclick=()=>modeNis($('manual').hidden);
+if(!classPick||!namePick)rosterUnavailable();
+else{
+ const wrap=classPick.closest('.ps-wrap');
+ const watch=()=>{labelKelas();
+  if(wrap.style.display==='none'){
+   if($('manual').hidden)rosterUnavailable();
+   else{$('switchMode').textContent='Muat ulang daftar kelas';$('switchMode').onclick=()=>location.reload()}
+  }else if(!classPick.disabled){
+   $('switchMode').onclick=()=>modeNis($('manual').hidden);
+   if(!$('manual').hidden)$('switchMode').textContent='Kembali ke pilihan kelas'
+  }
+ };
+ new MutationObserver(watch).observe(wrap,{attributes:true,subtree:true,attributeFilter:['style','disabled']});watch();
+ for(const el of [classPick,namePick])el.addEventListener('change',()=>{labelKelas();$('kode').value='';$('msg').textContent=''});
+}
+$('login').onsubmit=e=>{
+ e.preventDefault();
+ if($('manual').hidden){
+  if(!classPick||classPick.disabled||!classPick.value||namePick.disabled||!namePick.value){$('msg').textContent='Pilih kelas dan nama terlebih dahulu.';return}
+  user={kelas:classPick.value,nama:namePick.value};
+ }else user={nis:$('nis').value.trim()};
+ user.kode=$('kode').value.trim();request('status')
+};
+async function request(action){
+ if(busy)return;busy=true;
+ $('msg').textContent='Menghubungi JNLC…';
+ for(let id of ['work','gate','exit'])$(id).inert=true;
+ try{
+ let res=await fetch(api,{method:'POST',body:JSON.stringify({...user,chapter:9,action,answers:action==='submit'?answers:undefined}),...(typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(45000)}:{})});
+ let r=await res.json();
+ if(r.error){$('msg').textContent=r.error;return}
+ if(!r.done&&!r.ready)throw Error();
+ if(action==='status'){
+  if(r.ready&&!r.nis&&!user.nis)throw Error();
+  key='jnlc9:student:'+(r.nis||user.nis||'');
+  if(r.ready)user={nis:r.nis||user.nis,kode:user.kode}
+ }
+ $('msg').textContent='';$('kode').value='';$('gate').hidden=true;$('exit').hidden=false;
+ if(r.done){
+ $('work').hidden=true;$('result').hidden=false;
+ const panel=$('result');
+ panel.replaceChildren();
+ const line=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;panel.append(node)};
+ line('h2',r.final==null?'Tugas sudah terkirim':'Nilai tugas harian · '+r.final+'/100');
+ line('p','Soal 1–40 · '+r.auto+'/80'+(r.final==null?'':'   ·   Uraian '+(r.final-r.auto)+'/20'));
+ if(r.final==null)line('p','Tugasmu menunggu koreksi. Untuk melihat hasilnya, keluar lalu pilih “Mulai / cek nilai” lagi.');
+ else if(Array.isArray(r.review))r.review.slice(0,5).forEach(({score,answer,feedback},i)=>{
+ line('h3','Soal '+(41+i)+' · '+score+'/'+(i===4?8:3));
+ line('p',parts[10][2][i]);
+ if(answer)line('blockquote',answer);
+ if(feedback)line('p','Catatan koreksi · '+feedback);
+ });
+ user={};try{sessionStorage.removeItem(key)}catch{}scrollTo(0,0)
+ }else{
+ try{let d=JSON.parse(sessionStorage.getItem(key));if(Array.isArray(d)&&d.length===45&&d.every(x=>typeof x==='string'))answers=d}catch{}
+ $('work').hidden=false;show(0);progress(true)
+ }
+ }catch{$('msg').textContent='Belum ada konfirmasi server. Periksa jaringan dan coba lagi.'}
+ finally{busy=false;for(let id of ['work','gate','exit'])$(id).inert=false}
+}
+</script></html>
+
+
+
