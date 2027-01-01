@@ -1,312 +1,119 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bahan Ajar • Daichi 1 Bab 6 | JNLC</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8f6ed;color:#133c40;font:clamp(17px,2.6vmin,36px)/1.45 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-header,footer,nav{display:flex;align-items:center;gap:.6em}
-header,footer{padding:1.6vmin 4vw;justify-content:space-between;font-size:clamp(14px,2vmin,26px)}
-header{border-bottom:1px solid #cedad4}footer{background:#133c40;color:white;position:relative}
-button,select,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;border:1px solid #829d97;border-radius:12px;background:transparent;padding:.58em .9em}
-header a{border:none;padding:0}select{max-width:42vw}button:hover,a:hover,select:hover{background:#bdebd9;color:#133c40}
-button:disabled{opacity:.4;cursor:default}
-#forward,.accent{background:#ffca66;color:#133c40;border-color:transparent}
-#bar{height:5px;background:#f27952;position:absolute;top:0;left:0;transition:width .35s}
-main{overflow:auto;display:flex;padding:3vmin 6vw}
-article{margin:auto;width:min(100%,155vmin);animation:enter .38s ease-out}
-h1,h2,p{margin:0 0 .45em}h1{font-size:clamp(36px,7vmin,105px);letter-spacing:-.04em;line-height:1.1}h2{font-size:1.8em;line-height:1.25}
-small{font-weight:750;color:#ac432a;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:.75em}
-.hero,.pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw}
-svg{width:100%;display:block}
-.curtain{transform-origin:top left;animation:sway 4s ease-in-out infinite}.breeze{animation:wind 3s ease-in-out infinite}@keyframes sway{50%{transform:skewX(4deg)}}@keyframes wind{0%,100%{opacity:0}50%{opacity:1;transform:translateX(26px)}}
-.drill{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vmin;margin:2vmin 0}
-.drill details{background:white;border-radius:15px;padding:1.6vmin 2vmin;line-height:1.85;font-size:1.27em;cursor:pointer;min-height:16vmin}
-@media(max-width:740px){.drill{grid-template-columns:repeat(2,1fr)}.drill details{font-size:1.02em}}
-@keyframes shimmer{50%{opacity:.23}}
-@keyframes enter{from{opacity:0;transform:translateY(15px)}}
-.words{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;margin:2vmin 0}
-.word,.question,.sample{background:white;border:1px solid #cbdcd4;padding:2.5vmin 3vmin;border-radius:20px;text-align:left;animation:enter .38s backwards}
-.word{display:grid;align-content:center;min-height:19vmin;font-weight:500}
-.word b,.jp{font-size:1.48em;line-height:1.5;overflow-wrap:anywhere}
-.word i{font-style:normal;color:#426662;font-size:.9em}
-.answer{color:#00665d;font-weight:650;display:block;animation:enter .25s}
-.hint{color:#56716e;font-size:.82em}
-.sample{background:#123f42;color:white;padding:4vmin;margin:2.6vmin 0}
-.sample p{color:#ffdc92;margin:0 0 .35em}
-.question{margin:1.8vmin 0;cursor:pointer}
-summary{font-weight:600}summary::marker{color:#cb5434}
-.question .answer{padding-top:.4em;border-top:1px solid #d6e2dc;margin-top:.45em}
-mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
-@media(max-width:740px){.hero,.pair,.words{grid-template-columns:1fr}svg{max-height:30vh}.word{min-height:0;padding:12px}.word b,.jp{font-size:1.2em}header,footer{padding:12px 3vw}button,select{padding:.6em}.hide{display:none}main{padding:18px 5vw}h2{font-size:1.4em}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#qa{font-size:clamp(15px,2.2vmin,25px);background:#e4efe9;padding:2vmin;border-radius:18px}
-#qa input,#qa select,#qa textarea{font:inherit;background:white;border:1px solid #7da7a0;padding:.5em;border-radius:10px;color:#143f42;max-width:100%}
-#qa select{min-width:0;flex:1}#qa textarea{display:block;resize:vertical;width:100%;margin-top:.2em}
-.qfields{display:grid;grid-template-columns:1fr 1fr;gap:1vmin 2vmin;margin-bottom:1vmin}
-.qline{display:flex;gap:.55em;align-items:center;margin-bottom:1vmin;flex-wrap:wrap}
-#msgQ{font-weight:650;overflow-wrap:anywhere}#qa label{font-weight:600}
-@media(max-width:740px){.qfields{grid-template-columns:1fr}.qline select{flex-basis:100%!important}#qa input{margin-bottom:8px}}
-ruby{ruby-position:over;letter-spacing:normal}
-rt{font-size:.56em;font-weight:550;letter-spacing:0;line-height:1.1;color:#007065}
-.sample rt{color:#aff1e4}
-small rt{color:inherit;font-size:.72em}
-.noFuri rt{display:none}
-.noFuri ruby{display:inline}
-body:not(.noFuri) :is(.jp,.word b,h2,small,.word i):has(ruby){line-height:1.8}
-body:not(.noFuri) .sample .jp{line-height:1.7}
-body:not(.noFuri) .word b{font-size:1.62em}
-#furi[aria-pressed="true"]{background:#bdebd9;color:#133c40}
-#furi[aria-pressed="true"]:before{content:"✓ "}
-.readingPreview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:1.35em}
-.readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
-@media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
-@media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
-.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere} .drill{grid-template-columns:repeat(2,minmax(0,1fr))}.drill details{font-size:1em;overflow-wrap:anywhere}.drill .jp{font-size:1.1em}ruby{white-space:normal}@media(max-width:650px){.drill{grid-template-columns:1fr}.word ruby{font-size:.88em}} </style>
+<meta name="claude:search" content="Bahan ajar bahasa Jepang Bab 6 untuk kelas JNLC. Slide bergambar dan beranimasi: kartu kotoba, pola bunpou, latihan, percakapan, dan tanya jawab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bahan-ajar.css">
+</head>
+<body>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
-<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
+<canvas id="kanvas" hidden></canvas><div id="pesan" role="status" hidden></div>
+<footer><div id="bar"></div><button id="back">← <span class="hide">Kembali</span></button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="pena" aria-pressed="false">Pena</button><button id="hapus" hidden>Hapus</button><button id="forward">Lanjut →</button></footer>
 <script>
-const words=[["行く", "いく", "Pergi"], ["帰る", "かえる", "Pulang"], ["会う", "あう", "Bertemu"], ["来る", "くる", "Datang"], ["食事する", "しょくじする", "Menyantap makanan"], ["誕生日", "たんじょうび", "Ulang tahun"], ["バス", "", "Bus"], ["飛行機", "ひこうき", "Pesawat"], ["電車", "でんしゃ", "Kereta"], ["自転車", "じてんしゃ", "Sepeda"], ["地下鉄", "ちかてつ", "Kereta bawah tanah"], ["動物園", "どうぶつえん", "Kebun binatang"], ["パンダ", "", "Panda"], ["サラダ", "", "Salad"], ["ケーキ", "", "Kue"], ["プール", "", "Kolam renang"], ["ドライブ", "", "Perjalanan (dengan mobil)"], ["お祭り", "おまつり", "festival"], ["バイク", "", "Sepeda motor"], ["花火", "はなび", "Kembang api"], ["（お）寺", "（お）てら", "Kuil"], ["新幹線", "しんかんせん", "Shinkansen, kereta cepat"], ["温泉", "おんせん", "Onsen (pemandian air panas)"], ["船", "ふね", "Kapal laut, perahu"], ["高校生", "こうこうせい", "Pelajar SMA"], ["週末", "しゅうまつ", "Akhir pekan"], ["夏休み", "なつやすみ", "Libur musim panas"], ["冬休み", "ふゆやすみ", "Libur musim dingin"], ["先月", "せんげつ", "Bulan lalu"], ["今月", "こんげつ", "Bulan ini"], ["来月", "らいげつ", "Bulan depan"], ["去年", "きょねん", "Tahun lalu"], ["今年", "ことし", "Tahun ini"], ["来年", "らいねん", "Tahun depan"], ["一日", "ついたち", "tanggal satu (durasi satu hari dibaca いちにち)"], ["二日", "ふつか", "Tanggal 2, dua hari"], ["三日", "みっか", "Tanggal 3, tiga hari"], ["四日", "よっか", "Tanggal 4, empat hari"], ["五日", "いつか", "Tanggal 5, lima hari"], ["六日", "むいか", "Tanggal 6, enam hari"], ["七日", "なのか", "Tanggal 7, tujuh hari"], ["八日", "ようか", "Tanggal 8, delapan hari"], ["九日", "ここのか", "Tanggal 9, sembilan hari"], ["十日", "とおか", "Tanggal 10, sepuluh hari"], ["十四日", "じゅうよっか", "Tanggal 14, empat belas hari"], ["二十日", "はつか", "Tanggal 20, dua puluh hari"], ["二十四日", "にじゅうよっか", "Tanggal 24, dua puluh empat hari"], ["～日", "～にち", "Tanggal -"], ["何日", "なんにち", "Tanggal berapa"], ["～月", "～がつ", "Bulan ke -"], ["何月", "なんがつ", "bulan apa"], ["いつ", "", "Kapan"], ["一緒に", "いっしょに", "Bersama"], ["一人で", "ひとりで", "Sendiri"], ["今度", "こんど", "Lain kali"], ["ええ", "", "Ya (informal)"], ["～時、～", "～とき、～", "saat ～、ketika ～"], ["いいですね", "", "Asyik, ya/Enak, ya/Bagus, ya"], ["すみません", "", "Mohon maaf / Permisi..."], ["ちょっと．．．", "", "Tapi... (eufisme yang digunakan untuk menolak ajakan)"], ["祝日", "しゅくじつ", "Hari libur nasional"], ["元日", "がんじつ", "Hari tahun baru"], ["成人の日", "せいじんのひ", "Hari kedewasaan"], ["建国記念の日", "けんこくきねんのひ", "Hari pembentukan negara"], ["天皇誕生日", "てんのうたんじょうび", "Hari Ulang Tahun Kaisar"], ["春分の日", "しゅんぶんのひ", "Hari ekuinoks musim semi"], ["昭和の日", "しょうわのひ", "Hari showa"], ["憲法記念日", "けんぽうきねんび", "Hari peringatan konstitusi"], ["みどりのひ", "", "Hari kehijauan"], ["ゴールデンウイーク", "", "Golden week"], ["海の日", "うみのひ", "Hari laut"], ["山の日", "やまのひ", "Hari gunung"], ["敬老の日", "けいろうのひ", "Hari penghormatan orang lanjut usia"], ["秋分の日", "しゅうぶんのひ", "Hari ekuinoks musim gugur"], ["スポーツの日", "スポーツのひ", "Hari Olahraga"], ["文化の日", "ぶんかのひ", "Hari kebudayaan"], ["勤労感謝の日", "きんろうかんしゃのひ", "Hari berterima kasih pada pekerja"], ["りんご", "", "Apel"], ["まとめ", "", "Rangkuman"], ["おやすみなさい", "", "Selamat tidur/selamat beristirahat"]];
-const lessons=[["Menunjukkan arah", "Tempat へ 行きます・来ます・帰ります", "Partikel へ dibaca e. 行きます berarti pergi menjauh, 来ます berarti datang menuju titik acuan, dan 帰ります berarti pulang ke tempat asal.", ["学校へ行きます。", "Saya pergi ke sekolah."], ["午後、家[へ/を/で]帰ります。", "Sore hari saya pulang ke rumah."], ["明日、どこへ行きますか。", "Besok pergi ke mana?"], ["友達の家へ行きます。", "Saya pergi ke rumah teman."], ["明日、東京へ行きます。", "Besok kamu pergi ke Tokyo.", "へ dibaca e ketika menandai arah."]], ["Menanyakan waktu", "いつ Vますか", "いつ meminta waktu secara umum sehingga bisa dijawab dengan hari, bulan, atau jam. Untuk jawaban jam tertentu gunakan に. Untuk waktu relatif seperti 来週 biasanya tidak perlu に.", ["来月、日本へ行きます。", "Bulan depan saya pergi ke Jepang."], ["[いつ/誰の/いくら]来ますか。", "Kapan kamu datang?"], ["いつ国へ帰りますか。", "Kapan kamu pulang ke negara asal?"], ["来年帰ります。", "Saya pulang tahun depan."], ["いつ日本へ来ましたか。", "Tanyakan kapan teman datang ke Jepang.", "Gunakan bentuk lampau untuk kedatangan yang sudah terjadi."]], ["Memilih kendaraan", "Kendaraan で ＋ perpindahan", "で menunjukkan sarana perjalanan. Bedakan バスで untuk kendaraan dan バス停へ untuk tujuan. Saat berjalan kaki gunakan 歩いて tanpa で.", ["電車で会社へ行きます。", "Saya naik kereta ke kantor."], ["自転車[で/へ/を]学校へ行きます。", "Saya pergi ke sekolah naik sepeda."], ["何で駅へ行きますか。", "Naik apa ke stasiun?"], ["歩いて行きます。", "Saya berjalan kaki."], ["バスで大学へ行きます。", "Kamu pergi ke universitas naik bus.", "Kendaraan memakai で dan tujuan memakai へ."]], ["Mengajak teman", "Orang と 一緒に Vませんか", "と menunjukkan pendamping. 一緒に menegaskan bahwa kegiatan dilakukan bersama. Bentuk tanya negatif ませんか dapat menjadi ajakan yang halus.", ["母と一緒に買い物に行きます。", "Saya pergi berbelanja bersama ibu."], ["一緒に映画を[見ませんか/見ないました/見ですか]。", "Mau menonton film bersama?"], ["日曜日、一緒に公園へ行きませんか。", "Hari Minggu mau ke taman bersama?"], ["いいですね。行きましょう。", "Ide bagus. Ayo pergi."], ["一緒にお茶を飲みませんか。", "Ajak teman minum teh bersama.", "ませんか mengundang lawan bicara untuk memilih."]]];
-const chapter=6;
-const hero=["Akhir pekan bersama", "明日、どこへ行きますか。", "Tentukan tujuan, waktu, kendaraan, dan teman perjalanan. Ajak pasangan ikut."];
-const $=id=>document.getElementById(id);
-const slides=[];
-// Bacaan khusus untuk teks tetap Bab 6. Cocokkan kosakata utuh lebih dahulu.
-const yomi = {"大学": "だいがく", "学校": "がっこう", "友達": "ともだち", "映画": "えいが", "本": "ほん", "車": "くるま", "何": "なに", "誰": "だれ", "駅": "えき", "一": "いち", "公園": "こうえん", "家": "いえ", "明日": "あした", "質問": "しつもん", "午後": "ごご", "日曜日": "にちようび", "電車": "でんしゃ", "自転車": "じてんしゃ", "来月": "らいげつ", "来年": "らいねん", "物": "もの", "母": "はは", "月": "つき", "日": "ひ", "週": "しゅう", "会社": "かいしゃ", "東京": "とうきょう", "年": "ねん", "一緒": "いっしょ", "会": "あ", "停": "てい", "国": "くに", "大": "おお", "帰": "かえ", "後": "あと", "日本": "にほん", "来": "き", "歩": "ある", "茶": "ちゃ", "行": "い", "見": "み", "買": "か", "飲": "の", "第": "だい", "課": "か", "来週": "らいしゅう"};
-const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
-function annotateLesson(html){
- return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
-   const next=text[index+1];
-   const reading=word==='分'&&next==='か'?'わ':word==='二'&&next==='つ'?'ふた':word==='三'&&next==='つ'?'みっ':word==='六'&&next==='つ'?'むっ':word==='来'?(next==='る'?'く':/[らな]/.test(next)?'こ':'き'):word==='何'&&/[でとの]/.test(next)?'なん':word==='外'&&next==='し'?'はず':word==='着'&&next==='い'?'つ':word==='方'&&text.slice(0,index).endsWith('あの')?'かた':word==='人'&&text.slice(0,index).endsWith('シア')?'じん':word==='行'&&next==='き'?'い':word==='降'&&next==='り'?'お':word==='開'&&next==='い'?'ひら':word==='後'&&next==='で'?'あと':word==='日'&&text.slice(0,index).endsWith('の')?'ひ':yomi[word];
-   return '<ruby lang="ja">'+word+'<rt>'+reading+'</rt></ruby>';
- })).join('');
-}
-function add(title,body){slides.push({title,body:annotateLesson(body).replace(/@@(\d+)@@/g,(_,i)=>{const [jp,k]=words[i];return k?'<ruby lang="ja">'+jp+'<rt>'+k+'</rt></ruby>':jp})})}
-function setFuri(show){
- document.body.classList.toggle('noFuri',!show);
- $('furi').setAttribute('aria-pressed',String(show));
- $('furi').title=show?'Sembunyikan furigana':'Tampilkan furigana';
-}
-$('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
-setFuri(true);
-const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Dua pembicara dengan balon percakapan"><rect x="8" y="8" width="484" height="424" rx="58" fill="#bde5dc"/><path d="M28 368H472" stroke="#32847d" stroke-width="9" stroke-linecap="round"/>${[135,365].map((x,i)=>`<g transform="translate(${x} 0)"><circle cy="168" r="41" fill="#ffce98"/><path d="M-43 166Q-50 107 6 116Q47 116 43 174L15 146Q-4 164-43 166" fill="#163e43"/><path d="M-60 268Q-63 211 0 211Q63 211 60 268" fill="${i?'#e36744':'#197771'}"/><path d="M-77 253H77L58 365H-58Z" fill="#173f44"/><rect x="-88" y="243" width="176" height="19" rx="7" fill="#fff4de"/><circle cy="307" r="24" fill="${i?'#ff9c75':'#70cebe'}"/><g class="curtain"><path d="M-71 32H71V88H18L0 106V88H-71Z" fill="#fff"/><path d="M-42 52H42M-42 68H16" stroke="#246660" stroke-width="6" stroke-linecap="round"/></g></g>`).join('')}</svg>`;
-add('Pembuka',`<div class="hero"><div><small>Daichi 1　 /　 N5　 /　 第6課</small><h1>${hero[0]}</h1><p class="jp" lang="ja">${hero[1]}</p><p>${hero[2]}</p><nav><button class="accent" onclick="go(1)">Kotoba</button><button onclick="go(first)">Bunpou</button></nav></div>${scene}</div>`);
-for(let i=0;i<words.length;i+=4){
- const title='Kotoba '+(i+1)+'–'+Math.min(i+4,words.length);
- add(title,`<small>第6課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">@@${i+j}@@</b><span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
-}
-function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
-function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
-// Catatan Bab 6 disimpan per kelas pada perangkat Sensei.
-async function notebook(group,pin,work){
- const enc=new TextEncoder(), hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(x)))).map(v=>v.toString(16).padStart(2,'0')).join('');
- const id='jnlc-6-'+await hash(group);
- const run=async()=>{
-   const raw=localStorage.getItem(id),saved=raw?JSON.parse(raw):null;
-   const salt=saved?new Uint8Array(saved.salt):crypto.getRandomValues(new Uint8Array(16));
-   const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
-   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-   let rows=[];
-   if(saved){
-     try{rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(saved.iv),additionalData:enc.encode(id)},key,new Uint8Array(saved.data))))}
-     catch{throw Error('Catatan lokal kelas ini dikunci dengan PIN berbeda. Gunakan PIN semula pada perangkat ini.')}
-   }
-   if(work){
-     work(rows);
-     const iv=crypto.getRandomValues(new Uint8Array(12));
-     const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},key,enc.encode(JSON.stringify(rows)));
-     if(localStorage.getItem(id)!==raw)throw Error('Catatan berubah di tab lain. Muat ulang.');
-     localStorage.setItem(id,JSON.stringify({salt:[...salt],iv:[...iv],data:[...new Uint8Array(data)]}));
-   }
-   return rows;
- };
- return navigator.locks?navigator.locks.request(id,run):run();
-}
-function saveLocal(rows,b,part){
- const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ').replace(/[?!.。 ]+$/g,'');
- if(!norm(b.q))throw Error('Isi pertanyaan terlebih dahulu.');
- const old=rows.find(r=>r.uid===b.uid);
- if(b.uid&&(!old||old.version!==b.version||old.id!==b.id||old.part!==part))throw Error('Riwayat sudah berubah. Buka kembali bagian ini.');
- if(rows.some(r=>r.uid!==b.uid&&r.id===b.id&&norm(r.q)===norm(b.q)))throw Error('Pertanyaan ini sudah tercatat. Poin tidak bertambah.');
- const rec={...b,part,uid:b.uid||crypto.randomUUID(),version:crypto.randomUUID(),time:old?.time||new Date().toISOString()};
- if(old)Object.assign(old,rec);else rows.push(rec);
-}
-const qa={pin:'',group:'',students:[],busy:false,dirty:false};
-function addQA(part,title){
- add('Tanya jawab · '+title,`<small>第6課　 /　 ${title}　 /　 Tanya jawab</small>
- <h2 lang="ja">質問はありますか。</h2>
- <p>Ada yang ingin bertanya? <span class="hint">Jika tidak, pilih Lanjut.</span></p>
- <div id="qa" data-part="${part}"></div>`);
-}
-function qaStart(){
- const el=$('qa'); if(!el)return;
- el.innerHTML=`<form id="loginQ"><label>PIN Rapor Sensei <input id="secret" type="password" autocomplete="off" required maxlength="80"></label> <button class="accent">Masuk</button></form>
- <p class="hint">Catatan dan poin tersimpan di browser ini dengan PIN yang sama. Belum terhubung ke rapor. Unduh rekap sebelum menghapus data browser atau mengganti PIN.</p><section id="desk" hidden>
- <div class="qline"><select id="groupQ" aria-label="Kelas aktif N5"></select><select id="historyQ" aria-label="Riwayat pertanyaan"></select><button id="exitQ">Keluar</button></div>
- <form id="entry" hidden>
- <div class="qline"><select required id="studentQ" aria-label="Nama siswa"></select><span>+1 per pertanyaan berbeda · maks. 100</span></div>
- <div class="hint">Untuk menambahkan furigana, ketik 日本語[にほんご] di kolom mana pun. Hasilnya tampil di bawah kolom.</div>
- <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea><span class="readingPreview" style="display:block" id="preview${i}"></span></label>`).join('')}</div>
- <div class="qline"><button class="accent" id="saveQ">Simpan pertanyaan</button><button type="button" id="newQ">Pertanyaan baru</button><button type="button" id="exportQ">Unduh rekap kelas</button></div>
- </form></section><div id="msgQ" role="status"></div>`;
- const part=+el.dataset.part, fields=[0,1,2,3].map(i=>$('f'+i));
- let items=[],selected=null;
- const msg=x=>$('msgQ').textContent=x;
- const setOptions=(id,title,list)=>$(id).replaceChildren(new Option(title,''),...list.map(([v,t])=>new Option(t,v)));
- const studentName=id=>qa.students.find(s=>s.group===qa.group&&s.id===id)?.name||'Siswa';
- function previewQ(){
-   fields.forEach((field,i)=>{
-     const wrap=$('preview'+i),text=field.value;
-     wrap.replaceChildren();
-     let last=0;
-     for(const m of text.matchAll(/([\p{Script=Han}々]+)\[([ぁ-ゖァ-ヺー]+)\]/gu)){
-       const ruby=document.createElement('ruby'),rt=document.createElement('rt');
-       ruby.lang='ja';rt.textContent=m[2];ruby.append(m[1],rt);
-       wrap.append(text.slice(last,m.index),ruby);last=m.index+m[0].length;
-     }
-     if(last)wrap.append(text.slice(last));
-   });
- }
- function reset(item=null){
-   selected=item;qa.dirty=false;
-   $('historyQ').value=item?.uid||'';
-   $('studentQ').value=item?.id||'';
-   $('studentQ').disabled=!!item;
-   fields.forEach((f,i)=>f.value=item?.[['q','a','example','note'][i]]||'');
-   previewQ();
-   $('saveQ').textContent=item?'Simpan perubahan':'Simpan pertanyaan';
- }
- function fillHistory(data){
-   items=data;
-   setOptions('historyQ','Riwayat bagian ini ('+items.length+')',items.map(x=>[x.uid,studentName(x.id)+' · '+x.q.slice(0,46)]));
- }
- async function request(action,body,done){
-   if(qa.busy)return;
-   qa.busy=true;el.inert=true;msg(action==='localSave'?'Menyimpan…':'Memuat data kelas…');
-   try{
-     if(action==='localSave'||action==='localRead'){
-     const rows=await notebook(qa.group,qa.pin,action==='localSave'?r=>saveLocal(r,body,part):null);
-     msg('');done({items:rows.filter(x=>x.part===part).reverse(),points:rows.filter(x=>x.id===body.id).length});return;
-   }
-   const res=await fetch('https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec',{method:'POST',body:JSON.stringify({pin:qa.pin,group:qa.group,action:'kaiwaWeb',level:'N5',unit:1+4*Math.floor((chapter-1)/4),mode:action,...body}),signal:AbortSignal.timeout(60000)});
-     const data=await res.json();
-     if(!data.ok)throw Error(data.error||'Data belum tersedia.');
-     msg('');qa.busy=false;done(data);
-   }catch(e){msg(e.message+' Silakan coba lagi.')}
-   finally{qa.busy=false;el.inert=false}
- }
- function read(){
-   $('entry').hidden=true;fillHistory([]);reset();
-   if(!qa.group)return;
-   const group=qa.group;
-   request('list',{},d=>{
-    if(group!==qa.group||!el.isConnected)return;
-    qa.students=d.students.filter(s=>s.nis!=null&&s.name).map(s=>({id:String(s.nis),name:s.name,group})).sort((a,b)=>a.name.localeCompare(b.name));
-    if(!qa.students.length){msg('Tidak ada siswa aktif di kelas ini.');return}
-    setOptions('studentQ','Pilih nama siswa',qa.students.map(s=>[s.id,s.name]));
-    request('localRead',{},d=>{fillHistory(d.items);$('entry').hidden=false});
-   });
- }
- function show(){
-   $('loginQ').hidden=true;$('desk').hidden=false;
-   setOptions('groupQ','Pilih kelas N5',qa.classes.map(x=>{const [t,k,s]=JSON.parse(x);return [x,[k,t,s].filter(Boolean).join(' · ')]}));
-   $('groupQ').value=qa.group;
-   if(qa.group)read();
- }
- $('loginQ').onsubmit=e=>{
-   e.preventDefault();const pin=$('secret').value.trim();$('secret').value='';
-   request('classes',{pin},d=>{if(!d.classes?.length)return msg('Tidak ada kelas N5 aktif untuk akun ini.');qa.pin=pin;qa.classes=d.classes;show()});
- };
-
- $('exitQ').onclick=()=>{if(leaveQA()){Object.assign(qa,{pin:'',classes:[],students:[],group:'',dirty:false});qaStart()}};
- $('groupQ').onchange=e=>{if(!leaveQA()){e.target.value=qa.group;return}qa.group=e.target.value;read()};
- $('historyQ').onchange=e=>{if(!leaveQA()){e.target.value=selected?.uid||'';return}reset(items.find(x=>x.uid===e.target.value)||null);msg('')};
- $('newQ').onclick=()=>{if(leaveQA()){reset();msg('')}};
- $('exportQ').onclick=async()=>{
-   if(!confirm('Unduh catatan kelas termasuk nama dan pertanyaan dalam berkas pribadi tanpa enkripsi?'))return;
-   try{
-     const group=qa.group,rows=await notebook(group,qa.pin);
-     const data=rows.map(r=>({kelas:JSON.parse(group),nama:studentName(r.id),nis:r.id,waktu:r.time,bagian:['Kotoba',...lessons.map(x=>x[0])][r.part],pertanyaan:r.q,jawaban:r.a,contoh:r.example,penjelasan:r.note,poin:1}));
-     const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));link.download='Rekap-Bab-6.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
-   }catch(e){msg(e.message)}
- };
- $('entry').oninput=()=>{qa.dirty=true;previewQ()};
- $('entry').onsubmit=e=>{
-   e.preventDefault();
-   const [q,a,example,note]=fields.map(f=>f.value.trim());
-   if(!q)return msg('Isi pertanyaan terlebih dahulu.');
-   const id=$('studentQ').value,editing=!!selected;
-   request('localSave',{id,q,a,example,note,uid:selected?.uid,version:selected?.version},d=>{
-     fillHistory(d.items);reset(d.items.find(x=>x.id===id&&x.q===q));
-     msg(studentName(id)+(editing?' · Perubahan tersimpan':' · Tersimpan (+1)')+' · Total lokal Bab 6: '+d.points+' poin');
-   });
- };
- if(qa.pin)show();
-}
-function leaveQA(){return !qa.busy&&(!qa.dirty||confirm('Tinggalkan catatan yang belum disimpan?'))}
-window.addEventListener('beforeunload',e=>{if(qa.dirty||qa.busy){e.preventDefault();e.returnValue=''}});
-addQA(0,'Kotoba');
-const first=slides.length;
-function checkChoice(btn,ok){
- const row=btn.parentElement,status=row.nextElementSibling;
- for(const b of row.children)b.classList.remove('yes','retry');
- btn.classList.add(ok?'yes':'retry');
- status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
- if(!ok)status.textContent+='Periksa bentuk sebelum dan sesudah bagian kosong.';
- status.nextElementSibling.hidden=!ok;
-}
-lessons.forEach(([title,form,rule,one,two,question,reply,extra],i)=>{
- const label='Bunpou '+(i+1);
- const ja=x=>'<span class="jp" lang="ja">'+x+'</span>';
- const reveal=(q,a)=>'<details class="question"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>';
- const page=(name,body)=>add(label+' · '+name,'<small>'+label+'　/　'+title+'</small><h2>'+name+'</h2>'+body);
- const [jp,id]=one,[stem,meaning]=two,[q,qi]=question,[a,ai]=reply,[model,task,note]=extra;
- const [token,key,bad,other]=stem.match(/\[([^/]+)\/([^/]+)\/([^\]]+)\]/);
- const fill=x=>stem.replace(token,x),choices=[bad,other],pos=(chapter+2*i)%3;
- choices.splice(pos,0,key);
- page(title,'<p><mark lang="ja">'+form+'</mark></p>'+rule+'<div class="sample">'+ja(jp)+'<p>'+id+'</p></div>');
- page('Dengarkan dan pahami','Baca pertanyaan atau ucapan A dengan lantang. Tebak tanggapan B sebelum membukanya.'+reveal(ja('A　'+q),qi)+reveal('B menjawab',ja(a)+'<p>'+ai+'</p>'));
- page('Pilih bentuk yang tepat',ja(fill('（　）'))+'<p>'+meaning+'</p><div class="choices">'+choices.map((x,j)=>'<button lang="ja" onclick="checkChoice(this,'+(j===pos)+')">'+x+'</button>').join('')+'</div><p role="status"></p><div class="sample" hidden>'+ja(fill(key))+'<p>'+rule+'</p></div>');
- page('Periksa bentuk dan arti','Seorang teman memilih bentuk berikut. Apakah sesuai dengan maksudnya?<div class="sample">'+ja(fill(bad))+'<p>'+meaning+'</p></div>'+reveal('Bandingkan dengan bentuk yang tepat',ja(fill(key))+'<p>Untuk maksud ini, gunakan '+key+'. '+rule+'</p>'));
- page('Dari situasi ke kalimat','<p>'+task+'</p>'+reveal('Lihat contoh',ja(model)+'<p>'+note+'</p>'));
- const again=slides.length;
- page('Enam giliran cepat','Bergantian menerjemahkan kartu. Ucapkan jawaban sebelum membuka kartu.'+'<div class="drill">'+[[ja(jp),id],[meaning,ja(fill(key))],[ja(q),qi],[ai,ja(a)],[ja(model),task],[id,ja(jp)]].map(([x,y])=>reveal(x,y)).join('')+'</div>');
- page('Jepang → Indonesia','Terjemahkan, lalu tunjukkan bagian yang menentukan maknanya.'+reveal(ja(fill(key)),meaning)+reveal(ja(a),ai));
- page('Indonesia → Jepang','Ucapkan kalimat lengkap, lalu bandingkan dengan contoh.'+reveal(qi,ja(q))+reveal(task,ja(model)));
- page('Percakapan berpasangan','A memulai percakapan. B menjawab tanpa melihat contoh. Tukar peran dan coba jawaban lain yang sesuai.<div class="sample">'+ja('A　'+q)+'</div>'+reveal('Contoh untuk B',ja(a)+'<p>'+ai+'</p>'));
- page('Coba tanpa petunjuk','<p>'+task+'</p><div class="sample">Kamu punya 20 detik. Ucapkan jawaban lalu buat satu contoh lain. Pasanganmu menjelaskan perbedaannya.</div>'+reveal('Periksa jawaban',ja(model)+'<p>'+note+'</p>')+'<button onclick="go('+again+')">Ulangi enam kartu</button>');
- addQA(i+1,label+' · '+title);
-});
-add('Penutup','<small>第'+chapter+'課　/　Tantangan akhir</small><h2>'+hero[0]+'</h2><p>'+hero[2]+'</p><div class="sample">'+jaEnd()+'</div>Gunakan dua pola dan tiga kotoba. Tukar peran, lalu periksa jawaban bersama.<nav><button onclick="go(0)">Ulangi</button><button onclick="go(first)">Bunpou</button><a href="index.html">Beranda</a></nav>');
-function jaEnd(){return '<span class="jp" lang="ja">'+hero[1]+'</span>'}
-let pos=0;
-slides.forEach(({title},i)=>$('toc').add(new Option((i+1)+' · '+title,i)));
-function go(n){
- if(!leaveQA()){$('toc').value=pos;return}
- qa.dirty=false;
- pos=Number.isInteger(n)?Math.max(0,Math.min(n,slides.length-1)):0;
- $('stage').innerHTML='<article>'+slides[pos].body+'</article>';
- $('stage').scrollTop=0;qaStart();
- $('toc').value=pos;$('num').textContent=(pos+1)+' / '+slides.length;
- $('back').disabled=!pos;$('forward').textContent=pos===slides.length-1?'Awal ↺':'Lanjut →';
- $('bar').style.width=(pos+1)*100/slides.length+'%';
- history.replaceState(null,'','#'+(pos+1));
-}
-$('toc').onchange=e=>{go(+e.target.value);e.target.blur()};
-$('back').onclick=()=>go(pos-1);
-$('forward').onclick=()=>go((pos+1)%slides.length);
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Layar penuh tidak tersedia. Coba F11 pada komputer.')}};
-document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Keluar':'Layar penuh';
-document.onkeydown=e=>{
- if(e.isComposing||e.target.closest('input,textarea,select')||qa.busy||e.altKey||e.ctrlKey||e.metaKey)return;
- const key=e.key;
- if(key==='f'||key==='F')return $('full').click();
- if(key===' '&&e.target.closest('summary,button,a'))return;
- const dest={ArrowRight:pos+1,PageDown:pos+1,' ':pos+1,ArrowLeft:pos-1,PageUp:pos-1,Home:0,End:slides.length-1};
- if(Object.hasOwn(dest,key)){e.preventDefault();go(dest[key])}
-};
-go(Number(location.hash.slice(1))-1);
-</script></html>
+const BAB={no:6,level:'N5',
+hero:["Akhir pekan bersama", "明日、どこへ行きますか。", "Tentukan tujuan, waktu, kendaraan, dan teman perjalanan. Ajak pasangan ikut."],
+// kata, bacaan, arti
+words:[["行く", "いく", "Pergi"], ["帰る", "かえる", "Pulang"], ["会う", "あう", "Bertemu"], ["来る", "くる", "Datang"], ["食事する", "しょくじする", "Menyantap makanan"], ["誕生日", "たんじょうび", "Ulang tahun"], ["バス", "", "Bus"], ["飛行機", "ひこうき", "Pesawat"], ["電車", "でんしゃ", "Kereta"], ["自転車", "じてんしゃ", "Sepeda"], ["地下鉄", "ちかてつ", "Kereta bawah tanah"], ["動物園", "どうぶつえん", "Kebun binatang"], ["パンダ", "", "Panda"], ["サラダ", "", "Salad"], ["ケーキ", "", "Kue"], ["プール", "", "Kolam renang"], ["ドライブ", "", "Perjalanan (dengan mobil)"], ["お祭り", "おまつり", "festival"], ["バイク", "", "Sepeda motor"], ["花火", "はなび", "Kembang api"], ["（お）寺", "（お）てら", "Kuil"], ["新幹線", "しんかんせん", "Shinkansen, kereta cepat"], ["温泉", "おんせん", "Onsen (pemandian air panas)"], ["船", "ふね", "Kapal laut, perahu"], ["高校生", "こうこうせい", "Pelajar SMA"], ["週末", "しゅうまつ", "Akhir pekan"], ["夏休み", "なつやすみ", "Libur musim panas"], ["冬休み", "ふゆやすみ", "Libur musim dingin"], ["先月", "せんげつ", "Bulan lalu"], ["今月", "こんげつ", "Bulan ini"], ["来月", "らいげつ", "Bulan depan"], ["去年", "きょねん", "Tahun lalu"], ["今年", "ことし", "Tahun ini"], ["来年", "らいねん", "Tahun depan"], ["一日", "ついたち", "tanggal satu (durasi satu hari dibaca いちにち)"], ["二日", "ふつか", "Tanggal 2, dua hari"], ["三日", "みっか", "Tanggal 3, tiga hari"], ["四日", "よっか", "Tanggal 4, empat hari"], ["五日", "いつか", "Tanggal 5, lima hari"], ["六日", "むいか", "Tanggal 6, enam hari"], ["七日", "なのか", "Tanggal 7, tujuh hari"], ["八日", "ようか", "Tanggal 8, delapan hari"], ["九日", "ここのか", "Tanggal 9, sembilan hari"], ["十日", "とおか", "Tanggal 10, sepuluh hari"], ["十四日", "じゅうよっか", "Tanggal 14, empat belas hari"], ["二十日", "はつか", "Tanggal 20, dua puluh hari"], ["二十四日", "にじゅうよっか", "Tanggal 24, dua puluh empat hari"], ["～日", "～にち", "Tanggal -"], ["何日", "なんにち", "Tanggal berapa"], ["～月", "～がつ", "Bulan ke -"], ["何月", "なんがつ", "bulan apa"], ["いつ", "", "Kapan"], ["一緒に", "いっしょに", "Bersama"], ["一人で", "ひとりで", "Sendiri"], ["今度", "こんど", "Lain kali"], ["ええ", "", "Ya (informal)"], ["～時、～", "～とき、～", "saat ～、ketika ～"], ["いいですね", "", "Asyik, ya/Enak, ya/Bagus, ya"], ["すみません", "", "Mohon maaf / Permisi..."], ["ちょっと．．．", "", "Tapi... (eufisme yang digunakan untuk menolak ajakan)"], ["祝日", "しゅくじつ", "Hari libur nasional"], ["元日", "がんじつ", "Hari tahun baru"], ["成人の日", "せいじんのひ", "Hari kedewasaan"], ["建国記念の日", "けんこくきねんのひ", "Hari pembentukan negara"], ["天皇誕生日", "てんのうたんじょうび", "Hari Ulang Tahun Kaisar"], ["春分の日", "しゅんぶんのひ", "Hari ekuinoks musim semi"], ["昭和の日", "しょうわのひ", "Hari showa"], ["憲法記念日", "けんぽうきねんび", "Hari peringatan konstitusi"], ["みどりの日", "", "Hari kehijauan"], ["ゴールデンウイーク", "", "Golden week"], ["海の日", "うみのひ", "Hari laut"], ["山の日", "やまのひ", "Hari gunung"], ["敬老の日", "けいろうのひ", "Hari penghormatan orang lanjut usia"], ["秋分の日", "しゅうぶんのひ", "Hari ekuinoks musim gugur"], ["スポーツの日", "スポーツのひ", "Hari Olahraga"], ["文化の日", "ぶんかのひ", "Hari kebudayaan"], ["勤労感謝の日", "きんろうかんしゃのひ", "Hari berterima kasih pada pekerja"], ["りんご", "", "Apel"], ["まとめ", "", "Rangkuman"], ["おやすみなさい", "", "Selamat tidur/selamat beristirahat"]],
+// gambar tiap kata, urut sama dengan words
+gambar:'pergi pulang bertemu datang santap ultah bus pesawatterbang kereta sepeda subway bonbin panda salad kue kolamrenang menyetir festival motor kembangapi kuil shinkansen onsen kapal siswasma akhirpekan liburpanas liburdingin bulanlalu bulanini bulandepan tahunlalu tahunini tahundepan t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t14 t20 t24 tgl tglberapa bulanke bulanapa kapan bersama sendirian lainkali ya2 saat asyik maaf tapi hlibur h0101 h01 h0211 h0223 h03 h0429 h0503 h0504 goldenweek h07 h0811 h09k h09a h10 h1103 h1123 apel rangkuman selamattidur'.split(' '),
+lessons:[["Menunjukkan arah", "Tempat へ 行きます・来ます・帰ります", "Partikel へ dibaca e. 行きます berarti pergi menjauh, 来ます berarti datang menuju titik acuan, dan 帰ります berarti pulang ke tempat asal.", ["学校へ行きます。", "Saya pergi ke sekolah."], ["午後、家[へ/を/で]帰ります。", "Sore hari saya pulang ke rumah."], ["明日、どこへ行きますか。", "Besok pergi ke mana?"], ["友達の家へ行きます。", "Saya pergi ke rumah teman."], ["明日、東京へ行きます。", "Besok kamu pergi ke Tokyo.", "へ dibaca e ketika menandai arah."]], ["Menanyakan waktu", "いつ Vますか", "いつ meminta waktu secara umum sehingga bisa dijawab dengan hari, bulan, atau jam. Untuk jawaban jam tertentu gunakan に. Untuk waktu relatif seperti 来週 biasanya tidak perlu に.", ["来月、日本へ行きます。", "Bulan depan saya pergi ke Jepang."], ["[いつ/誰の/いくら]来ますか。", "Kapan kamu datang?"], ["いつ国へ帰りますか。", "Kapan kamu pulang ke negara asal?"], ["来年帰ります。", "Saya pulang tahun depan."], ["いつ日本へ来ましたか。", "Tanyakan kapan teman datang ke Jepang.", "Gunakan bentuk lampau untuk kedatangan yang sudah terjadi."]], ["Memilih kendaraan", "Kendaraan で ＋ perpindahan", "で menunjukkan sarana perjalanan. Bedakan バスで untuk kendaraan dan バス停へ untuk tujuan. Saat berjalan kaki gunakan 歩いて tanpa で.", ["電車で会社へ行きます。", "Saya naik kereta ke kantor."], ["自転車[で/へ/を]学校へ行きます。", "Saya pergi ke sekolah naik sepeda."], ["何で駅へ行きますか。", "Naik apa ke stasiun?"], ["歩いて行きます。", "Saya berjalan kaki."], ["バスで大学へ行きます。", "Kamu pergi ke universitas naik bus.", "Kendaraan memakai で dan tujuan memakai へ."]], ["Mengajak teman", "Orang と 一緒に Vませんか", "と menunjukkan pendamping. 一緒に menegaskan bahwa kegiatan dilakukan bersama. Bentuk tanya negatif ませんか dapat menjadi ajakan yang halus.", ["母と一緒に買い物に行きます。", "Saya pergi berbelanja bersama ibu."], ["一緒に映画を[見ませんか/見ないました/見ですか]。", "Mau menonton film bersama?"], ["日曜日、一緒に公園へ行きませんか。", "Hari Minggu mau ke taman bersama?"], ["いいですね。行きましょう。", "Ide bagus. Ayo pergi."], ["一緒にお茶を飲みませんか。", "Ajak teman minum teh bersama.", "ませんか mengundang lawan bicara untuk memilih."]]],
+// isi keping pola yang bisa diganti
+pola:[{"bentuk":"N へ V","N":[["学校","sekolah"],["会社","kantor"],["東京","Tokyo"]],"V":[["行きます","pergi"],["来ました","sudah datang"],["帰ります","pulang"]],"arti":"Saya {V} ke {N}."},{"bentuk":"いつ N へ V か","N":[["日本","Jepang"],["国","negara asal"],["東京","Tokyo"]],"V":[["行きます","pergi"],["来ました","datang"],["帰ります","pulang"]],"arti":"Kapan kamu {V} ke {N}?"},{"bentuk":"A で N へ 行きます","A":[["電車","kereta"],["自転車","sepeda"],["バス","bus"]],"N":[["学校","sekolah"],["駅","stasiun"],["大学","universitas"]],"arti":"Saya pergi ke {N} naik {A}."},{"bentuk":"A 、一緒に V ませんか","A":[["明日","Besok"],["日曜日","Hari Minggu"],["午後","Nanti siang"]],"V":[["映画を見","menonton film"],["公園へ行き","pergi ke taman"],["お茶を飲み","minum teh"]],"arti":"{A} mau {V} bersama?"}],
+// tempat, tokoh A, tokoh B, tokoh utama pelajaran
+adegan:[["stasiun","ari","rina","ari"],["kampus","sari","budi","budi"],["jalan","mika","ari","mika"],["taman","rina","sari","rina"]],
+pembuka:["ari:tunjuk","rina","budi:lambai","sari"],
+yomi:{"大学": "だいがく", "学校": "がっこう", "友達": "ともだち", "映画": "えいが", "本": "ほん", "車": "くるま", "何": "なに", "誰": "だれ", "駅": "えき", "一": "いち", "公園": "こうえん", "家": "いえ", "明日": "あした", "質問": "しつもん", "午後": "ごご", "日曜日": "にちようび", "電車": "でんしゃ", "自転車": "じてんしゃ", "来月": "らいげつ", "来年": "らいねん", "物": "もの", "母": "はは", "月": "つき", "日": "ひ", "週": "しゅう", "会社": "かいしゃ", "東京": "とうきょう", "年": "ねん", "一緒": "いっしょ", "会": "あ", "停": "てい", "国": "くに", "大": "おお", "帰": "かえ", "後": "あと", "日本": "にほん", "来": "き", "歩": "ある", "茶": "ちゃ", "行": "い", "見": "み", "買": "か", "飲": "の", "第": "だい", "課": "か", "来週": "らいしゅう"}};
+</script>
+<script src="bahan-ajar-gambar.js"></script>
+<script src="bahan-ajar-benda.js"></script>
+<script>
+// gambar kotoba bab ini (sumber: sumber/kotoba-*.js)
+k1('apel',P.hs,P.h,B.apel);
+g('pergi',P.hs,kotak(-10,244,420,60,P.h)+di(64,176,1,kotak(-44,-60,90,130,P.p,4)+alur('M-58-56L0-104L60-56Z',P.m)+kotak(-16,16,34,54,P.c,3))+org(206,150,.86,{...TOKOH.ari,l:'lambai',bawa:''})+an('lompat',panah('M284 168H362M336 138L366 168L336 198',P.m,14)));
+g('pulang',P.os,kotak(-10,244,420,60,P.o)+di(318,166,1.15,kotak(-50,-56,100,126,P.p,4)+alur('M-66-52L0-106L66-52Z',P.m)+kotak(-18,12,36,58,P.c,3)+kotak(-38,-30,24,24,P.k,3)+kotak(14,-30,24,24,P.k,3))+org(92,150,.86,{...TOKOH.ari})+an('lompat',panah('M170 168H232M208 140L236 168L208 196',P.m,14)));
+g('bertemu',P.ms,cakram(P.p)+org(116,150,.9,{...TOKOH.sari,l:'lambai'})+org(284,150,.9,{...TOKOH.budi,m:'tutup'})+an('kelip',garis('M200 50V24M176 62L158 42M224 62L242 42',P.m,9)));
+g('datang',P.l,kotak(-10,244,420,60,P.cs)+org(300,156,.84,{...TOKOH.rina,l:'lambai'})+an('laju',org(112,156,.84,{...TOKOH.budi,l:'angkat'}))+panah('M168 196H236M214 174L240 196L214 218',P.ht,13));
+g('santap',P.os,org(200,120,.8,{...TOKOH.mika,m:'tutup'})+kotak(-10,214,420,90,P.c)+kotak(-10,206,420,14,P.o)+di(200,212,.72,B.setmenu)+garis('M62 190V256M50 190V212H74V190M338 190V256M338 190Q356 206 338 224',P.p,7));
+g('ultah',P.l,cakram(P.o)+kotak(110,196,180,58,P.p,10)+kotak(110,212,180,16,P.m)+kotak(140,148,120,50,P.ms,10)+gabung(6,i=>lingkar(150+i*20,150,9,P.p))+kotak(90,252,220,12,P.c,6)+gabung(3,i=>kotak(160+i*36,110,9,34,[P.m,P.h,P.lt][i],3)+an('kelip',elips(164+i*36,96,7,12,P.k),i*.3))+an('ayun',lingkar(50,80,28,P.m)+garis('M50 108Q40 150 54 190',P.c,4))+an('ayun',lingkar(352,80,28,P.h)+garis('M352 108Q362 150 348 190',P.c,4),.6));
+g('bus',P.l,tanah(P.h,214)+kotak(-10,238,420,70,P.c)+garis('M0 276H400',P.p,8,'stroke-dasharray="34 24"')+an('laju',di(200,172,1.35,B.bus)));
+g('pesawatterbang',P.l,lingkar(200,156,116,P.os)+awan(70,84)+awan(330,232,.9)+an('laju',di(200,154,2.2,pesawat)));
+g('kereta',P.hs,tanah(P.h,222)+garis('M-10 238H410',P.c,9)+gabung(11,i=>garis(`M${i*40} 238V254`,P.c,8))+an('laju',di(200,166,1.4,B.kereta))+garis('M0 70H400',P.c,4));
+g('sepeda',P.os,tanah(P.h,236)+lingkar(330,70,30,P.k)+di(200,164,1.35,B.sepeda));
+g('subway',P.c,kotak(-10,0,420,300,'#4f453c')+alur('M60 300V150A140 140 0 0 1 340 150V300Z','#2b2623')+garis('M100 300L160 230M300 300L240 230',P.cs,8)+an('denyut',di(200,160,1.35,B.subway))+gabung(2,i=>an('kelip',lingkar(36+i*328,120,10,P.k),i*.5)));
+g('bonbin',P.hs,tanah(P.h,222)+kotak(40,84,30,160,P.c,5)+kotak(330,84,30,160,P.c,5)+alur('M30 96Q200 10 370 96V60Q200-26 30 60Z',P.m)+di(200,46,.36,B.panda)+di(122,182,.72,B.gajah)+di(280,186,.72,B.kelinci)+di(200,214,.6,B.panda));
+g('panda',P.hs,cakram(P.p)+di(64,150,1.2,B.bambu)+di(340,160,1.1,B.bambu)+di(200,158,1.35,B.panda));
+k1('salad',P.os,P.p,B.salad,1.3);
+k1('kue',P.hs,P.o,B.kue,1.3);
+g('kolamrenang',P.l,kotak(-10,0,420,90,P.hs)+kotak(-10,86,420,220,P.cs)+kotak(30,104,340,180,P.lt,10)+garis('M40 148H360M40 194H360M40 240H360',P.p,6,'stroke-dasharray="12 12"')+rendam(112,176,.56,{x:'renang',a:'pelindung',r:'pendek',k:1,b:KULIT[1],j:'-'})+an('ombak',alur('M40 204Q70 192 100 204T160 204T220 204V232H40Z',P.lt))+an('ayun',lingkar(286,216,24,P.p)+lingkar(286,216,24,tr,`stroke="${P.m}" stroke-width="12" stroke-dasharray="18 20"`))+garis('M330 60V122M352 60V122M330 78H352M330 98H352',P.t,6));
+g('menyetir',P.l,lingkar(300,70,28,P.k)+fuji(110,178,.8)+tanah(P.h,206)+kotak(-10,232,420,80,P.c)+garis('M0 274H400',P.p,8,'stroke-dasharray="34 24"')+an('laju',di(200,184,1.35,B.mobil))+garis('M26 176H66M12 200H56',P.p,8));
+g('festival','#3b4657',malam(gabung(5,i=>an('goyang',di(44+i*78,84,.62,B.lentera),i*.3))+garis('M0 46H400',P.t,5)+kotak(36,150,328,150,P.c)+tenda(30,140,340,P.m,8)+org(140,206,.6,{r:'pendek',k:1,b:P.lt,j:'kimono'})+org(262,206,.6,{r:'sanggul',k:0,b:P.ms,j:'kimono',l:'angkat'})));
+g('motor',P.os,tanah(P.cs,232)+garis('M20 140H80M34 170H84M12 200H70',P.p,9)+an('laju',di(214,172,1.35,B.motor)));
+g('kembangapi','#26303d',kotak(-10,0,420,300,'#26303d')+[[120,110,1.1,P.m],[280,90,1.3,P.k],[210,180,.8,P.h]].map(([x,y,s,f],i)=>di(x,y,s,an('denyut',gabung(12,j=>garis(`M0-22V-58`,f,7).replace('<path',`<path transform="rotate(${j*30})"`)+`<circle cx="0" cy="-72" r="5" fill="${P.p}" transform="rotate(${j*30})"/>`),i*.5))).join('')+alur('M0 266Q100 240 200 262T400 250V310H0Z',P.t));
+g('kuil',P.os,lingkar(200,110,84,P.p)+tanah(P.h,232)+pohon(36,190,1)+pohon(366,194,.9)+di(200,160,1.25,B.kuil));
+g('shinkansen',P.l,fuji(200,150,1.1)+tanah(P.h,204)+kotak(-10,246,420,16,P.c)+gabung(6,i=>kotak(20+i*72,262,16,40,P.cs))+an('laju',di(196,202,1.3,B.shinkansen))+garis('M10 130H60M0 154H40',P.p,8));
+g('onsen',P.ms,di(64,120,.9,pohon(0,0,1,P.m))+kotak(-10,210,420,100,P.c)+elips(200,214,176,56,P.cs)+elips(200,210,154,44,P.lt)+rendam(146,184,.52,{...TOKOH.ari,b:KULIT[1],j:'-',m:'tutup'})+rendam(250,184,.52,{...TOKOH.yamada,b:KULIT[0],j:'-',m:'tutup'})+alur('M60 210Q130 228 200 216T340 212Q330 258 200 262Q76 258 60 210Z',P.lt)+uap(110,124)+uap(200,104)+uap(300,124));
+g('kapal',P.l,cakram(P.os)+di(200,148,1.45,an('ayun',B.kapal))+ombak(252));
+g('siswasma',P.l,cakram(P.p)+org(124,150,.88,{r:'tegak',k:1,b:P.t,j:'seragam',d:P.m})+org(276,150,.88,{r:'panjang',k:0,b:P.t,j:'seragam',d:P.m})+di(200,58,1,kotak(-34,-16,68,44,P.ht,4)+kotak(-34,-16,34,44,P.h,4)));
+g('akhirpekan',P.hs,di(200,160,1,kalender('',P.m,330,200))+gabung(7,i=>lingkar(68+i*44,186,i>4?24:15,i>4?[P.lt,P.m][i-5]:P.cs)+tulis(68+i*44,i>4?195:192,i>4?26:17,i>4?P.p:P.c,'SSRKJSM'[i]))+an('lompat',garis('M262 140H358',P.o,9)+di(310,120,.5,hati())));
+g('liburpanas',P.l,di(320,74,1.3,matahari(28))+alur('M-10 196H410V310H-10Z',P.os)+ombak(176).replace('310','214')+org(136,142,.8,{r:'bob',k:1,b:P.m,j:'kaos',x:'caping',l:'lambai'})+di(292,218,.62,B.semangka)+di(236,256,1,lingkar(0,0,22,P.p)+alur('M0-22A22 22 0 0 1 19 11L0 0Z',P.m)+alur('M0 22A22 22 0 0 1-19 11L0 0Z',P.lt)));
+g('liburdingin','#5f7f93',kotak(-10,0,420,300,'#5f7f93')+gabung(22,i=>an('kelip',lingkar((i*61)%400,(i*47)%220,4+i%3,P.p),i%5*.4))+tanah(P.p,226)+di(268,186,1,lingkar(0,40,46,P.p)+lingkar(0,40,46,tr,`stroke="${P.cs}" stroke-width="3"`)+lingkar(0,-26,32,P.p)+lingkar(0,-26,32,tr,`stroke="${P.cs}" stroke-width="3"`)+lingkar(-11,-32,4,P.t)+lingkar(11,-32,4,P.t)+alur('M0-26L20-20L0-16Z',P.o)+garis('M-26 2Q0 14 26 2M18 8V36',P.m,11)+kotak(-22,-78,44,26,P.t,3)+kotak(-32,-56,64,8,P.t,3))+org(118,160,.76,{...TOKOH.ari,b:P.m,l:'angkat'}));
+g('bulanlalu',P.os,deret(['4','5','6'].map((t,i)=>tulis(0,22,62,i===0?P.m:P.c,t)),0));
+g('bulanini',P.hs,deret(['4','5','6'].map((t,i)=>tulis(0,22,62,i===1?P.m:P.c,t)),1));
+g('bulandepan',P.l,deret(['4','5','6'].map((t,i)=>tulis(0,22,62,i===2?P.m:P.c,t)),2));
+g('tahunlalu',P.ms,deret([0,1,2].map(i=>tahunMini(i===0)),0)+panah('M200 262Q142 286 92 262M108 250L88 260L104 278',P.c,7));
+g('tahunini',P.hs,deret([0,1,2].map(i=>tahunMini(i===1)),1)+lingkar(200,262,9,P.m)+lingkar(200,262,18,tr,`stroke="${P.m}" stroke-width="5"`));
+g('tahundepan',P.l,deret([0,1,2].map(i=>tahunMini(i===2)),2)+panah('M200 262Q258 286 308 262M292 250L312 260L296 278',P.c,7));
+tglKartu('t1',P.os,1);
+tglKartu('t2',P.hs,2,P.ht);
+tglKartu('t3',P.l,3,P.lt);
+tglKartu('t4',P.ms,4,P.o);
+tglKartu('t5',P.os,5);
+tglKartu('t6',P.hs,6,P.ht);
+tglKartu('t7',P.l,7,P.lt);
+tglKartu('t8',P.ms,8,P.o);
+tglKartu('t9',P.os,9);
+tglKartu('t10',P.hs,10,P.ht);
+tglKartu('t14',P.l,14,P.lt);
+tglKartu('t20',P.ms,20,P.o);
+tglKartu('t24',P.os,24);
+g('tgl',P.hs,di(200,156,1.35,kalender(kisi([17])))+an('denyut',lingkar(200,176,26,tr,`stroke="${P.m}" stroke-width="7"`)));
+g('tglberapa',P.l,di(200,156,1.35,kalender(di(0,18,1,tanya(96)),P.lt)));
+g('bulanke',P.ms,gabung(12,i=>kotak(46+i%4*80,26+Math.floor(i/4)*86,70,76,P.p,8)+kotak(46+i%4*80,26+Math.floor(i/4)*86,70,20,i===5?P.m:P.c,8)+tulis(81+i%4*80,86+Math.floor(i/4)*86,32,i===5?P.m:P.c,i+1)));
+g('bulanapa',P.os,gabung(12,i=>kotak(46+i%4*80,26+Math.floor(i/4)*86,70,76,P.p,8)+kotak(46+i%4*80,26+Math.floor(i/4)*86,70,20,P.c,8)+tulis(81+i%4*80,86+Math.floor(i/4)*86,32,P.cs,i+1))+an('lompat',lingkar(200,156,64,P.m)+huruf(200,194,104,P.p,'？')));
+g('kapan',P.hs,org(108,156,.92,{...TOKOH.mika,m:'kaget'})+balon(176,24,200,150,di(232,104,.6,kalender(kisi([])))+di(324,104,.48,jam(4,0))+huruf(280,86,44,P.m,'？'),-1));
+g('bersama',P.hs,cakram(P.p)+org(112,160,.78,TOKOH.ari)+org(200,150,.84,{...TOKOH.rina,m:'tutup'})+org(288,160,.78,TOKOH.budi)+an('lompat',di(200,38,.5,hati())));
+g('sendirian',P.cs,cakram(P.p,104)+org(200,150,.84,{...TOKOH.ari})+gabung(2,i=>di(64+i*272,178,1,`<g opacity=".55">${lingkar(0,-46,28,tr,`stroke="${P.c}" stroke-width="6" stroke-dasharray="9 9"`)}${garis('M-44 70Q-44-4 0-4T44 70',P.c,6,'stroke-dasharray="9 9"')}</g>`)));
+g('lainkali',P.os,org(100,154,.9,{...TOKOH.sari,l:'lambai'})+balon(168,26,212,146,di(226,102,.56,kalender(kisi([8])))+panah('M268 102H296M284 88L300 102L284 116',P.o,8)+di(334,102,.5,hati(.9)),-1));
+g('ya2',P.hs,org(140,146,1,{...TOKOH.rina,m:'tutup'})+balon(232,44,140,112,di(302,102,1,an('lompat',centang()))));
+g('saat',P.l,garis('M40 220H360',P.c,11)+an('denyut',lingkar(200,220,22,P.m))+gabung(4,i=>lingkar([70,130,270,330][i],220,9,P.c))+di(200,112,.9,jam(7,0))+garis('M200 196V186',P.m,9));
+g('asyik',P.os,an('lompat',org(200,140,.94,{...TOKOH.mika,l:'angkat',m:'tutup'}))+di(70,90,.9,an('kelip',hati(.8)))+di(330,214,.8,an('denyut',jempol())));
+g('maaf',P.l,cakram(P.p)+org(150,150,.94,{...TOKOH.budi,m:'tutup',l:'salam'})+an('kelip',alur('M240 72Q256 96 240 106Q224 96 240 72Z',P.lt))+garis('M272 150Q292 170 272 190M296 136Q326 170 296 204',P.o,8));
+g('tapi',P.ms,org(140,146,1,{...TOKOH.sari,m:'datar',l:'tolak'})+balon(222,44,150,100,di(297,94,1,titik))+an('kelip',alur('M190 54Q204 76 190 86Q176 76 190 54Z',P.lt)));
+g('hlibur',P.os,cakram(P.p)+di(168,156,1.05,lembar('',P.m)+hati(.55).replace('scale(0.55)','translate(0 30) scale(0.9)'))+di(300,196,1,garis('M0-80V50',P.c,7)+an('kibar',kotak(0,-78,74,48,P.p,2)+lingkar(37,-54,14,P.m))));
+libur('h0101',P.os,'1/1',di(0,10,1,kotak(-46,20,92,54,'#c99a5a',6)+garis('M-46 38H46',P.mt,7)+gabung(3,i=>alur(`M${-30+i*22} 20V${[-30,-70,-44][i]}l18 -14V20Z`,P.h))+gabung(5,i=>daun(-50+i*25,24,-50+i*25,P.ht))+di(36,8,.5,bunga(P.m,24))));
+libur('h01',P.ms,'1月',an('goyang',di(0,6,.78,orang({r:'sanggul',k:0,b:P.m,j:'kimono',d:P.k}))+di(40,-50,.5,bunga(P.o,26))));
+libur('h0211',P.l,'2/11',garis('M-62-76V90',P.c,9)+an('kibar',kotak(-58,-74,134,92,P.p,3)+kotak(-58,-74,134,92,tr,3,`stroke="${P.cs}" stroke-width="4"`)+lingkar(9,-28,27,P.m)));
+libur('h0223',P.os,'2/23',an('denyut',bunga(P.k,74,P.o,16))+di(0,-4,1,lingkar(0,0,14,P.m)));
+libur('h03',P.ms,'3月',garis('M-80 70Q-20 40 20-20T76-80M-10 24Q20 30 50 20',P.c,10)+[[-30,40],[20,-20],[56,20],[66,-66],[-6,-46],[-60,0]].map(([x,y],i)=>an('goyang',di(x,y,.8,bunga('#ef9d96',28)),i*.3)).join(''));
+libur('h0429',P.hs,'4/29',kotak(-74,-40,148,104,'#a8632f',10)+kotak(-62,-28,96,80,P.t,12)+kotak(-54,-20,80,64,P.l,10)+lingkar(54,-12,10,P.k)+lingkar(54,16,10,P.cs)+garis('M0-40L-34-84M0-40L34-84M-50 64L-60 86M50 64L60 86',P.c,7));
+libur('h0503',P.l,'5/3',kotak(-50,-72,100,136,P.os,4)+kotak(-64,-84,128,20,P.c,10)+kotak(-64,58,128,20,P.c,10)+garis('M-34-44H34M-34-22H34M-34 0H34M-34 22H10',P.t,6)+lingkar(28,34,16,P.m));
+libur('h0504',P.os,'5/4',di(0,0,1.7,pohon(0,4,1))+gabung(3,i=>an('goyang',daun(-50+i*50,86,-30+i*30,P.h),i*.3)));
+g('goldenweek',P.os,di(200,156,1,kalender('',P.m,330,220))+gabung(21,i=>{const x=68+i%7*44,y=134+Math.floor(i/7)*48,on=i>=5&&i<=12;return (on?an('denyut',lingkar(x,y,20,P.k)+lingkar(x,y,20,tr,`stroke="${P.o}" stroke-width="4"`),i*.1):lingkar(x,y,15,P.cs))+tulis(x,y+7,19,on?P.mt:P.c,i+24>30?i-6:i+24)}));
+libur('h07',P.l,'7月',alur('M-84 60Q-80-60 10-66Q70-64 66-16Q40-44 16-18Q4 8 34 34H84V74H-84Z',P.lt)+garis('M-70 50Q-60-40 10-50',P.p,7)+lingkar(60,-4,7,P.p)+lingkar(44,12,6,P.p)+lingkar(74,18,5,P.p));
+libur('h0811',P.hs,'8/11',lingkar(40,-50,20,P.k)+alur('M-88 64L-26-52L36 64Z',P.h)+alur('M-20 64L34-24L88 64Z',P.ht)+alur('M-26-52L-6-16L-22-24L-36-12L-45-17Z',P.p));
+libur('h09k',P.ms,'9月',di(-34,10,.62,orang({r:'sanggul',w:P.cs,k:0,b:P.o,j:'kimono',a:'kacamata'}))+di(40,10,.62,orang({r:'pendek',w:P.cs,k:1,b:P.h,j:'rompi'})));
+libur('h09a',P.os,'9月',garis('M-84-70Q0-60 76-84',P.c,9)+an('goyang',di(-30,-4,1.05,B.daunmerah))+an('goyang',di(44,30,.9,B.daunmerah),.6));
+libur('h10',P.hs,'10月',di(0,-6,.72,orang({r:'pendek',k:1,b:P.m,j:'kaos',l:'angkat'}))+di(52,58,.5,bola(40))+di(-56,58,.5,B.bolabasket));
+libur('h1103',P.os,'11/3',B.palet+`<g transform="rotate(40)">${kotak(-5,-70,10,90,P.t,3)}${alur('M-7-70H7L0-96Z',P.m)}</g>`);
+libur('h1123',P.l,'11/23',di(0,-4,.7,orang({x:'helm',k:1,b:P.o,j:'kerja',m:'tutup'}))+an('goyang',di(46,50,1,garis('M0 0V40',P.ht,6)+bunga(P.m,24))+di(20,64,1,garis('M0 0V30',P.ht,6)+bunga(P.k,20))));
+g('rangkuman',P.hs,kotak(104,30,192,240,P.c,12)+kotak(118,50,164,206,P.p,6)+kotak(164,20,72,30,P.t,8)+gabung(4,i=>an('muncul',di(146,88+i*42,.34,centang()),i*.3)+garis(`M172 ${88+i*42}H260`,P.cs,9)));
+g('selamattidur','#3b4657',malam(kotak(-10,232,420,80,P.c)+di(196,190,1.5,kotak(-96,-52,18,104,P.c,6)+kotak(-82,8,178,36,P.p,8)+kotak(-74,-14,60,30,P.p,12)+lingkar(-40,-10,24,KULIT[0])+alur('M-64-12A24 24 0 0 1-16-12Q-40-26-64-12Z',P.t)+garis('M-50-4H-44M-36-4H-30',P.t,3)+alur('M-20-4Q30-22 92 0V46H-20Z',P.m))+an('uap',tulis(190,120,34,P.p,'Z')+tulis(222,90,24,P.p,'z'))))
+</script>
+<script src="bahan-ajar.js"></script>
+</body>
+</html>

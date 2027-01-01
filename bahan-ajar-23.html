@@ -1,310 +1,340 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bahan Ajar • Daichi 2 Bab 23 | JNLC</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8f6ed;color:#133c40;font:clamp(17px,2.6vmin,36px)/1.45 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-header,footer,nav{display:flex;align-items:center;gap:.6em}
-header,footer{padding:1.6vmin 4vw;justify-content:space-between;font-size:clamp(14px,2vmin,26px)}
-header{border-bottom:1px solid #cedad4}footer{background:#133c40;color:white;position:relative}
-button,select,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;border:1px solid #829d97;border-radius:12px;background:transparent;padding:.58em .9em}
-header a{border:none;padding:0}select{max-width:42vw}button:hover,a:hover,select:hover{background:#bdebd9;color:#133c40}
-button:disabled{opacity:.4;cursor:default}
-#forward,.accent{background:#ffca66;color:#133c40;border-color:transparent}
-#bar{height:5px;background:#f27952;position:absolute;top:0;left:0;transition:width .35s}
-main{overflow:auto;display:flex;padding:3vmin 6vw}
-article{margin:auto;width:min(100%,155vmin);animation:enter .38s ease-out}
-h1,h2,p{margin:0 0 .45em}h1{font-size:clamp(36px,7vmin,105px);letter-spacing:-.04em;line-height:1.1}h2{font-size:1.8em;line-height:1.25}
-small{font-weight:750;color:#ac432a;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:.75em}
-.hero,.pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw}
-svg{width:100%;display:block}
-.curtain{transform-origin:top left;animation:sway 4s ease-in-out infinite}.breeze{animation:wind 3s ease-in-out infinite}@keyframes sway{50%{transform:skewX(4deg)}}@keyframes wind{0%,100%{opacity:0}50%{opacity:1;transform:translateX(26px)}}
-.drill{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vmin;margin:2vmin 0}
-.drill details{background:white;border-radius:15px;padding:1.6vmin 2vmin;line-height:1.85;font-size:1.27em;cursor:pointer;min-height:16vmin}
-@media(max-width:740px){.drill{grid-template-columns:repeat(2,1fr)}.drill details{font-size:1.02em}}
-@keyframes shimmer{50%{opacity:.23}}
-@keyframes enter{from{opacity:0;transform:translateY(15px)}}
-.words{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;margin:2vmin 0}
-.word,.question,.sample{background:white;border:1px solid #cbdcd4;padding:2.5vmin 3vmin;border-radius:20px;text-align:left;animation:enter .38s backwards}
-.word{display:grid;align-content:center;min-height:19vmin;font-weight:500}
-.word b,.jp{font-size:1.48em;line-height:1.5;overflow-wrap:anywhere}
-.word i{font-style:normal;color:#426662;font-size:.9em}
-.answer{color:#00665d;font-weight:650;display:block;animation:enter .25s}
-.hint{color:#56716e;font-size:.82em}
-.sample{background:#123f42;color:white;padding:4vmin;margin:2.6vmin 0}
-.sample p{color:#ffdc92;margin:0 0 .35em}
-.question{margin:1.8vmin 0;cursor:pointer}
-summary{font-weight:600}summary::marker{color:#cb5434}
-.question .answer{padding-top:.4em;border-top:1px solid #d6e2dc;margin-top:.45em}
-mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
-@media(max-width:740px){.hero,.pair,.words{grid-template-columns:1fr}svg{max-height:30vh}.word{min-height:0;padding:12px}.word b,.jp{font-size:1.2em}header,footer{padding:12px 3vw}button,select{padding:.6em}.hide{display:none}main{padding:18px 5vw}h2{font-size:1.4em}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#qa{font-size:clamp(15px,2.2vmin,25px);background:#e4efe9;padding:2vmin;border-radius:18px}
-#qa input,#qa select,#qa textarea{font:inherit;background:white;border:1px solid #7da7a0;padding:.5em;border-radius:10px;color:#143f42;max-width:100%}
-#qa select{min-width:0;flex:1}#qa textarea{display:block;resize:vertical;width:100%;margin-top:.2em}
-.qfields{display:grid;grid-template-columns:1fr 1fr;gap:1vmin 2vmin;margin-bottom:1vmin}
-.qline{display:flex;gap:.55em;align-items:center;margin-bottom:1vmin;flex-wrap:wrap}
-#msgQ{font-weight:650;overflow-wrap:anywhere}#qa label{font-weight:600}
-@media(max-width:740px){.qfields{grid-template-columns:1fr}.qline select{flex-basis:100%!important}#qa input{margin-bottom:8px}}
-ruby{ruby-position:over;letter-spacing:normal}
-rt{font-size:.56em;font-weight:550;letter-spacing:0;line-height:1.1;color:#007065}
-.sample rt{color:#aff1e4}
-small rt{color:inherit;font-size:.72em}
-.noFuri rt{display:none}
-.noFuri ruby{display:inline}
-body:not(.noFuri) :is(.jp,.word b,h2,small,.word i):has(ruby){line-height:1.8}
-body:not(.noFuri) .sample .jp{line-height:1.7}
-body:not(.noFuri) .word b{font-size:1.62em}
-#furi[aria-pressed="true"]{background:#bdebd9;color:#133c40}
-#furi[aria-pressed="true"]:before{content:"✓ "}
-.readingPreview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:1.35em}
-.readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
-@media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
-@media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
-.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere}</style>
+<meta name="claude:search" content="Bahan ajar bahasa Jepang Bab 23 untuk kelas JNLC. Slide bergambar dan beranimasi: kartu kotoba, pola bunpou, latihan, percakapan, dan tanya jawab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bahan-ajar.css">
+</head>
+<body>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
-<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
+<canvas id="kanvas" hidden></canvas><div id="pesan" role="status" hidden></div>
+<footer><div id="bar"></div><button id="back">← <span class="hide">Kembali</span></button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="pena" aria-pressed="false">Pena</button><button id="hapus" hidden>Hapus</button><button id="forward">Lanjut →</button></footer>
 <script>
-const fixes=[["早い起きます", "早く起きます", "早い menerangkan nomina. Untuk menerangkan 起きます gunakan 早く."], ["静かな話します", "静かに話します", "Sebelum verba 話します, ganti な dengan に."], ["医者をなりました", "医者になりました", "Peran yang dicapai ditandai に."], ["押してと、電気がつきます", "押すと、電気がつきます", "Gunakan bentuk kamus sebelum と untuk hasil otomatis."], ["便利だでしょう", "便利でしょう", "Hilangkan だ sebelum でしょう."], ["駅はまで歩きます", "駅までは歩きます", "Letakkan は setelah penanda batas まで."], ["そのの隣", "その隣", "その sudah langsung menerangkan posisi."], ["休みからです", "休みだからです", "休み adalah nomina sehingga perlu だ dalam alasan positif ini."], ["買いてきます", "買ってきます", "買う berakhir dengan う. Bentuk て menjadi 買って."]];
-const words=[["開く", "あく", "terbuka"], ["預ける", "あずける", "menitipkan/menyetorkan"], ["消える", "きえる", "menghilang/padam"], ["聞こえる", "きこえる", "terdengar"], ["つく（電気が～）", "つく（でんきが～）", "menyala"], ["続く", "つづく", "berlanjut"], ["出る（お茶が～）", "でる（おちゃが～）", "keluar (teh dari mesin)"], ["流れる", "ながれる", "mengalir"], ["なる", "", "menjadi"], ["曲がる", "まがる", "berbelok"], ["渡す", "わたす", "menyerahkan"], ["渡る", "わたる", "menyeberang (jembatan, jalan, dll)"], ["油", "あぶら", "minyak"], ["雨季", "うき", "musim hujan"], ["お腹", "おなか", "perut"], ["カーペット", "", "karpet"], ["乾季", "かんき", "musim kemarau"], ["季節", "きせつ", "musim"], ["切符", "きっぷ", "tiket"], ["牛乳パック", "ぎゅうにゅうパック", "kotak susu"], ["券", "けん", "lembaran (tiket, voucher, dll.)"], ["交差点", "こうさてん", "perempatan"], ["材料", "ざいりょう", "bahan baku"], ["市民", "しみん", "penduduk kota"], ["市民病院", "しみんびょういん", "rumah sakit kota"], ["定期", "ていき", "berkala, periode tetap"], ["定期券", "ていきけん", "tiket langganan"], ["電気", "でんき", "listrik"], ["天ぷら油", "てんぷらあぶら", "minyak goreng tempura"], ["トイレットペーパー", "", "tisu toilet"], ["道路", "どうろ", "jalan raya"], ["パック", "", "pak (satuan kemasan)"], ["左", "ひだり", "kiri"], ["瓶", "びん", "botol"], ["ふた", "", "tutup wadah"], ["ペットボトル", "", "botol plastik PET"], ["ベンチ", "", "bangku"], ["ボタン", "", "tombol"], ["右", "みぎ", "kanan"], ["らくだ", "", "Unta"], ["リサイクル工場", "リサイクルこうじょう", "Pabrik daur ulang (sampah)"], ["リサイクル", "", "daur ulang"], ["先日", "せんじつ", "beberapa hari lalu (hari yang lalu)"], ["久しぶり", "ひさしぶり", "sudah lama tidak berjumpa"], ["まっすぐ", "", "lurus"], ["汚い", "きたない", "kotor"], ["丈夫（な）", "じょうぶ（な）", "kuat/tahan"], ["実は", "じつは", "sebenarnya"], ["～丁目", "～ちょうめ", "nomor blok distrik dalam alamat Jepang"], ["～など", "", "lain-lain"], ["～目", "～め", "ke- (dipasangkan dengan satuan)"]];
-const lessons=[["Cara melakukan sesuatu", "い → く ＋ verba", "Buang い terakhir lalu tambahkan く. Bentuk ini menerangkan bagaimana tindakan dilakukan.", "いい menjadi よく. Bedakan 早く untuk waktu lebih awal dan 速く untuk kecepatan.", "朝は早く起きます。=Pagi hari saya bangun awal.", "字を大きく書いてください。=Tolong tulis hurufnya besar-besar.", "冬は寒くなります。=Saat musim dingin, udara menjadi lebih dingin.", "肉を薄く切ります。=Saya mengiris daging tipis-tipis.", "もっと[安く]してください。=Tolong turunkan harganya.=安いに=安に", "大きい:大きく 小さい:小さく 早い:早く いい:よく 安い:安く 短い:短く", "よく聞こえますか。", "はい、よく聞こえます。", "Minta teman menulis namanya dalam huruf besar.", "名前を大きく書いてください。"], ["Sifat yang menerangkan tindakan", "Kata sifat な ＋ に ＋ verba", "Ambil bagian sebelum な lalu sambungkan dengan に. 静かな部屋 menggambarkan kamar, sedangkan 静かに話す menggambarkan cara bicara.", "きれい termasuk kelompok な meskipun diakhiri bunyi い.", "図書館では静かに話してください。=Tolong bicara pelan di perpustakaan.", "部屋をきれいにします。=Saya membersihkan kamar.", "子供は元気に遊びます。=Anak-anak bermain dengan riang.", "丁寧に書いてください。=Tulislah dengan rapi.", "道を[上手に]説明しました。=Ia menjelaskan rute dengan baik.=上手なに=上手く", "静か:静かに 元気:元気に 丁寧:丁寧に 上手:上手に きれい:きれいに 大切:大切に", "写真をどうしますか。", "大切にします。", "Minta teman membersihkan meja.", "机をきれいにしてください。"], ["Perubahan keadaan dan peran", "Nomina atau sifat な ＋ になります", "Sebutkan keadaan akhir sebelum に. Untuk sifat い gunakan くなります. Pilih waktu berdasarkan kapan perubahan terjadi.", "静かになります menggambarkan perubahan. 静かにします menekankan tindakan seseorang membuat suasana tenang.", "兄は医者になりました。=Kakak laki-laki saya menjadi dokter.", "町が静かになりました。=Kota menjadi tenang.", "来年、大学生になります。=Tahun depan saya menjadi mahasiswa.", "日本語が上手になりました。=Kemampuan bahasa Jepang saya membaik.", "妹は来月、[先生に]なります。=Adik perempuan saya akan menjadi guru bulan depan.=先生を=先生な", "医者:医者に 便利:便利に 暑い:暑く 冬:冬に いい:よく 元気:元気に", "何になりたいですか。", "先生になりたいです。", "Ceritakan satu perubahan di kotamu.", "町が便利になりました。"], ["Hasil yang dapat diperkirakan", "V kamus atau negatif biasa ＋ と", "Gunakan と ketika satu hal diikuti hasil yang teratur, otomatis, atau ditemukan sepanjang rute.", "Untuk perintah atau ajakan setelah suatu syarat, gunakan pola lain seperti たら. Di sini bagian kedua menyatakan hasil.", "ボタンを押すと、電気がつきます。=Kalau tombol ditekan, lampu menyala.", "春になると、花が咲きます。=Saat musim semi tiba, bunga mekar.", "右に曲がると、駅があります。=Begitu belok kanan, ada stasiun.", "雨が降ると、涼しくなります。=Kalau hujan, udara menjadi sejuk.", "この道を[渡ると]、銀行があります。=Begitu menyeberang jalan ini, ada bank.=渡るのと=渡ってと", "押します:押すと 曲がります:曲がると 行きます:行くと 見ます:見ると します:すると ない:ないと", "ここを押すと、どうなりますか。", "お茶が出ます。", "Jelaskan apa yang terlihat setelah belok kiri.", "左に曲がると、学校があります。"], ["Meminta persetujuan", "Bentuk biasa ＋ でしょう？", "Gunakan intonasi naik saat meminta konfirmasi atas hal yang kamu kira juga diketahui teman. Hilangkan だ setelah nomina dan sifat な.", "Dengan intonasi turun, でしょう juga dapat menyatakan dugaan. だろう terdengar lebih akrab atau tegas.", "この店は安いでしょう？=Toko ini murah, kan?", "明日は休みでしょう？=Besok libur, kan?", "この町は便利でしょう？=Kota ini praktis untuk ditinggali, kan?", "昨日も来たでしょう？=Kemarin kamu juga datang, kan?", "この部屋は[静かでしょう]？=Kamar ini tenang, kan?=静かだでしょう=静かなでしょう", "学生だ:学生でしょう いい:いいでしょう 暑い:暑いでしょう 行く:行くでしょう 好きだ:好きでしょう 見た:見たでしょう", "このケーキ、おいしいでしょう？", "ええ、とてもおいしいです。", "Pastikan kepada teman bahwa stasiunnya dekat.", "駅は近いでしょう？"], ["Menonjolkan tempat atau batas", "に・へ・で・と・から・まで ＋ は", "Pertahankan partikel yang menandai hubungan lalu tambahkan は untuk menyoroti atau membandingkan bagian itu.", "には menandai tempat keberadaan atau tujuan. では menandai lokasi kegiatan. Bandingkan dua tempat agar penekanannya terdengar.", "ここには銀行がありません。=Di sini tidak ada bank.", "学校では日本語を話します。=Di sekolah saya berbicara bahasa Jepang.", "駅までは歩きます。=Sampai stasiun saya berjalan kaki.", "東京へは行きません。=Kalau ke Tokyo, saya tidak pergi.", "この店[では]切符を売っています。=Di toko ini tiket dijual. Tandai tempat kegiatan dengan penekanan.=を=へ", "に:には へ:へは で:では と:とは から:からは まで:までは", "家では何語を話しますか。", "家ではインドネシア語を話します。", "Katakan bahwa dari sini kamu naik bus.", "ここからはバスに乗ります。"], ["Merujuk lokasi sebelumnya", "その ＋ posisi", "Sebutkan satu patokan dahulu. Pada kalimat berikutnya, その menunjuk kembali ke patokan itu tanpa mengulang namanya.", "駅の隣 menjadi その隣. Jangan sisipkan の lagi setelah その.", "駅があります。その前にバス停があります。=Ada stasiun. Di depannya ada halte.", "銀行があります。その隣は病院です。=Ada bank. Di sebelahnya rumah sakit.", "箱があります。その中に鍵があります。=Ada kotak. Di dalamnya ada kunci.", "学校があります。その右に店があります。=Ada sekolah. Di kanannya ada toko.", "公園があります。[その横]に川があります。=Ada taman. Di sampingnya ada sungai.=そのの横=それ横", "depan:その前 belakang:その後ろ kanan:その右 kiri:その左 dalam:その中 sebelah:その隣", "駅が見えますか。", "はい。その前にいます。", "Perkenalkan sebuah bank dan jelaskan ada kafe di sebelahnya.", "銀行があります。その隣にカフェがあります。"], ["Menjawab pertanyaan mengapa", "Bentuk biasa ＋ からです", "Nyatakan alasan setelah pertanyaan どうして. Kata kerja dan sifat い langsung diikuti からです. Nomina serta sifat な sekarang positif memakai だからです.", "Untuk masa lalu gunakan だった atau bentuk lampau verba. Alasan tetap diikuti からです.", "安いからです。=Karena murah.", "明日は休みだからです。=Karena besok libur.", "雨が降っているからです。=Karena sedang hujan.", "昨日は忙しかったからです。=Karena kemarin sibuk.", "この店が[好きだからです]。=Karena saya menyukai toko ini.=好きなからです=好きいからです", "高い:高いから 便利:便利だから 雨:雨だから 行く:行くから 学生:学生だから 寒かった:寒かったから", "どうして歩きますか。", "駅が近いからです。", "Jelaskan mengapa kamu naik taksi saat hujan.", "雨が降っているからです。"], ["Pergi sebentar lalu kembali", "Vて ＋ きます", "Bayangkan teman menunggu di satu tempat. Kamu pergi melakukan sesuatu dan akan kembali ke tempat teman itu.", "買いに行きます menyoroti tujuan pergi. 買ってきます juga menyampaikan bahwa pembicara akan kembali membawa barang.", "切符を買ってきます。=Saya pergi membeli tiket lalu kembali.", "先生に聞いてきます。=Saya akan bertanya kepada guru lalu kembali.", "水を取ってきます。=Saya ambil air sebentar.", "昼ご飯を食べてきます。=Saya pergi makan siang dulu lalu kembali.", "ちょっと駅まで[行って]きます。=Saya pergi sebentar ke stasiun lalu kembali.=行きて=行くて", "買う:買って 聞く:聞いて 取る:取って 行く:行って 食べる:食べて 調べる:調べて", "どこへ行きますか。", "飲み物を買ってきます。", "Pamit sebentar untuk mengambil payung.", "傘を取ってきます。"]];
-const chapter=23;
-const hero=["Jalan menuju stasiun", "駅までどう行きますか。", "Beri petunjuk jalan, jelaskan perubahan di sekitar stasiun, lalu pamit sebentar untuk membeli tiket."];
-const taskQ=["Apakah terdengar jelas?", "Apa yang akan kamu lakukan dengan fotonya?", "Kamu ingin menjadi apa?", "Apa yang terjadi jika menekan bagian ini?", "Kue ini enak, kan?", "Bahasa apa yang kamu gunakan di rumah?", "Apakah stasiunnya terlihat?", "Mengapa kamu berjalan kaki?", "Kamu mau pergi ke mana?"];
-const answerID=["Ya, terdengar jelas.", "Saya akan menjaganya baik-baik.", "Saya ingin menjadi guru.", "Teh akan keluar.", "Ya, sangat enak.", "Saya berbicara bahasa Indonesia di rumah.", "Ya. Saya ada di depannya.", "Karena stasiunnya dekat.", "Saya beli minuman dulu lalu kembali."];
-const $=id=>document.getElementById(id);
-const slides=[];
-// Bacaan khusus untuk teks tetap Bab 23. Cocokkan kosakata utuh lebih dahulu.
-const yomi = {"一人": "ひとり", "一冊": "いっさつ", "一度": "いちど", "一時間": "いちじかん", "一泊": "いっぱく", "二日": "ふつか", "一緒": "いっしょ", "丁寧": "ていねい", "三泊": "さんぱく", "上手": "じょうず", "中": "なか", "中止": "ちゅうし", "乗": "の", "予定": "よてい", "予約": "よやく", "事故": "じこ", "二泊": "にはく", "京都": "きょうと", "今": "いま", "今度": "こんど", "今日": "きょう", "仕事": "しごと", "休": "やす", "会": "あ", "会話": "かいわ", "会議": "かいぎ", "住": "す", "何": "なに", "何時": "なんじ", "何時間": "なんじかん", "何泊": "なんぱく", "何語": "なにご", "作": "つく", "使": "つか", "便利": "べんり", "保険証": "ほけんしょう", "倒": "たお", "停": "てい", "傘": "かさ", "働": "はたら", "元気": "げんき", "兄": "あに", "充電": "じゅうでん", "先生": "せんせい", "入": "い", "公園": "こうえん", "六泊": "ろっぱく", "写真": "しゃしん", "冬": "ふゆ", "出": "で", "出張": "しゅっちょう", "分": "わ", "切": "き", "切符": "きっぷ", "制服": "せいふく", "前": "まえ", "割": "わ", "勉強": "べんきょう", "動画": "どうが", "医者": "いしゃ", "午後": "ごご", "卵": "たまご", "参加": "さんか", "友達": "ともだち", "取": "と", "台風": "たいふう", "右": "みぎ", "合格": "ごうかく", "名前": "なまえ", "味": "あじ", "呼": "よ", "咲": "さ", "喉": "のど", "図書館": "としょかん", "地図": "ちず", "地震": "じしん", "報告書": "ほうこくしょ", "声": "こえ", "売": "う", "変": "へん", "外": "そと", "夜": "よる", "大": "おお", "大切": "たいせつ", "大学": "だいがく", "大学生": "だいがくせい", "大雨": "おおあめ", "天気": "てんき", "天気予報": "てんきよほう", "好": "す", "妹": "いもうと", "始": "はじ", "子供": "こども", "字": "じ", "学校": "がっこう", "学生": "がくせい", "学生証": "がくせいしょう", "安": "やす", "安全": "あんぜん", "実": "じつ", "家": "いえ", "家賃": "やちん", "寒": "さむ", "寝": "ね", "小": "ちい", "小学生": "しょうがくせい", "少": "すこ", "川": "かわ", "左": "ひだり", "帰": "かえ", "店": "みせ", "建物": "たてもの", "引": "ひ", "強": "つよ", "彼": "かれ", "待": "ま", "後": "うし", "忙": "いそが", "思": "おも", "手伝": "てつだ", "折": "お", "押": "お", "持": "も", "撮": "と", "教": "おし", "料理": "りょうり", "旅行": "りょこう", "日曜日": "にちようび", "日本": "にほん", "日本語": "にほんご", "早": "はや", "明日": "あした", "映画": "えいが", "春": "はる", "昨日": "きのう", "転": "ころ", "昼": "ひる", "晴": "は", "暇": "ひま", "暑": "あつ", "曲": "ま", "書": "か", "書類": "しょるい", "月曜日": "げつようび", "朝": "あさ", "木": "き", "本": "ほん", "机": "つくえ", "来": "き", "来年": "らいねん", "来月": "らいげつ", "国": "くに", "来週": "らいしゅう", "東京": "とうきょう", "楽": "たの", "横": "よこ", "機会": "きかい", "欲": "ほ", "歌": "うた", "止": "と", "歩": "ある", "母": "はは", "毎日": "まいにち", "水": "みず", "決": "き", "泊": "はく", "注文": "ちゅうもん", "泳": "およ", "活動": "かつどう", "海": "うみ", "消": "き", "涼": "すず", "混": "こ", "渡": "わた", "温": "あたた", "漢字": "かんじ", "熱": "ねつ", "物": "もの", "現金": "げんきん", "甘": "あま", "申": "もう", "町": "まち", "病院": "びょういん", "痛": "いた", "百円": "ひゃくえん", "相談": "そうだん", "眠": "ねむ", "眼鏡": "めがね", "着": "つ", "知": "し", "短": "みじか", "破": "やぶ", "確認": "かくにん", "私": "わたし", "空": "あ", "窓": "まど", "笑": "わら", "答": "こた", "箱": "はこ", "終": "お", "続": "つづ", "締": "し", "練習": "れんしゅう", "聞": "き", "肉": "にく", "自転車": "じてんしゃ", "花": "はな", "苦": "にが", "茶": "ちゃ", "荷物": "にもつ", "落": "お", "薄": "うす", "行": "い", "要": "い", "見": "み", "覚": "おぼ", "言": "い", "試合": "しあい", "試験": "しけん", "話": "はな", "語": "ご", "説明": "せつめい", "読": "よ", "誰": "だれ", "調": "しら", "買": "か", "走": "はし", "起": "お", "越": "こ", "足": "あし", "車": "くるま", "込": "こ", "近": "ちか", "返事": "へんじ", "通": "かよ", "速": "はや", "連絡": "れんらく", "遅": "おく", "遊": "あそ", "運転": "うんてん", "道": "みち", "遠": "とお", "部屋": "へや", "銀行": "ぎんこう", "鍵": "かぎ", "閉": "し", "開": "あ", "降": "ふ", "隣": "となり", "難": "むずか", "雨": "あめ", "雪": "ゆき", "電気": "でんき", "電源": "でんげん", "電話": "でんわ", "電車": "でんしゃ", "静": "しず", "面接": "めんせつ", "音": "おと", "音楽": "おんがく", "願": "ねが", "風": "かぜ", "風邪": "かぜ", "食": "た", "飯": "はん", "飲": "の", "駅": "えき", "高": "たか", "第": "だい", "課": "か", "質問": "しつもん", "八泊": "はっぱく", "6泊": "ろっぱく"};
-const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
-function annotateLesson(html){
- return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
-   const next=text[index+1];
-   const reading=word==='来'?(next==='る'?'く':/[らな]/.test(next)?'こ':'き'):word==='消'&&next==='し'?'け':word==='外'&&next==='し'?'はず':word==='着'&&next==='な'?'き':word==='話'&&!/[しすせさそ]/.test(next)?'はなし':yomi[word];
-   return '<ruby lang="ja">'+word+'<rt>'+reading+'</rt></ruby>';
- })).join('');
-}
-function add(title,body){slides.push({title,body:annotateLesson(body).replace(/@@(\d+)@@/g,(_,i)=>{const [jp,k]=words[i];return k?'<ruby lang="ja">'+jp+'<rt>'+k+'</rt></ruby>':jp})})}
-function setFuri(show){
- document.body.classList.toggle('noFuri',!show);
- $('furi').setAttribute('aria-pressed',String(show));
- $('furi').title=show?'Sembunyikan furigana':'Tampilkan furigana';
-}
-$('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
-setFuri(true);
-const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Dua pembicara dengan balon percakapan"><rect x="8" y="8" width="484" height="424" rx="58" fill="#bde5dc"/><path d="M28 368H472" stroke="#32847d" stroke-width="9" stroke-linecap="round"/>${[135,365].map((x,i)=>`<g transform="translate(${x} 0)"><circle cy="168" r="41" fill="#ffce98"/><path d="M-43 166Q-50 107 6 116Q47 116 43 174L15 146Q-4 164-43 166" fill="#163e43"/><path d="M-60 268Q-63 211 0 211Q63 211 60 268" fill="${i?'#e36744':'#197771'}"/><path d="M-77 253H77L58 365H-58Z" fill="#173f44"/><rect x="-88" y="243" width="176" height="19" rx="7" fill="#fff4de"/><circle cy="307" r="24" fill="${i?'#ff9c75':'#70cebe'}"/><g class="curtain"><path d="M-71 32H71V88H18L0 106V88H-71Z" fill="#fff"/><path d="M-42 52H42M-42 68H16" stroke="#246660" stroke-width="6" stroke-linecap="round"/></g></g>`).join('')}</svg>`;
-add('Pembuka',`<div class="hero"><div><small>Daichi 2　 /　 N4　 /　 第23課</small><h1>${hero[0]}</h1><p class="jp" lang="ja">${hero[1]}</p><p>${hero[2]}</p><nav><button class="accent" onclick="go(1)">Kotoba</button><button onclick="go(first)">Bunpou</button></nav></div>${scene}</div>`);
-for(let i=0;i<words.length;i+=4){
- const title='Kotoba '+(i+1)+'–'+Math.min(i+4,words.length);
- add(title,`<small>第23課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">@@${i+j}@@</b><span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
-}
-function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
-function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
-// Catatan Bab 23 disimpan per kelas pada perangkat Sensei.
-async function notebook(group,pin,work){
- const enc=new TextEncoder(), hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(x)))).map(v=>v.toString(16).padStart(2,'0')).join('');
- const id='jnlc-23-'+await hash(group);
- const run=async()=>{
-   const raw=localStorage.getItem(id),saved=raw?JSON.parse(raw):null;
-   const salt=saved?new Uint8Array(saved.salt):crypto.getRandomValues(new Uint8Array(16));
-   const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
-   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-   let rows=[];
-   if(saved){
-     try{rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(saved.iv),additionalData:enc.encode(id)},key,new Uint8Array(saved.data))))}
-     catch{throw Error('Catatan lokal kelas ini dikunci dengan PIN berbeda. Gunakan PIN semula pada perangkat ini.')}
-   }
-   if(work){
-     work(rows);
-     const iv=crypto.getRandomValues(new Uint8Array(12));
-     const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},key,enc.encode(JSON.stringify(rows)));
-     if(localStorage.getItem(id)!==raw)throw Error('Catatan berubah di tab lain. Muat ulang.');
-     localStorage.setItem(id,JSON.stringify({salt:[...salt],iv:[...iv],data:[...new Uint8Array(data)]}));
-   }
-   return rows;
- };
- return navigator.locks?navigator.locks.request(id,run):run();
-}
-function saveLocal(rows,b,part){
- const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ').replace(/[?!.。 ]+$/g,'');
- if(!norm(b.q))throw Error('Isi pertanyaan terlebih dahulu.');
- const old=rows.find(r=>r.uid===b.uid);
- if(b.uid&&(!old||old.version!==b.version||old.id!==b.id||old.part!==part))throw Error('Riwayat sudah berubah. Buka kembali bagian ini.');
- if(rows.some(r=>r.uid!==b.uid&&r.id===b.id&&norm(r.q)===norm(b.q)))throw Error('Pertanyaan ini sudah tercatat. Poin tidak bertambah.');
- const rec={...b,part,uid:b.uid||crypto.randomUUID(),version:crypto.randomUUID(),time:old?.time||new Date().toISOString()};
- if(old)Object.assign(old,rec);else rows.push(rec);
-}
-const qa={pin:'',group:'',students:[],busy:false,dirty:false};
-function addQA(part,title){
- add('Tanya jawab · '+title,`<small>第23課　 /　 ${title}　 /　 Tanya jawab</small>
- <h2 lang="ja">質問はありますか。</h2>
- <p>Ada yang ingin bertanya? <span class="hint">Jika tidak, pilih Lanjut.</span></p>
- <div id="qa" data-part="${part}"></div>`);
-}
-function qaStart(){
- const el=$('qa'); if(!el)return;
- el.innerHTML=`<form id="loginQ"><label>PIN Rapor Sensei <input id="secret" type="password" autocomplete="off" required maxlength="80"></label> <button class="accent">Masuk</button></form>
- <p class="hint">Catatan dan poin tersimpan di browser ini dengan PIN yang sama. Belum terhubung ke rapor. Unduh rekap sebelum menghapus data browser atau mengganti PIN.</p><section id="desk" hidden>
- <div class="qline"><select id="groupQ" aria-label="Kelas aktif N4"></select><select id="historyQ" aria-label="Riwayat pertanyaan"></select><button id="exitQ">Keluar</button></div>
- <form id="entry" hidden>
- <div class="qline"><select required id="studentQ" aria-label="Nama siswa"></select><span>+1 per pertanyaan berbeda · maks. 100</span></div>
- <div class="hint">Untuk menambahkan furigana, ketik 日本語[にほんご] di kolom mana pun. Hasilnya tampil di bawah kolom.</div>
- <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea><span class="readingPreview" style="display:block" id="preview${i}"></span></label>`).join('')}</div>
- <div class="qline"><button class="accent" id="saveQ">Simpan pertanyaan</button><button type="button" id="newQ">Pertanyaan baru</button><button type="button" id="exportQ">Unduh rekap kelas</button></div>
- </form></section><div id="msgQ" role="status"></div>`;
- const part=+el.dataset.part, fields=[0,1,2,3].map(i=>$('f'+i));
- let items=[],selected=null;
- const msg=x=>$('msgQ').textContent=x;
- const setOptions=(id,title,list)=>$(id).replaceChildren(new Option(title,''),...list.map(([v,t])=>new Option(t,v)));
- const studentName=id=>qa.students.find(s=>s.group===qa.group&&s.id===id)?.name||'Siswa';
- function previewQ(){
-   fields.forEach((field,i)=>{
-     const wrap=$('preview'+i),text=field.value;
-     wrap.replaceChildren();
-     let last=0;
-     for(const m of text.matchAll(/([\p{Script=Han}々]+)\[([ぁ-ゖァ-ヺー]+)\]/gu)){
-       const ruby=document.createElement('ruby'),rt=document.createElement('rt');
-       ruby.lang='ja';rt.textContent=m[2];ruby.append(m[1],rt);
-       wrap.append(text.slice(last,m.index),ruby);last=m.index+m[0].length;
-     }
-     if(last)wrap.append(text.slice(last));
-   });
- }
- function reset(item=null){
-   selected=item;qa.dirty=false;
-   $('historyQ').value=item?.uid||'';
-   $('studentQ').value=item?.id||'';
-   $('studentQ').disabled=!!item;
-   fields.forEach((f,i)=>f.value=item?.[['q','a','example','note'][i]]||'');
-   previewQ();
-   $('saveQ').textContent=item?'Simpan perubahan':'Simpan pertanyaan';
- }
- function fillHistory(data){
-   items=data;
-   setOptions('historyQ','Riwayat bagian ini ('+items.length+')',items.map(x=>[x.uid,studentName(x.id)+' · '+x.q.slice(0,46)]));
- }
- async function request(action,body,done){
-   if(qa.busy)return;
-   qa.busy=true;el.inert=true;msg(action==='localSave'?'Menyimpan…':'Memuat data kelas…');
-   try{
-     if(action==='localSave'||action==='localRead'){
-     const rows=await notebook(qa.group,qa.pin,action==='localSave'?r=>saveLocal(r,body,part):null);
-     msg('');done({items:rows.filter(x=>x.part===part).reverse(),points:rows.filter(x=>x.id===body.id).length});return;
-   }
-   const res=await fetch('https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec',{method:'POST',body:JSON.stringify({pin:qa.pin,group:qa.group,part,action,...body}),signal:AbortSignal.timeout(60000)});
-     const data=await res.json();
-     if(!data.ok)throw Error(data.error||'Data belum tersedia.');
-     msg('');done(data);
-   }catch(e){msg(e.message+' Silakan coba lagi.')}
-   finally{qa.busy=false;el.inert=false}
- }
- function read(){
-   $('entry').hidden=true;fillHistory([]);reset();
-   if(!qa.group)return;
-   setOptions('studentQ','Pilih nama siswa',qa.students.filter(s=>s.group===qa.group).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>[s.id,s.name]));
-   request('localRead',{},d=>{fillHistory(d.items);$('entry').hidden=false});
- }
- function show(){
-   $('loginQ').hidden=true;$('desk').hidden=false;
-   setOptions('groupQ','Pilih kelas N4',[...new Map(qa.students.map(s=>[s.group,s.label]))]);
-   $('groupQ').value=qa.group;
-   if(!qa.students.length)msg('Tidak ada siswa N4 aktif untuk akun ini.');
-   if(qa.group)read();
- }
- $('loginQ').onsubmit=e=>{
-   e.preventDefault();const pin=$('secret').value.trim();$('secret').value='';
-   request('q30List',{pin},d=>{qa.pin=pin;qa.students=d.students;show()});
- };
- $('exitQ').onclick=()=>{if(leaveQA()){Object.assign(qa,{pin:'',students:[],group:'',dirty:false});qaStart()}};
- $('groupQ').onchange=e=>{if(!leaveQA()){e.target.value=qa.group;return}qa.group=e.target.value;read()};
- $('historyQ').onchange=e=>{if(!leaveQA()){e.target.value=selected?.uid||'';return}reset(items.find(x=>x.uid===e.target.value)||null);msg('')};
- $('newQ').onclick=()=>{if(leaveQA()){reset();msg('')}};
- $('exportQ').onclick=async()=>{
-   if(!confirm('Unduh catatan kelas termasuk nama dan pertanyaan dalam berkas pribadi tanpa enkripsi?'))return;
-   try{
-     const group=qa.group,rows=await notebook(group,qa.pin);
-     const data=rows.map(r=>({kelas:JSON.parse(group),nama:studentName(r.id),nis:r.id,waktu:r.time,bagian:['Kotoba',...lessons.map(x=>x[0])][r.part],pertanyaan:r.q,jawaban:r.a,contoh:r.example,penjelasan:r.note,poin:1}));
-     const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));link.download='Rekap-Bab-23.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
-   }catch(e){msg(e.message)}
- };
- $('entry').oninput=()=>{qa.dirty=true;previewQ()};
- $('entry').onsubmit=e=>{
-   e.preventDefault();
-   const [q,a,example,note]=fields.map(f=>f.value.trim());
-   if(!q)return msg('Isi pertanyaan terlebih dahulu.');
-   const id=$('studentQ').value,editing=!!selected;
-   request('localSave',{id,q,a,example,note,uid:selected?.uid,version:selected?.version},d=>{
-     fillHistory(d.items);reset(d.items.find(x=>x.id===id&&x.q===q));
-     msg(studentName(id)+(editing?' · Perubahan tersimpan':' · Tersimpan (+1)')+' · Total lokal Bab 23: '+d.points+' poin');
-   });
- };
- if(qa.pin)show();
-}
-function leaveQA(){return !qa.busy&&(!qa.dirty||confirm('Tinggalkan catatan yang belum disimpan?'))}
-window.addEventListener('beforeunload',e=>{if(qa.dirty||qa.busy){e.preventDefault();e.returnValue=''}});
-addQA(0,'Kotoba');
-const first=slides.length;
-function checkChoice(btn,ok){
- const row=btn.parentElement,status=row.nextElementSibling;
- for(const b of row.children)b.classList.remove('yes','retry');
- btn.classList.add(ok?'yes':'retry');
- status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
- if(!ok)status.textContent+='Periksa bentuk sebelum dan sesudah bagian kosong.';
- status.nextElementSibling.hidden=!ok;
-}
-lessons.forEach(([title,form,rule,note,...data],i)=>{
- const [one,two,three,four,quiz,drills,q,a,task,model]=data;
- const label='Bunpou '+(i+1);
- const ja=x=>'<span class="jp" lang="ja">'+x+'</span>';
- const reveal=(q,a)=>'<details class="question"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>';
- const page=(name,body)=>add(label+' · '+name,'<small>'+label+'　/　'+title+'</small><h2>'+name+'</h2>'+body);
- const pair=(x,rev=false)=>{let [j,m]=x.split('=');return rev?reveal(m,ja(j)):reveal(ja(j),m)};
- const [jp,id]=one.split('=');
- page(title,'<p><mark lang="ja">'+form+'</mark></p>'+rule+'<div class="sample">'+ja(jp)+'<p>'+id+'</p></div>');
- page('Apa bedanya?',note+'<p>Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi.</p>'+pair(two));
- page('Dua contoh dalam konteks','Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti.'+pair(three)+pair(four));
- let [stem,meaning,w1,w2]=quiz.split('='),key=stem.match(/\[(.*?)\]/)[1],choices=[w1,w2],pos=(i+chapter)%3;
- choices.splice(pos,0,key);
- const fill=x=>stem.replace(/\[.*?\]/,x);
- page('Pilih bentuk yang tepat',ja(fill('（　）'))+'<p>'+meaning+'</p><div class="choices">'+choices.map((x,j)=>'<button lang="ja" onclick="checkChoice(this,'+(j===pos)+')">'+x+'</button>').join('')+'</div><p role="status"></p><div class="sample" hidden>'+ja(fill(key))+'<p>'+rule+'</p></div>');
- const [bad,good,reason]=fixes[i];page('Temukan kesalahannya','Perbaiki bagian yang sengaja dibuat keliru ini.<div class="sample">✗ '+ja(bad)+'</div>'+reveal('Buka perbaikan',ja(good)+'<p>'+reason+'</p>'));
- const again=slides.length;
- page('Enam giliran cepat','Lengkapi bagian yang dilatih sesuai pola berikut. <mark>'+form+'</mark><div class="drill">'+drills.split(' ').map(p=>{let [x,y]=p.split(':');return reveal(ja(x),ja(y))}).join('')+'</div>');
- page('Jepang → Indonesia','Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah.'+pair(three)+pair(q+'='+taskQ[i]));
- page('Indonesia → Jepang','Buat kalimat lengkap. Bandingkan dengan contoh.'+pair(four,true)+pair(a+'='+answerID[i],true));
- page('Percakapan berpasangan',ja('A　'+q)+reveal('Jawab sebagai B, lalu buka contoh',ja('B　'+a)+'<p>'+answerID[i]+'</p>')+'Tukar peran. Sesuaikan tanggapan dengan pengalamanmu.');
- page('Coba tanpa petunjuk','<p>'+task+'</p><div class="sample">Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya.</div>'+reveal('Bandingkan dengan contoh',ja(model)+'<p>'+note+'</p>')+'<button onclick="go('+again+')">Ulangi enam kartu</button>');
- addQA(i+1,label+' · '+title);
-});
-add('Penutup','<small>第'+chapter+'課　/　Tantangan akhir</small><h2>'+hero[0]+'</h2><p>'+hero[2]+'</p><div class="sample">'+hero[1]+'</div>Gunakan minimal tiga pola dan dua kotoba baru. Tukar peran, lalu periksa bentuk kata dan maknanya.<nav><button onclick="go(0)">Ulangi</button><button onclick="go(first)">Bunpou</button><a href="index.html">Beranda</a></nav>');
-let pos=0;
-slides.forEach(({title},i)=>$('toc').add(new Option((i+1)+' · '+title,i)));
-function go(n){
- if(!leaveQA()){$('toc').value=pos;return}
- qa.dirty=false;
- pos=Number.isInteger(n)?Math.max(0,Math.min(n,slides.length-1)):0;
- $('stage').innerHTML='<article>'+slides[pos].body+'</article>';
- $('stage').scrollTop=0;qaStart();
- $('toc').value=pos;$('num').textContent=(pos+1)+' / '+slides.length;
- $('back').disabled=!pos;$('forward').textContent=pos===slides.length-1?'Awal ↺':'Lanjut →';
- $('bar').style.width=(pos+1)*100/slides.length+'%';
- history.replaceState(null,'','#'+(pos+1));
-}
-$('toc').onchange=e=>{go(+e.target.value);e.target.blur()};
-$('back').onclick=()=>go(pos-1);
-$('forward').onclick=()=>go((pos+1)%slides.length);
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Layar penuh tidak tersedia. Coba F11 pada komputer.')}};
-document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Keluar':'Layar penuh';
-document.onkeydown=e=>{
- if(e.isComposing||e.target.closest('input,textarea,select')||qa.busy||e.altKey||e.ctrlKey||e.metaKey)return;
- const key=e.key;
- if(key==='f'||key==='F')return $('full').click();
- if(key===' '&&e.target.closest('summary,button,a'))return;
- const dest={ArrowRight:pos+1,PageDown:pos+1,' ':pos+1,ArrowLeft:pos-1,PageUp:pos-1,Home:0,End:slides.length-1};
- if(Object.hasOwn(dest,key)){e.preventDefault();go(dest[key])}
-};
-go(Number(location.hash.slice(1))-1);
-</script></html>
+const BAB={no:23,level:'N4',
+hero:["Jalan menuju stasiun","駅までどう行きますか。","Beri petunjuk jalan, jelaskan perubahan di sekitar stasiun, lalu pamit sebentar untuk membeli tiket."],
+// kata, bacaan, arti
+words:[["開く", "あく", "terbuka"], ["預ける", "あずける", "menitipkan/menyetorkan"], ["消える", "きえる", "menghilang/padam"], ["聞こえる", "きこえる", "terdengar"], ["つく（電気が～）", "つく（でんきが～）", "menyala"], ["続く", "つづく", "berlanjut"], ["出る（お茶が～）", "でる（おちゃが～）", "keluar (teh dari mesin)"], ["流れる", "ながれる", "mengalir"], ["なる", "", "menjadi"], ["曲がる", "まがる", "berbelok"], ["渡す", "わたす", "menyerahkan"], ["渡る", "わたる", "menyeberang (jembatan, jalan, dll)"], ["油", "あぶら", "minyak"], ["雨季", "うき", "musim hujan"], ["お腹", "おなか", "perut"], ["カーペット", "", "karpet"], ["乾季", "かんき", "musim kemarau"], ["季節", "きせつ", "musim"], ["切符", "きっぷ", "tiket"], ["牛乳パック", "ぎゅうにゅうパック", "kotak susu"], ["券", "けん", "lembaran (tiket, voucher, dll.)"], ["交差点", "こうさてん", "perempatan"], ["材料", "ざいりょう", "bahan baku"], ["市民", "しみん", "penduduk kota"], ["市民病院", "しみんびょういん", "rumah sakit kota"], ["定期", "ていき", "berkala, periode tetap"], ["定期券", "ていきけん", "tiket langganan"], ["電気", "でんき", "listrik"], ["天ぷら油", "てんぷらあぶら", "minyak goreng tempura"], ["トイレットペーパー", "", "tisu toilet"], ["道路", "どうろ", "jalan raya"], ["パック", "", "pak (satuan kemasan)"], ["左", "ひだり", "kiri"], ["瓶", "びん", "botol"], ["ふた", "", "tutup wadah"], ["ペットボトル", "", "botol plastik PET"], ["ベンチ", "", "bangku"], ["ボタン", "", "tombol"], ["右", "みぎ", "kanan"], ["らくだ", "", "Unta"], ["リサイクル工場", "リサイクルこうじょう", "Pabrik daur ulang (sampah)"], ["リサイクル", "", "daur ulang"], ["先日", "せんじつ", "beberapa hari lalu (hari yang lalu)"], ["久しぶり", "ひさしぶり", "sudah lama tidak berjumpa"], ["まっすぐ", "", "lurus"], ["汚い", "きたない", "kotor"], ["丈夫（な）", "じょうぶ（な）", "kuat/tahan"], ["実は", "じつは", "sebenarnya"], ["～丁目", "～ちょうめ", "nomor blok distrik dalam alamat Jepang"], ["～など", "", "lain-lain"], ["～目", "～め", "ke- (dipasangkan dengan satuan)"]],
+// gambar tiap kata, urut sama dengan words
+gambar:'akuB azukeru kieru kikoeru tsukuL tsuzuku deruT nagareru naruP magaru watasu wataru abura uki onakaB kaapetto kanki kisetsu kippu gyuunyuupakku kenT kousaten zairyou shiminO shiminbyouin teiki teikiken denkiB tempuraabura toiretpeepaa douro pakku hidari bin futaB pettobotoru benchi botan migi rakuda risaikurukoujou risaikuru senjitsu hisashiburi massugu kitanai joubu jitsuha choume nado bamme'.split(' '),
+lessons:[["Bunpou 1 · Cara melakukan sesuatu","い → く ＋ verba"],["Bunpou 2 · Sifat yang menerangkan tindakan","Kata sifat な ＋ に ＋ verba"],["Bunpou 3 · Perubahan keadaan dan peran","Nomina atau sifat な ＋ になります"],["Bunpou 4 · Hasil yang dapat diperkirakan","V kamus atau negatif biasa ＋ と"],["Bunpou 5 · Meminta persetujuan","Bentuk biasa ＋ でしょう？"],["Bunpou 6 · Menonjolkan tempat atau batas","に・へ・で・と・から・まで ＋ は"],["Bunpou 7 · Merujuk lokasi sebelumnya","その ＋ posisi"],["Bunpou 8 · Menjawab pertanyaan mengapa","Bentuk biasa ＋ からです"],["Bunpou 9 · Pergi sebentar lalu kembali","Vて ＋ きます"]],
+// isi slide sesudah kotoba, terurai dari halaman lama
+slide:[["Kotoba","tanya",0],
+["Bunpou 1 · Cara melakukan sesuatu","pola",{"teks":[["t","Buang い terakhir lalu tambahkan く. Bentuk ini menerangkan bagaimana tindakan dilakukan."]],"s":"Bunpou 1 / Cara melakukan sesuatu","contoh":[["j","朝は早く起きます。"],
+["t","Pagi hari saya bangun awal."]],"bentuk":"い → く ＋ verba","l":0}],
+["Bunpou 1 · Apa bedanya?","baca",{"teks":[["t","いい menjadi よく. Bedakan 早く untuk waktu lebih awal dan 速く untuk kecepatan."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"字を大きく書いてください。",[["t","Tolong tulis hurufnya besar-besar."]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","l":0}],
+["Bunpou 1 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"冬は寒くなります。",[["t","Saat musim dingin, udara menjadi lebih dingin."]]],[1,"肉を薄く切ります。",[["t","Saya mengiris daging tipis-tipis."]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","l":0}],
+["Bunpou 1 · Pilih bentuk yang tepat","pilih",{"teks":[["j","もっと（　）してください。"],
+["t","Tolong turunkan harganya."]],"s":"Bunpou 1 / Cara melakukan sesuatu","pilih":[["安いに",false],
+["安に",false],
+["安く",true]],"sebab":[["j","もっと安くしてください。"],
+["t","Buang い terakhir lalu tambahkan く. Bentuk ini menerangkan bagaimana tindakan dilakukan."]],"l":0}],
+["Bunpou 1 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","早く起きます"],
+["t","早い menerangkan nomina. Untuk menerangkan 起きます gunakan 早く."]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","contoh":[["t","✗"],
+["j","早い起きます"]],"l":0}],
+["Bunpou 1 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 1 / Cara melakukan sesuatu","drill":[["大きい","大きく"],
+["小さい","小さく"],
+["早い","早く"],
+["いい","よく"],
+["安い","安く"],
+["短い","短く"]],"bentuk":"い → く ＋ verba","l":0}],
+["Bunpou 1 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"冬は寒くなります。",[["t","Saat musim dingin, udara menjadi lebih dingin."]]],[1,"よく聞こえますか。",[["t","Apakah terdengar jelas?"]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","l":0,"g":[0,"kikoeru"]}],
+["Bunpou 1 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Saya mengiris daging tipis-tipis.",[["j","肉を薄く切ります。"]]],[0,"Ya, terdengar jelas.",[["j","はい、よく聞こえます。"]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","l":0}],
+["Bunpou 1 · Percakapan berpasangan","cakap",{"teks":[["j","A　よく聞こえますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　はい、よく聞こえます。"],
+["t","Ya, terdengar jelas."]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","l":0}],
+["Bunpou 1 · Coba tanpa petunjuk","coba",{"teks":[["t","Minta teman menulis namanya dalam huruf besar."]],"buka":[[0,"Bandingkan dengan contoh",[["j","名前を大きく書いてください。"],
+["t","いい menjadi よく. Bedakan 早く untuk waktu lebih awal dan 速く untuk kecepatan."]]]],"s":"Bunpou 1 / Cara melakukan sesuatu","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":20,"l":0}],
+["Bunpou 1 · Cara melakukan sesuatu","tanya",1],
+["Bunpou 2 · Sifat yang menerangkan tindakan","pola",{"teks":[["t","Ambil bagian sebelum な lalu sambungkan dengan に. 静かな部屋 menggambarkan kamar, sedangkan 静かに話す menggambarkan cara bicara."]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","contoh":[["j","図書館では静かに話してください。"],
+["t","Tolong bicara pelan di perpustakaan."]],"bentuk":"Kata sifat な ＋ に ＋ verba","l":1}],
+["Bunpou 2 · Apa bedanya?","baca",{"teks":[["t","きれい termasuk kelompok な meskipun diakhiri bunyi い."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"部屋をきれいにします。",[["t","Saya membersihkan kamar."]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","l":1}],
+["Bunpou 2 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"子供は元気に遊びます。",[["t","Anak-anak bermain dengan riang."]]],[1,"丁寧に書いてください。",[["t","Tulislah dengan rapi."]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","l":1}],
+["Bunpou 2 · Pilih bentuk yang tepat","pilih",{"teks":[["j","道を（　）説明しました。"],
+["t","Ia menjelaskan rute dengan baik."]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","pilih":[["上手に",true],
+["上手なに",false],
+["上手く",false]],"sebab":[["j","道を上手に説明しました。"],
+["t","Ambil bagian sebelum な lalu sambungkan dengan に. 静かな部屋 menggambarkan kamar, sedangkan 静かに話す menggambarkan cara bicara."]],"l":1}],
+["Bunpou 2 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","静かに話します"],
+["t","Sebelum verba 話します, ganti な dengan に."]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","contoh":[["t","✗"],
+["j","静かな話します"]],"l":1}],
+["Bunpou 2 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","drill":[["静か","静かに"],
+["元気","元気に"],
+["丁寧","丁寧に"],
+["上手","上手に"],
+["きれい","きれいに"],
+["大切","大切に"]],"bentuk":"Kata sifat な ＋ に ＋ verba","l":1}],
+["Bunpou 2 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"子供は元気に遊びます。",[["t","Anak-anak bermain dengan riang."]]],[1,"写真をどうしますか。",[["t","Apa yang akan kamu lakukan dengan fotonya?"]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","l":1}],
+["Bunpou 2 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Tulislah dengan rapi.",[["j","丁寧に書いてください。"]]],[0,"Saya akan menjaganya baik-baik.",[["j","大切にします。"]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","l":1}],
+["Bunpou 2 · Percakapan berpasangan","cakap",{"teks":[["j","A　写真をどうしますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　大切にします。"],
+["t","Saya akan menjaganya baik-baik."]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","l":1}],
+["Bunpou 2 · Coba tanpa petunjuk","coba",{"teks":[["t","Minta teman membersihkan meja."]],"buka":[[0,"Bandingkan dengan contoh",[["j","机をきれいにしてください。"],
+["t","きれい termasuk kelompok な meskipun diakhiri bunyi い."]]]],"s":"Bunpou 2 / Sifat yang menerangkan tindakan","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":31,"l":1}],
+["Bunpou 2 · Sifat yang menerangkan tindakan","tanya",2],
+["Bunpou 3 · Perubahan keadaan dan peran","pola",{"teks":[["t","Sebutkan keadaan akhir sebelum に. Untuk sifat い gunakan くなります. Pilih waktu berdasarkan kapan perubahan terjadi."]],"s":"Bunpou 3 / Perubahan keadaan dan peran","contoh":[["j","兄は医者になりました。"],
+["t","Kakak laki-laki saya menjadi dokter."]],"bentuk":"Nomina atau sifat な ＋ になります","l":2}],
+["Bunpou 3 · Apa bedanya?","baca",{"teks":[["t","静かになります menggambarkan perubahan. 静かにします menekankan tindakan seseorang membuat suasana tenang."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"町が静かになりました。",[["t","Kota menjadi tenang."]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","l":2}],
+["Bunpou 3 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"来年、大学生になります。",[["t","Tahun depan saya menjadi mahasiswa."]]],[1,"日本語が上手になりました。",[["t","Kemampuan bahasa Jepang saya membaik."]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","l":2}],
+["Bunpou 3 · Pilih bentuk yang tepat","pilih",{"teks":[["j","妹は来月、（　）なります。"],
+["t","Adik perempuan saya akan menjadi guru bulan depan."]],"s":"Bunpou 3 / Perubahan keadaan dan peran","pilih":[["先生を",false],
+["先生に",true],
+["先生な",false]],"sebab":[["j","妹は来月、先生になります。"],
+["t","Sebutkan keadaan akhir sebelum に. Untuk sifat い gunakan くなります. Pilih waktu berdasarkan kapan perubahan terjadi."]],"l":2}],
+["Bunpou 3 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","医者になりました"],
+["t","Peran yang dicapai ditandai に."]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","contoh":[["t","✗"],
+["j","医者をなりました"]],"l":2}],
+["Bunpou 3 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 3 / Perubahan keadaan dan peran","drill":[["医者","医者に"],
+["便利","便利に"],
+["暑い","暑く"],
+["冬","冬に"],
+["いい","よく"],
+["元気","元気に"]],"bentuk":"Nomina atau sifat な ＋ になります","l":2}],
+["Bunpou 3 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"来年、大学生になります。",[["t","Tahun depan saya menjadi mahasiswa."]]],[1,"何になりたいですか。",[["t","Kamu ingin menjadi apa?"]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","l":2}],
+["Bunpou 3 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Kemampuan bahasa Jepang saya membaik.",[["j","日本語が上手になりました。"]]],[0,"Saya ingin menjadi guru.",[["j","先生になりたいです。"]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","l":2}],
+["Bunpou 3 · Percakapan berpasangan","cakap",{"teks":[["j","A　何になりたいですか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　先生になりたいです。"],
+["t","Saya ingin menjadi guru."]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","l":2}],
+["Bunpou 3 · Coba tanpa petunjuk","coba",{"teks":[["t","Ceritakan satu perubahan di kotamu."]],"buka":[[0,"Bandingkan dengan contoh",[["j","町が便利になりました。"],
+["t","静かになります menggambarkan perubahan. 静かにします menekankan tindakan seseorang membuat suasana tenang."]]]],"s":"Bunpou 3 / Perubahan keadaan dan peran","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":42,"l":2}],
+["Bunpou 3 · Perubahan keadaan dan peran","tanya",3],
+["Bunpou 4 · Hasil yang dapat diperkirakan","pola",{"teks":[["t","Gunakan と ketika satu hal diikuti hasil yang teratur, otomatis, atau ditemukan sepanjang rute."]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","contoh":[["j","ボタンを押すと、電気がつきます。"],
+["t","Kalau tombol ditekan, lampu menyala."]],"bentuk":"V kamus atau negatif biasa ＋ と","l":3}],
+["Bunpou 4 · Apa bedanya?","baca",{"teks":[["t","Untuk perintah atau ajakan setelah suatu syarat, gunakan pola lain seperti たら. Di sini bagian kedua menyatakan hasil."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"春になると、花が咲きます。",[["t","Saat musim semi tiba, bunga mekar."]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","l":3}],
+["Bunpou 4 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"右に曲がると、駅があります。",[["t","Begitu belok kanan, ada stasiun."]]],[1,"雨が降ると、涼しくなります。",[["t","Kalau hujan, udara menjadi sejuk."]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","l":3,"g":["magaru",0]}],
+["Bunpou 4 · Pilih bentuk yang tepat","pilih",{"teks":[["j","この道を（　）、銀行があります。"],
+["t","Begitu menyeberang jalan ini, ada bank."]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","pilih":[["渡るのと",false],
+["渡ってと",false],
+["渡ると",true]],"sebab":[["j","この道を渡ると、銀行があります。"],
+["t","Gunakan と ketika satu hal diikuti hasil yang teratur, otomatis, atau ditemukan sepanjang rute."]],"l":3}],
+["Bunpou 4 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","押すと、電気がつきます"],
+["t","Gunakan bentuk kamus sebelum と untuk hasil otomatis."]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","contoh":[["t","✗"],
+["j","押してと、電気がつきます"]],"l":3}],
+["Bunpou 4 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","drill":[["押します","押すと"],
+["曲がります","曲がると"],
+["行きます","行くと"],
+["見ます","見ると"],
+["します","すると"],
+["ない","ないと"]],"bentuk":"V kamus atau negatif biasa ＋ と","l":3}],
+["Bunpou 4 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"右に曲がると、駅があります。",[["t","Begitu belok kanan, ada stasiun."]]],[1,"ここを押すと、どうなりますか。",[["t","Apa yang terjadi jika menekan bagian ini?"]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","l":3,"g":["magaru",0]}],
+["Bunpou 4 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Kalau hujan, udara menjadi sejuk.",[["j","雨が降ると、涼しくなります。"]]],[0,"Teh akan keluar.",[["j","お茶が出ます。"]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","l":3}],
+["Bunpou 4 · Percakapan berpasangan","cakap",{"teks":[["j","A　ここを押すと、どうなりますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　お茶が出ます。"],
+["t","Teh akan keluar."]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","l":3}],
+["Bunpou 4 · Coba tanpa petunjuk","coba",{"teks":[["t","Jelaskan apa yang terlihat setelah belok kiri."]],"buka":[[0,"Bandingkan dengan contoh",[["j","左に曲がると、学校があります。"],
+["t","Untuk perintah atau ajakan setelah suatu syarat, gunakan pola lain seperti たら. Di sini bagian kedua menyatakan hasil."]]]],"s":"Bunpou 4 / Hasil yang dapat diperkirakan","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":53,"l":3}],
+["Bunpou 4 · Hasil yang dapat diperkirakan","tanya",4],
+["Bunpou 5 · Meminta persetujuan","pola",{"teks":[["t","Gunakan intonasi naik saat meminta konfirmasi atas hal yang kamu kira juga diketahui teman. Hilangkan だ setelah nomina dan sifat な."]],"s":"Bunpou 5 / Meminta persetujuan","contoh":[["j","この店は安いでしょう？"],
+["t","Toko ini murah, kan?"]],"bentuk":"Bentuk biasa ＋ でしょう？","l":4}],
+["Bunpou 5 · Apa bedanya?","baca",{"teks":[["t","Dengan intonasi turun, でしょう juga dapat menyatakan dugaan. だろう terdengar lebih akrab atau tegas."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"明日は休みでしょう？",[["t","Besok libur, kan?"]]]],"s":"Bunpou 5 / Meminta persetujuan","l":4}],
+["Bunpou 5 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"この町は便利でしょう？",[["t","Kota ini praktis untuk ditinggali, kan?"]]],[1,"昨日も来たでしょう？",[["t","Kemarin kamu juga datang, kan?"]]]],"s":"Bunpou 5 / Meminta persetujuan","l":4}],
+["Bunpou 5 · Pilih bentuk yang tepat","pilih",{"teks":[["j","この部屋は（　）？"],
+["t","Kamar ini tenang, kan?"]],"s":"Bunpou 5 / Meminta persetujuan","pilih":[["静かでしょう",true],
+["静かだでしょう",false],
+["静かなでしょう",false]],"sebab":[["j","この部屋は静かでしょう？"],
+["t","Gunakan intonasi naik saat meminta konfirmasi atas hal yang kamu kira juga diketahui teman. Hilangkan だ setelah nomina dan sifat な."]],"l":4}],
+["Bunpou 5 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","便利でしょう"],
+["t","Hilangkan だ sebelum でしょう."]]]],"s":"Bunpou 5 / Meminta persetujuan","contoh":[["t","✗"],
+["j","便利だでしょう"]],"l":4}],
+["Bunpou 5 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 5 / Meminta persetujuan","drill":[["学生だ","学生でしょう"],
+["いい","いいでしょう"],
+["暑い","暑いでしょう"],
+["行く","行くでしょう"],
+["好きだ","好きでしょう"],
+["見た","見たでしょう"]],"bentuk":"Bentuk biasa ＋ でしょう？","l":4}],
+["Bunpou 5 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"この町は便利でしょう？",[["t","Kota ini praktis untuk ditinggali, kan?"]]],[1,"このケーキ、おいしいでしょう？",[["t","Kue ini enak, kan?"]]]],"s":"Bunpou 5 / Meminta persetujuan","l":4}],
+["Bunpou 5 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Kemarin kamu juga datang, kan?",[["j","昨日も来たでしょう？"]]],[0,"Ya, sangat enak.",[["j","ええ、とてもおいしいです。"]]]],"s":"Bunpou 5 / Meminta persetujuan","l":4}],
+["Bunpou 5 · Percakapan berpasangan","cakap",{"teks":[["j","A　このケーキ、おいしいでしょう？"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　ええ、とてもおいしいです。"],
+["t","Ya, sangat enak."]]]],"s":"Bunpou 5 / Meminta persetujuan","l":4}],
+["Bunpou 5 · Coba tanpa petunjuk","coba",{"teks":[["t","Pastikan kepada teman bahwa stasiunnya dekat."]],"buka":[[0,"Bandingkan dengan contoh",[["j","駅は近いでしょう？"],
+["t","Dengan intonasi turun, でしょう juga dapat menyatakan dugaan. だろう terdengar lebih akrab atau tegas."]]]],"s":"Bunpou 5 / Meminta persetujuan","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":64,"l":4}],
+["Bunpou 5 · Meminta persetujuan","tanya",5],
+["Bunpou 6 · Menonjolkan tempat atau batas","pola",{"teks":[["t","Pertahankan partikel yang menandai hubungan lalu tambahkan は untuk menyoroti atau membandingkan bagian itu."]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","contoh":[["j","ここには銀行がありません。"],
+["t","Di sini tidak ada bank."]],"bentuk":"に・へ・で・と・から・まで ＋ は","l":5}],
+["Bunpou 6 · Apa bedanya?","baca",{"teks":[["t","には menandai tempat keberadaan atau tujuan. では menandai lokasi kegiatan. Bandingkan dua tempat agar penekanannya terdengar."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"学校では日本語を話します。",[["t","Di sekolah saya berbicara bahasa Jepang."]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","l":5}],
+["Bunpou 6 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"駅までは歩きます。",[["t","Sampai stasiun saya berjalan kaki."]]],[1,"東京へは行きません。",[["t","Kalau ke Tokyo, saya tidak pergi."]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","l":5}],
+["Bunpou 6 · Pilih bentuk yang tepat","pilih",{"teks":[["j","この店（　）切符を売っています。"],
+["t","Di toko ini tiket dijual. Tandai tempat kegiatan dengan penekanan."]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","pilih":[["を",false],
+["では",true],
+["へ",false]],"sebab":[["j","この店では切符を売っています。"],
+["t","Pertahankan partikel yang menandai hubungan lalu tambahkan は untuk menyoroti atau membandingkan bagian itu."]],"l":5}],
+["Bunpou 6 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","駅までは歩きます"],
+["t","Letakkan は setelah penanda batas まで."]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","contoh":[["t","✗"],
+["j","駅はまで歩きます"]],"l":5}],
+["Bunpou 6 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","drill":[["に","には"],
+["へ","へは"],
+["で","では"],
+["と","とは"],
+["から","からは"],
+["まで","までは"]],"bentuk":"に・へ・で・と・から・まで ＋ は","l":5}],
+["Bunpou 6 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"駅までは歩きます。",[["t","Sampai stasiun saya berjalan kaki."]]],[1,"家では何語を話しますか。",[["t","Bahasa apa yang kamu gunakan di rumah?"]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","l":5}],
+["Bunpou 6 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Kalau ke Tokyo, saya tidak pergi.",[["j","東京へは行きません。"]]],[0,"Saya berbicara bahasa Indonesia di rumah.",[["j","家ではインドネシア語を話します。"]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","l":5}],
+["Bunpou 6 · Percakapan berpasangan","cakap",{"teks":[["j","A　家では何語を話しますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　家ではインドネシア語を話します。"],
+["t","Saya berbicara bahasa Indonesia di rumah."]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","l":5}],
+["Bunpou 6 · Coba tanpa petunjuk","coba",{"teks":[["t","Katakan bahwa dari sini kamu naik bus."]],"buka":[[0,"Bandingkan dengan contoh",[["j","ここからはバスに乗ります。"],
+["t","には menandai tempat keberadaan atau tujuan. では menandai lokasi kegiatan. Bandingkan dua tempat agar penekanannya terdengar."]]]],"s":"Bunpou 6 / Menonjolkan tempat atau batas","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":75,"l":5}],
+["Bunpou 6 · Menonjolkan tempat atau batas","tanya",6],
+["Bunpou 7 · Merujuk lokasi sebelumnya","pola",{"teks":[["t","Sebutkan satu patokan dahulu. Pada kalimat berikutnya, その menunjuk kembali ke patokan itu tanpa mengulang namanya."]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","contoh":[["j","駅があります。その前にバス停があります。"],
+["t","Ada stasiun. Di depannya ada halte."]],"bentuk":"その ＋ posisi","l":6}],
+["Bunpou 7 · Apa bedanya?","baca",{"teks":[["t","駅の隣 menjadi その隣. Jangan sisipkan の lagi setelah その."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"銀行があります。その隣は病院です。",[["t","Ada bank. Di sebelahnya rumah sakit."]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","l":6}],
+["Bunpou 7 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"箱があります。その中に鍵があります。",[["t","Ada kotak. Di dalamnya ada kunci."]]],[1,"学校があります。その右に店があります。",[["t","Ada sekolah. Di kanannya ada toko."]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","l":6,"g":[0,"migi"]}],
+["Bunpou 7 · Pilih bentuk yang tepat","pilih",{"teks":[["j","公園があります。（　）に川があります。"],
+["t","Ada taman. Di sampingnya ada sungai."]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","pilih":[["そのの横",false],
+["それ横",false],
+["その横",true]],"sebab":[["j","公園があります。その横に川があります。"],
+["t","Sebutkan satu patokan dahulu. Pada kalimat berikutnya, その menunjuk kembali ke patokan itu tanpa mengulang namanya."]],"l":6}],
+["Bunpou 7 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","その隣"],
+["t","その sudah langsung menerangkan posisi."]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","contoh":[["t","✗"],
+["j","そのの隣"]],"l":6}],
+["Bunpou 7 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","drill":[["depan","その前"],
+["belakang","その後ろ"],
+["kanan","その右"],
+["kiri","その左"],
+["dalam","その中"],
+["sebelah","その隣"]],"bentuk":"その ＋ posisi","l":6}],
+["Bunpou 7 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"箱があります。その中に鍵があります。",[["t","Ada kotak. Di dalamnya ada kunci."]]],[1,"駅が見えますか。",[["t","Apakah stasiunnya terlihat?"]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","l":6}],
+["Bunpou 7 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Ada sekolah. Di kanannya ada toko.",[["j","学校があります。その右に店があります。"]]],[0,"Ya. Saya ada di depannya.",[["j","はい。その前にいます。"]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","l":6}],
+["Bunpou 7 · Percakapan berpasangan","cakap",{"teks":[["j","A　駅が見えますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　はい。その前にいます。"],
+["t","Ya. Saya ada di depannya."]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","l":6}],
+["Bunpou 7 · Coba tanpa petunjuk","coba",{"teks":[["t","Perkenalkan sebuah bank dan jelaskan ada kafe di sebelahnya."]],"buka":[[0,"Bandingkan dengan contoh",[["j","銀行があります。その隣にカフェがあります。"],
+["t","駅の隣 menjadi その隣. Jangan sisipkan の lagi setelah その."]]]],"s":"Bunpou 7 / Merujuk lokasi sebelumnya","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":86,"l":6}],
+["Bunpou 7 · Merujuk lokasi sebelumnya","tanya",7],
+["Bunpou 8 · Menjawab pertanyaan mengapa","pola",{"teks":[["t","Nyatakan alasan setelah pertanyaan どうして. Kata kerja dan sifat い langsung diikuti からです. Nomina serta sifat な sekarang positif memakai だからです."]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","contoh":[["j","安いからです。"],
+["t","Karena murah."]],"bentuk":"Bentuk biasa ＋ からです","l":7}],
+["Bunpou 8 · Apa bedanya?","baca",{"teks":[["t","Untuk masa lalu gunakan だった atau bentuk lampau verba. Alasan tetap diikuti からです."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"明日は休みだからです。",[["t","Karena besok libur."]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","l":7}],
+["Bunpou 8 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"雨が降っているからです。",[["t","Karena sedang hujan."]]],[1,"昨日は忙しかったからです。",[["t","Karena kemarin sibuk."]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","l":7}],
+["Bunpou 8 · Pilih bentuk yang tepat","pilih",{"teks":[["j","この店が（　）。"],
+["t","Karena saya menyukai toko ini."]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","pilih":[["好きだからです",true],
+["好きなからです",false],
+["好きいからです",false]],"sebab":[["j","この店が好きだからです。"],
+["t","Nyatakan alasan setelah pertanyaan どうして. Kata kerja dan sifat い langsung diikuti からです. Nomina serta sifat な sekarang positif memakai だからです."]],"l":7}],
+["Bunpou 8 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","休みだからです"],
+["t","休み adalah nomina sehingga perlu だ dalam alasan positif ini."]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","contoh":[["t","✗"],
+["j","休みからです"]],"l":7}],
+["Bunpou 8 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","drill":[["高い","高いから"],
+["便利","便利だから"],
+["雨","雨だから"],
+["行く","行くから"],
+["学生","学生だから"],
+["寒かった","寒かったから"]],"bentuk":"Bentuk biasa ＋ からです","l":7}],
+["Bunpou 8 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"雨が降っているからです。",[["t","Karena sedang hujan."]]],[1,"どうして歩きますか。",[["t","Mengapa kamu berjalan kaki?"]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","l":7}],
+["Bunpou 8 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Karena kemarin sibuk.",[["j","昨日は忙しかったからです。"]]],[0,"Karena stasiunnya dekat.",[["j","駅が近いからです。"]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","l":7}],
+["Bunpou 8 · Percakapan berpasangan","cakap",{"teks":[["j","A　どうして歩きますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　駅が近いからです。"],
+["t","Karena stasiunnya dekat."]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","l":7}],
+["Bunpou 8 · Coba tanpa petunjuk","coba",{"teks":[["t","Jelaskan mengapa kamu naik taksi saat hujan."]],"buka":[[0,"Bandingkan dengan contoh",[["j","雨が降っているからです。"],
+["t","Untuk masa lalu gunakan だった atau bentuk lampau verba. Alasan tetap diikuti からです."]]]],"s":"Bunpou 8 / Menjawab pertanyaan mengapa","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":97,"l":7}],
+["Bunpou 8 · Menjawab pertanyaan mengapa","tanya",8],
+["Bunpou 9 · Pergi sebentar lalu kembali","pola",{"teks":[["t","Bayangkan teman menunggu di satu tempat. Kamu pergi melakukan sesuatu dan akan kembali ke tempat teman itu."]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","contoh":[["j","切符を買ってきます。"],
+["t","Saya pergi membeli tiket lalu kembali."]],"bentuk":"Vて ＋ きます","l":8}],
+["Bunpou 9 · Apa bedanya?","baca",{"teks":[["t","買いに行きます menyoroti tujuan pergi. 買ってきます juga menyampaikan bahwa pembicara akan kembali membawa barang."],
+["t","Jelaskan arti kalimat ini dan tunjukkan bagian yang memakai pola tadi."]],"buka":[[1,"先生に聞いてきます。",[["t","Saya akan bertanya kepada guru lalu kembali."]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","l":8,"g":["kikoeru"]}],
+["Bunpou 9 · Dua contoh dalam konteks","baca",{"teks":[["t","Baca bergantian. Sebutkan situasi yang cocok sebelum membuka arti."]],"buka":[[1,"水を取ってきます。",[["t","Saya ambil air sebentar."]]],[1,"昼ご飯を食べてきます。",[["t","Saya pergi makan siang dulu lalu kembali."]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","l":8}],
+["Bunpou 9 · Pilih bentuk yang tepat","pilih",{"teks":[["j","ちょっと駅まで（　）きます。"],
+["t","Saya pergi sebentar ke stasiun lalu kembali."]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","pilih":[["行きて",false],
+["行って",true],
+["行くて",false]],"sebab":[["j","ちょっと駅まで行ってきます。"],
+["t","Bayangkan teman menunggu di satu tempat. Kamu pergi melakukan sesuatu dan akan kembali ke tempat teman itu."]],"l":8}],
+["Bunpou 9 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki bagian yang sengaja dibuat keliru ini."]],"buka":[[0,"Buka perbaikan",[["j","買ってきます"],
+["t","買う berakhir dengan う. Bentuk て menjadi 買って."]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","contoh":[["t","✗"],
+["j","買いてきます"]],"l":8}],
+["Bunpou 9 · Enam giliran cepat","drill",{"teks":[["t","Lengkapi bagian yang dilatih sesuai pola berikut."]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","drill":[["買う","買って"],
+["聞く","聞いて"],
+["取る","取って"],
+["行く","行って"],
+["食べる","食べて"],
+["調べる","調べて"]],"bentuk":"Vて ＋ きます","l":8}],
+["Bunpou 9 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan tanpa membuka arti. Ganti satu unsur dan jelaskan apa yang berubah."]],"buka":[[1,"水を取ってきます。",[["t","Saya ambil air sebentar."]]],[1,"どこへ行きますか。",[["t","Kamu mau pergi ke mana?"]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","l":8}],
+["Bunpou 9 · Indonesia → Jepang","ucap",{"teks":[["t","Buat kalimat lengkap. Bandingkan dengan contoh."]],"buka":[[0,"Saya pergi makan siang dulu lalu kembali.",[["j","昼ご飯を食べてきます。"]]],[0,"Saya beli minuman dulu lalu kembali.",[["j","飲み物を買ってきます。"]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","l":8}],
+["Bunpou 9 · Percakapan berpasangan","cakap",{"teks":[["j","A　どこへ行きますか。"],
+["t","Tukar peran. Sesuaikan tanggapan dengan pengalamanmu."]],"buka":[[0,"Jawab sebagai B, lalu buka contoh",[["j","B　飲み物を買ってきます。"],
+["t","Saya beli minuman dulu lalu kembali."]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","l":8}],
+["Bunpou 9 · Coba tanpa petunjuk","coba",{"teks":[["t","Pamit sebentar untuk mengambil payung."]],"buka":[[0,"Bandingkan dengan contoh",[["j","傘を取ってきます。"],
+["t","買いに行きます menyoroti tujuan pergi. 買ってきます juga menyampaikan bahwa pembicara akan kembali membawa barang."]]]],"s":"Bunpou 9 / Pergi sebentar lalu kembali","contoh":[["t","Siapkan kalimat selama 20 detik. Minta pasangan menerjemahkannya."]],"ulang":108,"l":8}],
+["Bunpou 9 · Pergi sebentar lalu kembali","tanya",9],
+["Penutup","tutup",{"teks":[["t","Beri petunjuk jalan, jelaskan perubahan di sekitar stasiun, lalu pamit sebentar untuk membeli tiket."],
+["t","Gunakan minimal tiga pola dan dua kotoba baru. Tukar peran, lalu periksa bentuk kata dan maknanya."]],"s":"第23課 / Tantangan akhir","h":"Jalan menuju stasiun","nav":"<button class=\"utama\" onclick=\"go(0)\">Ulangi</button><button onclick=\"go(first)\">Bunpou</button><a href=\"index.html\">Beranda</a>","contoh":[["t","駅までどう行きますか。"]],"l":8}]],
+qa:{"daftar":"q30List"},
+baca:function(text,word,index){const next=text[index+1];
+   const reading=word==='来'?(next==='る'?'く':/[らな]/.test(next)?'こ':'き'):word==='消'&&next==='し'?'け':word==='外'&&next==='し'?'はず':word==='着'&&next==='な'?'き':word==='話'&&!/[しすせさそ]/.test(next)?'はなし':yomi[word]; return reading},
+// isi keping pola yang bisa diganti
+pola:[{"bentuk":"字を A 書いてください","A":[["大きく","besar-besar"],["小さく","kecil-kecil"],["太く","tebal-tebal"]],"arti":"Tolong tulis hurufnya {A}."},{"bentuk":"教室では A B ください","A":[["静かに","dengan tenang"],["丁寧に","dengan sopan"],["元気に","dengan semangat"]],"B":[["話して","berbicara"],["答えて","menjawab"]],"arti":"Di kelas, tolong {B} {A}."},{"bentuk":"A は B に なりました","A":[["兄","Kakak laki-laki saya"],["友達","Teman saya"],["姉","Kakak perempuan saya"]],"B":[["医者","dokter"],["先生","guru"],["大学生","mahasiswa"]],"arti":"{A} menjadi {B}."},{"bentuk":"ボタンを 押すと、 A","A":[["電気がつきます","lampu menyala"],["お茶が出ます","teh keluar"],["ドアが開きます","pintu terbuka"],["音楽が流れます","musik mengalun"]],"arti":"Kalau tombolnya ditekan, {A}."},{"bentuk":"この A は B でしょう？","A":[["店","Toko"],["町","Kota"],["部屋","Kamar"]],"B":[["便利","praktis"],["静か","tenang"],["きれい","bersih"]],"arti":"{A} ini {B}, kan?"},{"bentuk":"A では B","A":[["学校","sekolah"],["教室","kelas"],["会社","kantor"]],"B":[["日本語を話します","saya berbicara bahasa Jepang"],["英語を使いません","saya tidak memakai bahasa Inggris"]],"arti":"Di {A}, {B}."},{"bentuk":"駅が あります。 その A に B が あります","A":[["前","depan"],["隣","sebelah"],["後ろ","belakang"]],"B":[["銀行","bank"],["病院","rumah sakit"],["公園","taman"]],"arti":"Ada stasiun. Di {A}nya ada {B}."},{"bentuk":"A からです","A":[["安い","murah"],["明日は休みだ","besok libur"],["雨が降っている","sedang hujan"],["忙しかった","sibuk"]],"arti":"Karena {A}."},{"bentuk":"ちょっと A きます","A":[["切符を買って","membeli tiket"],["先生に聞いて","bertanya kepada guru"],["水を取って","mengambil air"]],"arti":"Saya {A} sebentar, lalu kembali."}],
+// tempat, tokoh A, tokoh B, tokoh utama pelajaran
+adegan:[["kelas","mika","yamada","mika"],["kelas","yamada","ari","yamada"],["kampus","rina","ari","rina"],["rumah","sari","ari","sari"],["kota","budi","rina","budi"],["kantor","rina","yamada","rina"],["stasiun","ari","mika","ari"],["toko","sari","budi","sari"],["stasiun","mika","rina","mika"]],
+pembuka:["budi:tunjuk","rina","ari:lambai","sari"],
+yomi:Object.assign({},{"学生":"がくせい","先生":"せんせい","大学":"だいがく","学校":"がっこう","友達":"ともだち","音楽":"おんがく","写真":"しゃしん","本":"ほん","傘":"かさ","水":"みず","肉":"にく","語":"ご","何":"なん","室":"しつ","教室":"きょうしつ","病院":"びょういん","銀行":"ぎんこう","駅":"えき","図書館":"としょかん","飲":"の","買":"か","書":"か","聞":"き","食":"た","見":"み","公園":"こうえん","家":"うち","屋":"や","明日":"あした","休":"やす","起":"お","説明":"せつめい","会":"かい","朝":"あさ","昼":"ひる","昨日":"きのう","行":"い","来":"く","来月":"らいげつ","来年":"らいねん","日":"にち","月":"がつ","花":"はな","部屋":"へや","町":"まち","物":"もの","大":"おお","小":"ちい","高":"たか","安":"やす","楽":"たの","元気":"げんき","静":"しず","便利":"べんり","子供":"こども","箱":"はこ","机":"つくえ","店":"みせ","上":"うえ","前":"まえ","後":"うし","中":"なか","外":"そと","横":"よこ","隣":"となり","近":"ちか","忙":"いそが","川":"かわ","開":"あ","妹":"いもうと","兄":"あに","姉":"あね","暑":"あつ","寒":"さむ","好":"す","上手":"じょうず","早":"はや","話":"はな","教":"おし","手":"て","春":"はる","冬":"ふゆ","短":"みじか","涼":"すず","明":"あか","速":"はや","大切":"たいせつ","着":"き","遊":"あそ","使":"つか","消":"け","乗":"の","出":"で","降":"お","曲":"きょく","切":"き","取":"と","会社":"かいしゃ","押":"お","先":"さき","東京":"とうきょう","歩":"ある","医者":"いしゃ","生":"う","咲":"さ","太":"ふと","道":"みち","年":"ねん","渡":"わた","流":"なが","切符":"きっぷ","電気":"でんき","左":"ひだり","右":"みぎ","調":"しら","字":"じ","答":"こた","音":"おと","薄":"うす","丁寧":"ていねい","鍵":"かぎ","売":"う","者":"しゃ","学":"まな","部":"ぶ","日本語":"にほんご","日本":"にほん","名前":"なまえ","雨":"あめ","茶":"ちゃ","ご飯":"ごはん","飯":"はん","英語":"えいご"},{"一人": "ひとり", "一冊": "いっさつ", "一度": "いちど", "一時間": "いちじかん", "一泊": "いっぱく", "二日": "ふつか", "一緒": "いっしょ", "丁寧": "ていねい", "三泊": "さんぱく", "上手": "じょうず", "中": "なか", "中止": "ちゅうし", "乗": "の", "予定": "よてい", "予約": "よやく", "事故": "じこ", "二泊": "にはく", "京都": "きょうと", "今": "いま", "今度": "こんど", "今日": "きょう", "仕事": "しごと", "休": "やす", "会": "あ", "会話": "かいわ", "会議": "かいぎ", "住": "す", "何": "なに", "何時": "なんじ", "何時間": "なんじかん", "何泊": "なんぱく", "何語": "なにご", "作": "つく", "使": "つか", "便利": "べんり", "保険証": "ほけんしょう", "倒": "たお", "停": "てい", "傘": "かさ", "働": "はたら", "元気": "げんき", "兄": "あに", "充電": "じゅうでん", "先生": "せんせい", "入": "い", "公園": "こうえん", "六泊": "ろっぱく", "写真": "しゃしん", "冬": "ふゆ", "出": "で", "出張": "しゅっちょう", "分": "わ", "切": "き", "切符": "きっぷ", "制服": "せいふく", "前": "まえ", "割": "わ", "勉強": "べんきょう", "動画": "どうが", "医者": "いしゃ", "午後": "ごご", "卵": "たまご", "参加": "さんか", "友達": "ともだち", "取": "と", "台風": "たいふう", "右": "みぎ", "合格": "ごうかく", "名前": "なまえ", "味": "あじ", "呼": "よ", "咲": "さ", "喉": "のど", "図書館": "としょかん", "地図": "ちず", "地震": "じしん", "報告書": "ほうこくしょ", "声": "こえ", "売": "う", "変": "へん", "外": "そと", "夜": "よる", "大": "おお", "大切": "たいせつ", "大学": "だいがく", "大学生": "だいがくせい", "大雨": "おおあめ", "天気": "てんき", "天気予報": "てんきよほう", "好": "す", "妹": "いもうと", "始": "はじ", "子供": "こども", "字": "じ", "学校": "がっこう", "学生": "がくせい", "学生証": "がくせいしょう", "安": "やす", "安全": "あんぜん", "実": "じつ", "家": "いえ", "家賃": "やちん", "寒": "さむ", "寝": "ね", "小": "ちい", "小学生": "しょうがくせい", "少": "すこ", "川": "かわ", "左": "ひだり", "帰": "かえ", "店": "みせ", "建物": "たてもの", "引": "ひ", "強": "つよ", "彼": "かれ", "待": "ま", "後": "うし", "忙": "いそが", "思": "おも", "手伝": "てつだ", "折": "お", "押": "お", "持": "も", "撮": "と", "教": "おし", "料理": "りょうり", "旅行": "りょこう", "日曜日": "にちようび", "日本": "にほん", "日本語": "にほんご", "早": "はや", "明日": "あした", "映画": "えいが", "春": "はる", "昨日": "きのう", "転": "ころ", "昼": "ひる", "晴": "は", "暇": "ひま", "暑": "あつ", "曲": "ま", "書": "か", "書類": "しょるい", "月曜日": "げつようび", "朝": "あさ", "木": "き", "本": "ほん", "机": "つくえ", "来": "き", "来年": "らいねん", "来月": "らいげつ", "国": "くに", "来週": "らいしゅう", "東京": "とうきょう", "楽": "たの", "横": "よこ", "機会": "きかい", "欲": "ほ", "歌": "うた", "止": "と", "歩": "ある", "母": "はは", "毎日": "まいにち", "水": "みず", "決": "き", "泊": "はく", "注文": "ちゅうもん", "泳": "およ", "活動": "かつどう", "海": "うみ", "消": "き", "涼": "すず", "混": "こ", "渡": "わた", "温": "あたた", "漢字": "かんじ", "熱": "ねつ", "物": "もの", "現金": "げんきん", "甘": "あま", "申": "もう", "町": "まち", "病院": "びょういん", "痛": "いた", "百円": "ひゃくえん", "相談": "そうだん", "眠": "ねむ", "眼鏡": "めがね", "着": "つ", "知": "し", "短": "みじか", "破": "やぶ", "確認": "かくにん", "私": "わたし", "空": "あ", "窓": "まど", "笑": "わら", "答": "こた", "箱": "はこ", "終": "お", "続": "つづ", "締": "し", "練習": "れんしゅう", "聞": "き", "肉": "にく", "自転車": "じてんしゃ", "花": "はな", "苦": "にが", "茶": "ちゃ", "荷物": "にもつ", "落": "お", "薄": "うす", "行": "い", "要": "い", "見": "み", "覚": "おぼ", "言": "い", "試合": "しあい", "試験": "しけん", "話": "はな", "語": "ご", "説明": "せつめい", "読": "よ", "誰": "だれ", "調": "しら", "買": "か", "走": "はし", "起": "お", "越": "こ", "足": "あし", "車": "くるま", "込": "こ", "近": "ちか", "返事": "へんじ", "通": "かよ", "速": "はや", "連絡": "れんらく", "遅": "おく", "遊": "あそ", "運転": "うんてん", "道": "みち", "遠": "とお", "部屋": "へや", "銀行": "ぎんこう", "鍵": "かぎ", "閉": "し", "開": "あ", "降": "ふ", "隣": "となり", "難": "むずか", "雨": "あめ", "雪": "ゆき", "電気": "でんき", "電源": "でんげん", "電話": "でんわ", "電車": "でんしゃ", "静": "しず", "面接": "めんせつ", "音": "おと", "音楽": "おんがく", "願": "ねが", "風": "かぜ", "風邪": "かぜ", "食": "た", "飯": "はん", "飲": "の", "駅": "えき", "高": "たか", "第": "だい", "課": "か", "質問": "しつもん", "八泊": "はっぱく", "6泊": "ろっぱく"},{"太":"ふと","流":"なが"})};
+</script>
+<script src="bahan-ajar-gambar.js"></script>
+<script src="bahan-ajar-benda.js"></script>
+<script>
+// gambar kotoba bab ini (sumber: sumber/kotoba-*.js)
+k1('abura',P.hs,P.p,B.minyak,1.15);
+badan('onakaB',P.hs,'perut',[250,156]);
+g('watasu',P.hs,duaOrg({...TOKOH.sari,l:'tunjuk'},{...TOKOH.budi},an('laju',di(200,150,.5,B.surat||amplop(P.os)))+panah('M160 210H240M220 190L242 210L220 230')));
+g('akuB',P.os,kotak(130,40,140,220,P.l,4)+di(214,120,.5,matahari(28))+kotak(130,210,140,50,P.h)+garis('M130 260V40H270V260',P.c,12)+an('goyang',alur('M130 40L66 70V284L130 260Z',P.m)+lingkar(82,176,7,P.k))+panah('M150 276Q116 300 84 292M98 280L82 292L98 302',P.ht,7));
+g('azukeru',P.hs,org(100,160,.84,{...TOKOH.rina,l:'tunjuk'})+org(304,150,.84,{r:'sanggul',k:0,b:P.lt,j:'seragam'})+kotak(190,216,220,90,P.c,8)+kotak(190,206,220,16,P.o,6)+an('lompat',di(212,166,.66,koper))+panah('M196 96H262M246 82L264 96L246 110'));
+g('kieru','#4b4f5c',lampuG(0)+an('uap',gabung(3,i=>lingkar(160+i*40,190+i%2*16,7,P.cs)))+di(330,150,1,kotak(-20,-30,40,60,P.p,6)+kotak(-9,-2,18,24,P.m,4)));
+g('kikoeru',P.l,di(120,160,1.3,alur('M-10 50Q-46 10-36-30T20-62T40 0Q30 30 14 34Q12 62-10 50Z',KULIT[0])+garis('M-16-22Q-4-44 14-34T14 0Q-6 4-2 24',KULIT[2],7))+an('denyut',garis('M200 110Q226 160 200 210M236 86Q276 160 236 234',P.m,10))+an('lompat',not(312,128,1.3,P.m)+not(330,232,1,P.ht)));
+g('tsukuL','#5b5648',lampuG(1)+di(330,150,1,kotak(-20,-30,40,60,P.p,6)+kotak(-9,-20,18,24,P.h,4)));
+g('tsuzuku',P.os,garis('M-10 200H410',P.c,60)+garis('M-10 200H410',P.p,5,'stroke-dasharray="26 18"')+gabung(4,i=>an('muncul',panahLurus(62+i*88,110,90,[P.ms,P.o,P.m,P.mt][i],.7),i*.25)));
+g('deruT',P.ms,kotak(70,30,260,240,P.c,16)+kotak(86,46,228,56,P.h,8)+gabung(4,i=>lingkar(118+i*54,74,15,[P.p,P.m,P.k,P.p][i]))+kotak(120,118,160,136,P.t,8)+kotak(184,118,32,20,P.cs,4)+an('ombak',kotak(194,138,12,58,'#b5cf6a'))+di(200,216,.52,gelas('#b5cf6a')));
+g('nagareru',P.hs,alur('M130 0H270Q220 90 250 160T300 300H90Q150 220 130 150T130 0Z',P.lt)+an('ombak',garis('M150 60Q180 48 206 60M150 130Q184 116 214 130M150 210Q190 196 236 210M140 270Q190 254 250 270',P.p,6))+an('laju',daun(190,110,110,P.o))+pohon(60,130,1)+pohon(340,120,1));
+g('naruP',P.l,di(96,170,.9,lingkar(-50,10,24,P.h)+lingkar(-18,2,24,P.h)+lingkar(14,10,24,P.h)+lingkar(48,-2,28,P.ht)+lingkar(56,-8,5,P.p)+garis('M40-28L34-48M58-28L66-48',P.t,5))+panah('M168 160H226M210 144L228 160L210 176')+an('lompat',di(312,156,1,an('ayun',alur('M0 0Q-70-80-78-16Q-76 20 0 6Q-70 20-50 60Q-20 70 0 12',P.o)+alur('M0 0Q70-80 78-16Q76 20 0 6Q70 20 50 60Q20 70 0 12',P.m))+kotak(-6,-22,12,70,P.t,6))));
+g('magaru',P.hs,kotak(140,110,100,210,P.c)+kotak(140,110,280,100,P.c)+alur('M140 210V160Q140 110 190 110H240V210Z',P.c)+di(190,262,.9,atasM(P.m))+an('denyut',panah('M190 206Q190 160 240 160H330M306 136L332 160L306 184',P.k,14)));
+g('wataru',P.hs,kotak(-10,90,420,140,P.c)+gabung(6,i=>kotak(112+i*32,90,18,140,P.p))+an('lompat',org(200,140,.62,{...TOKOH.mika,l:'angkat'}))+panah('M70 262H330M308 246L332 262L308 278',P.m,10));
+g('uki','#8ea6b4',awan(100,60,1.3)+awan(230,46,1.5)+awan(330,76,1.1)+an('ombak',gabung(14,i=>garis(`M${30+i*27} ${110+i%3*26}l-10 30`,P.lt,6)))+kotak(-10,262,420,40,P.lt)+di(200,214,.9,B.payung));
+k1('kaapetto',P.os,P.p,an('ombak',alur('M-110 46L-70-40H70L110 46Z',P.m)+alur('M-84 32L-56-26H56L84 32Z',P.ms)+alur('M-52 18L-36-12H36L52 18Z',P.mt)+lingkar(0,2,10,P.k)+gabung(10,i=>garis(`M${-100+i*22} 50V66`,P.k,5))));
+g('kanki',P.k,di(300,70,1.5,matahari(28))+kotak(-10,190,420,120,'#d5a35c')+garis('M60 300L96 240L70 200M96 240L160 252L210 300M160 252L190 196M250 300L286 236L360 246M286 236L270 196','#8a6234',6)+di(120,160,.9,garis('M0 60V-40M0 0L-34-30M0-14L32-50',P.c,11)));
+g('kisetsu',P.p,gabung(4,i=>kotak(20+i%2*184,14+Math.floor(i/2)*138,176,130,[P.ms,P.l,P.os,P.cs][i],14))+di(108,82,1,bunga(P.m,34))+di(292,80,.9,matahari(28))+an('goyang',daun(90,244,-20,P.m)+daun(122,240,24,P.o)+daun(106,214,0,P.mt))+putarDi(292,216,.8,gabung(6,i=>`<g transform="rotate(${i*60})">${garis('M0 0V-44M0-28L-12-40M0-28L12-40',P.lt,8)}</g>`)));
+k1('kippu',P.l,P.p,`<g transform="rotate(-8)">${kotak(-92,-50,184,104,P.o,10)}${kotak(-80,-40,160,84,P.os,6)}${huruf(0,-8,26,P.t,'東京 → 京都')}${garis('M-62 20H30',P.c,6)}${kotak(44,10,26,26,P.m,4)}</g>`);
+k1('gyuunyuupakku',P.l,P.p,alur('M-44-40L-24-78H40L48-40Z',P.lt)+kotak(-24,-94,64,20,P.p,3,`stroke="${P.lt}" stroke-width="4"`)+kotak(-44,-40,92,126,P.p,4,`stroke="${P.lt}" stroke-width="5"`)+kotak(-44,46,92,40,P.lt)+di(2,2,.34,B.sapi));
+k1('kenT',P.ms,P.p,gabung(3,i=>`<g transform="translate(${-14+i*14} ${-34+i*34}) rotate(${-10+i*8})">${kotak(-84,-30,168,60,[P.h,P.o,P.m][i],8)}${garis('M34-24V24',P.p,4,'stroke-dasharray="6 7"')}${di(-24,0,.3,hati(1,P.p))}${lingkar(58,0,10,P.p)}</g>`));
+g('kousaten',P.hs,simpang(di(176,46,.7,atasM(P.m))+`<g transform="translate(330 184) rotate(-90) scale(.7)">${atasM(P.lt)}</g>`+di(282,78,.7,kotak(-18,-44,36,88,P.t,10)+lingkar(0,-24,11,P.m)+lingkar(0,0,11,P.k)+lingkar(0,24,11,P.h))+an('denyut',lingkar(200,160,30,tr,`stroke="${P.k}" stroke-width="8"`))));
+g('zairyou',P.os,elips(200,236,160,36,P.p)+di(110,176,.62,B.kentang)+di(188,150,.66,B.wortel)+di(276,164,.66,B.daging||B.sapi)+di(150,222,.52,B.bawangbombai)+di(240,226,.5,B.telur));
+g('shiminO',P.hs,kotak(40,60,60,120,P.cs)+kotak(108,30,70,150,P.l)+kotak(190,70,70,110,P.os)+kotak(270,40,80,140,P.cs)+tanah(P.h,176)+gabung(4,i=>org(62+i*92,200,.66,[NENEK,TOKOH.ari,TOKOH.sari,TOKOH.yamada][i])));
+g('shiminbyouin',P.l,tanah(P.h,240)+di(200,160,1.15,rumahJ(P.p,P.lt,'市民病院'))+an('denyut',di(200,44,.6,salib())));
+g('teiki',P.os,gabung(3,i=>di(78+i*122,170,.62,kalender(tulis(0,58,80,P.m,'1'))))+an('denyut',panah('M84 104Q138 56 192 104M208 104Q262 56 316 104',P.ht,8)));
+k1('teikiken',P.hs,P.p,kotak(-98,-60,196,124,P.ht,14)+kotak(-88,-50,176,34,P.p,8)+huruf(0,-24,26,P.ht,'定期券')+huruf(0,14,22,P.p,'家 ⇄ 学校')+huruf(0,46,20,P.k,'1月〜3月'));
+g('denkiB',P.cs,cakram(P.p)+di(200,140,1.3,an('denyut',lingkar(0,-10,66,'rgba(255,212,92,.5)'))+alur('M-44-12A44 44 0 1 1 44-12Q40 16 22 34H-22Q-40 16-44-12Z',P.k)+garis('M-14 30L-10-8L0 6L10-8L14 30',P.o,5)+kotak(-20,36,40,26,P.c,6)+kotak(-12,62,24,8,P.t,4)));
+g('tempuraabura',P.os,kompor(alur('M104 150H296Q290 214 240 214H160Q110 214 104 150Z',P.t)+elips(200,150,96,24,P.c)+elips(200,150,84,18,P.k)+di(180,146,.4,B.tempura||B.udang)+an('uap',lingkar(150,140,7,P.p)+lingkar(236,136,6,P.p)+lingkar(210,128,5,P.p)))+di(350,132,.7,botol(P.k,P.m)));
+k1('toiretpeepaa',P.l,P.p,elips(-16,-50,64,24,P.p,`stroke="${P.cs}" stroke-width="5"`)+kotak(-80,-50,128,96,P.p,0,`stroke="${P.cs}" stroke-width="5"`)+elips(-16,46,64,24,P.p)+elips(-16,-50,64,24,P.p,`stroke="${P.cs}" stroke-width="5"`)+elips(-16,-50,22,9,P.c)+an('ayun',kotak(48,-48,44,130,P.p,0,`stroke="${P.cs}" stroke-width="5"`)+garis('M50 16H90',P.cs,4,'stroke-dasharray="6 6"')));
+g('douro',P.l,awan(80,50)+tanah(P.h,150)+alur('M176 146H224L330 310H70Z',P.c)+garis('M200 154V300',P.p,8,'stroke-dasharray="24 16"')+di(150,236,.34,B.mobil)+di(252,186,.2,B.mobil)+pohon(60,150,.8)+pohon(344,146,.8));
+k1('pakku',P.hs,P.p,alur('M-90-20H90L72 60H-72Z','rgba(216,206,195,.9)')+gabung(5,i=>di(-56+i*28,i%2*12-4,.3,B.stroberi))+gabung(4,i=>di(-42+i*28,24,.3,B.stroberi))+kotak(-98,-30,196,16,P.p,8,`stroke="${P.cs}" stroke-width="4"`));
+g('hidari',P.os,cakram(P.p)+an('geleng',panahLurus(190,150,-90,P.m,1.7)));
+g('migi',P.l,cakram(P.p)+an('geleng',panahLurus(210,150,90,P.ht,1.7)));
+k1('bin',P.ms,P.p,toples(P.m,kotak(-44,-66,88,22,P.k,6)+kotak(-34,10,68,36,P.p,4)+di(0,28,.28,B.stroberi)));
+g('futaB',P.hs,cakram(P.p)+di(200,186,1.1,toples(P.o))+an('lompat',di(200,92,1.1,kotak(-46,-12,92,26,P.m,7)+gabung(8,i=>garis(`M${-36+i*10}-8V10`,P.mt,3))))+panah('M300 130V76M284 92L300 74L316 92',P.ht,8));
+k1('pettobotoru',P.l,P.p,kotak(-13,-100,26,20,P.m,4)+alur('M-12-80H12V-66Q34-54 34-26V76Q34 88 22 88H-22Q-34 88-34 76V-26Q-34-54-12-66Z','rgba(77,143,163,.45)')+kotak(-34,-14,68,48,P.lt,2)+di(0,10,.3,fuji(0,0,.6))+garis('M-22 48V74M-22-44V-26',P.p,6));
+g('benchi',P.l,tanah(P.h,210)+pohon(70,140,1.3)+kotak(120,130,220,22,P.o,6)+kotak(120,160,220,22,P.o,6)+kotak(106,200,248,24,'#c97f1c',6)+garis('M140 130V268M320 130V268',P.c,11));
+k1('botan',P.os,P.p,tombol()+di(6,-74,.9,an('lompat',`<g transform="rotate(180)">${tanganP(0,0,.7)}</g>`)));
+g('rakuda',P.k,di(330,60,1,matahari(26))+kotak(-10,216,420,100,'#e0b070')+di(196,170,1.15,alur('M-80 20Q-74-26-50-20Q-36-64-16-22Q-4-26 8-22Q26-64 44-18Q62-14 66 6Q84 4 86-40Q84-62 104-60L128-54Q132-40 110-38Q108 30 70 38H-70Q-82 36-80 20Z','#b98146')+garis('M-60 34V84M-40 34V84M44 34V84M62 34V84','#9c6a36',11)+lingkar(106,-50,4,P.t)+garis('M-80 10Q-94 24-90 44','#9c6a36',6)));
+g('risaikurukoujou',P.hs,tanah(P.h,240)+kotak(60,130,280,130,P.cs)+alur('M60 130V90L130 130V90L200 130V90L270 130V90L340 130Z',P.c)+kotak(290,40,34,80,P.c)+an('uap',lingkar(306,28,14,P.p)+lingkar(326,14,10,P.p))+lingkar(200,186,46,P.p)+putarDi(200,190,.52,daur())+kotak(80,170,44,40,P.lt,4)+kotak(276,170,44,40,P.lt,4));
+g('risaikuru',P.l,cakram(P.p)+putarDi(200,156,1.25,daur())+di(200,158,.32,B.majalah));
+g('senjitsu',P.os,di(200,162,1.2,kalender(kisi([8])+lingkar(-24+48,18,13,tr,`stroke="${P.ht}" stroke-width="5"`)))+an('geleng',panah('M150 96Q100 110 92 150M78 136L92 154L108 138',P.ht,8)));
+g('hisashiburi',P.ms,org(112,172,.95,{...TOKOH.ari,l:'lambai',m:'tutup'})+org(288,172,.95,{...TOKOH.rina,l:'lambai',m:'tutup'})+an('lompat',di(200,80,.5,hati()))+di(200,40,.36,kalender(huruf(0,46,58,P.m,'年'))));
+g('massugu',P.hs,kotak(140,-10,120,330,P.c)+garis('M152 0V300M248 0V300',P.p,5)+an('lompat',panahLurus(200,128,0,P.k,1.3))+di(200,262,.7,atasM(P.m)));
+g('kitanai',P.cs,cakram(P.p)+di(200,164,1.3,baju('#e9e1d2')+alur('M-30-10q16-20 30 0t-8 26t-22-26ZM8 30q18-12 26 6t-18 20t-8-26ZM-20 48q10-8 16 2t-10 10Z',P.c))+an('uap',garis('M100 90q-10-14 0-28t0-28M300 90q10-14 0-28t0-28',P.ht,6)));
+g('joubu',P.hs,cakram(P.p)+di(200,196,1,koper)+an('lompat',di(200,92,.8,B.gajah))+di(330,70,.8,centang()));
+katakan('jitsuha',P.os,{...TOKOH.sari,m:'datar'},huruf(0,16,40,P.m,'実は…'));
+g('choume',P.l,kotak(20,20,360,260,P.p,14)+gabung(6,i=>kotak(38+i%3*112,38+Math.floor(i/3)*118,100,106,i===1?P.m:[P.hs,0,P.os,P.cs,P.ms,P.hs][i],8)+tulis(88+i%3*112,106+Math.floor(i/3)*118,44,i===1?P.p:P.c,i+1))+an('lompat',di(228,60,.5,pin(P.k))));
+g('nado',P.ms,cakram(P.p)+di(130,150,.6,B.apel)+di(206,150,.6,B.pisang)+di(276,156,.6,B.jeruk)+di(200,232,.7,titik));
+g('bamme',P.hs,kotak(-10,200,420,110,P.c)+gabung(4,i=>di(64+i*92,160,.34,gd([P.cs,P.cs,P.ms,P.cs][i],[P.c,P.c,P.m,P.c][i],'',200))+lingkar(64+i*92,228,i===2?26:19,i===2?P.m:P.p)+tulis(64+i*92,i===2?239:236,i===2?30:22,i===2?P.p:P.c,i+1))+an('lompat',di(248,110,.5,pin())))
+</script>
+<script src="bahan-ajar.js"></script>
+</body>
+</html>
