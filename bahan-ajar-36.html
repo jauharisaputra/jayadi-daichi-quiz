@@ -1,74 +1,24 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bahan Ajar • Daichi 2 Bab 36 | JNLC</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8f6ed;color:#133c40;font:clamp(17px,2.6vmin,36px)/1.45 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-header,footer,nav{display:flex;align-items:center;gap:.6em}
-header,footer{padding:1.6vmin 4vw;justify-content:space-between;font-size:clamp(14px,2vmin,26px)}
-header{border-bottom:1px solid #cedad4}footer{background:#133c40;color:white;position:relative}
-button,select,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;border:1px solid #829d97;border-radius:12px;background:transparent;padding:.58em .9em}
-header a{border:none;padding:0}select{max-width:42vw}button:hover,a:hover,select:hover{background:#bdebd9;color:#133c40}
-button:disabled{opacity:.4;cursor:default}
-#forward,.accent{background:#ffca66;color:#133c40;border-color:transparent}
-#bar{height:5px;background:#f27952;position:absolute;top:0;left:0;transition:width .35s}
-main{overflow:auto;display:flex;padding:3vmin 6vw}
-article{margin:auto;width:min(100%,155vmin);animation:enter .38s ease-out}
-h1,h2,p{margin:0 0 .45em}h1{font-size:clamp(36px,7vmin,105px);letter-spacing:-.04em;line-height:1.1}h2{font-size:1.8em;line-height:1.25}
-small{font-weight:750;color:#ac432a;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:.75em}
-.hero,.pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw}
-svg{width:100%;display:block}
-.curtain{transform-origin:top left;animation:sway 4s ease-in-out infinite}.breeze{animation:wind 3s ease-in-out infinite}@keyframes sway{50%{transform:skewX(4deg)}}@keyframes wind{0%,100%{opacity:0}50%{opacity:1;transform:translateX(26px)}}
-.drill{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vmin;margin:2vmin 0}
-.drill details{background:white;border-radius:15px;padding:1.6vmin 2vmin;line-height:1.85;font-size:1.27em;cursor:pointer;min-height:16vmin}
-@media(max-width:740px){.drill{grid-template-columns:repeat(2,1fr)}.drill details{font-size:1.02em}}
-@keyframes shimmer{50%{opacity:.23}}
-@keyframes enter{from{opacity:0;transform:translateY(15px)}}
-.words{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;margin:2vmin 0}
-.word,.question,.sample{background:white;border:1px solid #cbdcd4;padding:2.5vmin 3vmin;border-radius:20px;text-align:left;animation:enter .38s backwards}
-.word{display:grid;align-content:center;min-height:19vmin;font-weight:500}
-.word b,.jp{font-size:1.48em;line-height:1.5;overflow-wrap:anywhere}
-.word i{font-style:normal;color:#426662;font-size:.9em}
-.answer{color:#00665d;font-weight:650;display:block;animation:enter .25s}
-.hint{color:#56716e;font-size:.82em}
-.sample{background:#123f42;color:white;padding:4vmin;margin:2.6vmin 0}
-.sample p{color:#ffdc92;margin:0 0 .35em}
-.question{margin:1.8vmin 0;cursor:pointer}
-summary{font-weight:600}summary::marker{color:#cb5434}
-.question .answer{padding-top:.4em;border-top:1px solid #d6e2dc;margin-top:.45em}
-mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
-@media(max-width:740px){.hero,.pair,.words{grid-template-columns:1fr}svg{max-height:30vh}.word{min-height:0;padding:12px}.word b,.jp{font-size:1.2em}header,footer{padding:12px 3vw}button,select{padding:.6em}.hide{display:none}main{padding:18px 5vw}h2{font-size:1.4em}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#qa{font-size:clamp(15px,2.2vmin,25px);background:#e4efe9;padding:2vmin;border-radius:18px}
-#qa input,#qa select,#qa textarea{font:inherit;background:white;border:1px solid #7da7a0;padding:.5em;border-radius:10px;color:#143f42;max-width:100%}
-#qa select{min-width:0;flex:1}#qa textarea{display:block;resize:vertical;width:100%;margin-top:.2em}
-.qfields{display:grid;grid-template-columns:1fr 1fr;gap:1vmin 2vmin;margin-bottom:1vmin}
-.qline{display:flex;gap:.55em;align-items:center;margin-bottom:1vmin;flex-wrap:wrap}
-#msgQ{font-weight:650;overflow-wrap:anywhere}#qa label{font-weight:600}
-@media(max-width:740px){.qfields{grid-template-columns:1fr}.qline select{flex-basis:100%!important}#qa input{margin-bottom:8px}}
-ruby{ruby-position:over;letter-spacing:normal}
-rt{font-size:.56em;font-weight:550;letter-spacing:0;line-height:1.1;color:#007065}
-.sample rt{color:#aff1e4}
-small rt{color:inherit;font-size:.72em}
-.noFuri rt{display:none}
-.noFuri ruby{display:inline}
-body:not(.noFuri) :is(.jp,.word b,h2,small,.word i):has(ruby){line-height:1.8}
-body:not(.noFuri) .sample .jp{line-height:1.7}
-body:not(.noFuri) .word b{font-size:1.62em}
-#furi[aria-pressed="true"]{background:#bdebd9;color:#133c40}
-#furi[aria-pressed="true"]:before{content:"✓ "}
-.readingPreview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:1.35em}
-.readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
-@media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
-@media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
-.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere}</style>
+<meta name="claude:search" content="Bahan ajar bahasa Jepang Bab 36 untuk kelas JNLC. Slide bergambar dan beranimasi: kartu kotoba, pola bunpou, latihan, percakapan, dan tanya jawab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bahan-ajar.css">
+</head>
+<body>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
-<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
+<canvas id="kanvas" hidden></canvas><div id="pesan" role="status" hidden></div>
+<footer><div id="bar"></div><button id="back">← <span class="hide">Kembali</span></button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="pena" aria-pressed="false">Pena</button><button id="hapus" hidden>Hapus</button><button id="forward">Lanjut →</button></footer>
 <script>
-const words=[
+const BAB={no:36,level:'N4',
+hero:["Siapa yang dipuji?","先生が私を褒めました。","Guru memuji saya. Bagaimana jika kita mulai dari orang yang dipuji?"],
+// kata, bacaan, arti
+words:[
  [
   "生きる",
   "いきる",
@@ -339,118 +289,150 @@ const words=[
   "",
   "oleh (pelaku dalam kalimat pasif), bergantung pada konteks juga “menurut”"
  ]
-];
-const lessons=[
- [
-  "受身形",
-  "Membentuk kata kerja pasif",
-  "Kelompok I → baris あ ＋ れる",
-  "Ubah bunyi akhir ke baris あ. Untuk う gunakan わ. Setelah itu tambahkan れる. Bentuk sopannya berakhir dengan れます.",
-  "呼ぶ → 呼ばれる → 呼ばれました。",
-  "Memanggil → dipanggil → sudah dipanggil.",
-  "言う → 言われる. Ingat perubahan う menjadi わ.",
-  [
-   "名前を呼ばれました。",
-   "Nama saya dipanggil.",
-   "この本はよく読まれています。",
-   "Buku ini banyak dibaca."
-  ],
-  [
-   "Saya dipuji.",
-   "褒められました。",
-   "Saya dimarahi.",
-   "しかられました。"
-  ]
- ],
- [
-  "Pasif langsung",
-  "Siapa yang menerima tindakan?",
-  "Penerima は pelaku に V pasif",
-  "Mulailah dari orang yang mengalami tindakan. Dalam kalimat aktif, orang itu biasanya ditandai dengan を. Saat menjadi topik kalimat pasif, gunakan は.",
-  "私は先生に褒められました。",
-  "Saya dipuji oleh guru.",
-  "Kalimat aktifnya adalah 先生が私を褒めました。",
-  [
-   "弟は母に起こされました。",
-   "Adik laki-laki saya dibangunkan oleh ibu.",
-   "私は課長に呼ばれました。",
-   "Saya dipanggil oleh kepala bagian."
-  ],
-  [
-   "Saya diundang oleh teman.",
-   "私は友達に招待されました。",
-   "Tanaka dipuji oleh guru.",
-   "田中さんは先生に褒められました。"
-  ]
- ],
- [
-  "Pasif tidak langsung",
-  "Ketika kejadian berdampak pada saya",
-  "Orang terdampak は sumber に V pasif",
-  "Kejadian awal bisa berlangsung tanpa objek langsung. Bentuk pasif menambahkan sudut pandang orang yang terkena dampaknya, biasanya merasa terganggu.",
-  "帰りに雨に降られました。",
-  "Dalam perjalanan pulang saya kehujanan.",
-  "雨が降りました hanya melaporkan hujan. 雨に降られました menunjukkan pengalaman orang yang kehujanan.",
-  [
-   "赤ちゃんに泣かれて、眠れませんでした。",
-   "Saya tidak bisa tidur karena bayi menangis.",
-   "友達に先に帰られて、困りました。",
-   "Saya kesulitan karena teman pulang lebih dahulu."
-  ],
-  [
-   "Saya kehujanan di tengah perjalanan.",
-   "途中で雨に降られました。",
-   "Saya terganggu karena orang di sebelah ribut.",
-   "隣の人に騒がれて、困りました。"
-  ]
- ],
- [
-  "Pasif kepemilikan",
-  "Ketika barang atau anggota tubuh terkena tindakan",
-  "Pemilik は pelaku に benda を V pasif",
-  "Pemilik menjadi topik. Barang atau bagian tubuh yang terkena tindakan tetap memakai を. Terjemahkan secara alami dari sudut pandang pemilik.",
-  "私は蚊に足を刺されました。",
-  "Kaki saya digigit nyamuk.",
-  "私は sering dihilangkan jika pemilik sudah jelas.",
-  [
-   "妹にケーキを食べられました。",
-   "Kue saya dimakan adik perempuan saya.",
-   "電車で足を踏まれました。",
-   "Kaki saya terinjak di kereta."
-  ],
-  [
-   "Tas saya diambil pencuri.",
-   "泥棒にかばんを取られました。",
-   "Tangan saya digigit anjing.",
-   "犬に手をかまれました。"
-  ]
- ],
- [
-  "Pasif netral",
-  "Memberitakan peristiwa dan hasil karya",
-  "Benda atau acara は／が V pasif",
-  "Utamakan benda atau peristiwa. Pelakunya boleh dihilangkan jika tidak penting. Untuk menyebut pencipta karya atau penemu dalam tulisan formal, gunakan によって.",
-  "この町で毎年お祭りが開かれます。",
-  "Setiap tahun di kota ini diadakan festival.",
-  "Gunakan で untuk tempat kegiatan dan に untuk waktu tertentu.",
-  [
-   "この小説は多くの人に読まれています。",
-   "Novel ini dibaca oleh banyak orang.",
-   "石油は海外から輸入されています。",
-   "Minyak bumi diimpor dari luar negeri."
-  ],
-  [
-   "Mobil ini dibuat di Jepang.",
-   "この自動車は日本で作られました。",
-   "Pertemuan akan diadakan besok.",
-   "会議は明日行われます。"
-  ]
- ]
-];
-const $=id=>document.getElementById(id);
-const slides=[];
-// Bacaan khusus untuk teks tetap Bab 36. Cocokkan kosakata utuh lebih dahulu.
-const yomi = {
+],
+// gambar tiap kata, urut sama dengan words
+gambar:'ikiru utagau okosuH okonau kobosu korosu sasuK sawagu shikaru shitashimu susumeru toruT hakken hatsumei hirakuA furuK puropoozu homeru yushutsu yunyuu yobu orinpikku ka kachou katei kyoumibukai gyogyou kessekiN kougyou kougeihin saigo saisho samurai sangyou jidousha shoukyouto shousetsu seikiN sekiyu dainamaito chikoku dorobou nougyou heian yopparai rajiumu iyaN utsukushii gyouretsu sakan berat dentouteki tokuni niyotte'.split(' '),
+lessons:[["受身形","Kelompok I → baris あ ＋ れる"],["Pasif langsung","Penerima は pelaku に V pasif"],["Pasif tidak langsung","Orang terdampak は sumber に V pasif"],["Pasif kepemilikan","Pemilik は pelaku に benda を V pasif"],["Pasif netral","Benda atau acara は／が V pasif"]],
+// isi slide sesudah kotoba, terurai dari halaman lama
+slide:[["Kotoba","tanya",0],
+["受身形","pola",{"teks":[["t","Ubah bunyi akhir ke baris あ. Untuk う gunakan わ. Setelah itu tambahkan れる. Bentuk sopannya berakhir dengan れます. 言う → 言われる. Ingat perubahan う menjadi わ."]],"s":"Bunpou Bentuk pasif / 第36課","h":"Membentuk kata kerja pasif","contoh":[["j","呼ぶ → 呼ばれる → 呼ばれました。"],
+["t","Memanggil → dipanggil → sudah dipanggil."]],"bentuk":"Kelompok I → baris あ ＋ れる","l":0}],
+["Bunpou Bentuk pasif · Kelompok II dan III","baca",{"teks":[["t","Kelompok II mengganti る dengan られる. Untuk kelompok III, hafalkan する → される dan 来る → 来られる. Bacaan awal 来 berubah dari く menjadi こ."]],"buka":[[1,"褒める → 褒められる",[["t","Dipuji. Hilangkan る terakhir, lalu tambahkan られる."]]],[1,"発見する → 発見される",[["t","Ditemukan. Pada gabungan dengan する, cukup ubah bagian する."]]]],"s":"Bunpou Bentuk pasif / 受身形","l":0,"g":["homeru","hakken"]}],
+["Bunpou Bentuk pasif · Dari situasi ke kalimat","situasi",{"teks":[["t","Di loket, petugas baru saja memanggil nomor Anda. Gunakan 呼ぶ dalam bentuk pasif lampau sopan."]],"buka":[[0,"Contoh jawaban",[["j","番号を呼ばれました。"],
+["t","呼ぶ → 呼ばれる → 呼ばれました. Pelaku sudah jelas dari situasi."]]]],"s":"Bunpou Bentuk pasif / 受身形","l":0}],
+["Pasif atau kemampuan?","baca",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"先生に褒められました。",[["t","Saya dipuji guru. 先生に menandai pelaku."]]],[1,"私は魚が食べられます。",[["t","Saya bisa makan ikan. Pada kelompok II, bentuk potensial dan pasif sama. Periksa konteksnya."]]]],"s":"第36課 / Latihan lisan","l":0,"g":["ikiru",0]}],
+["Bunpou Bentuk pasif · 受身形","tanya",1],
+["Bunpou Bentuk pasif · Enam giliran cepat","drill",{"teks":[["t","Bergantian, ubah ke bentuk pasif biasa. Lalu buat satu kalimat lengkap."]],"s":"Bunpou Bentuk pasif / 受身形","drill":[["言う","言われる"],
+["書く","書かれる"],
+["騒ぐ","騒がれる"],
+["話す","話される"],
+["読む","読まれる"],
+["作る","作られる"]],"l":0}],
+["Bunpou Bentuk pasif · Pilih dan jelaskan","pilih",{"teks":[["t","Manakah bentuk pasif biasa dari 呼ぶ?"]],"s":"Bunpou Bentuk pasif / 受身形","pilih":[["呼べる",false],
+["呼ばれる",true],
+["呼ばせる",false]],"sebab":[["t","呼ぶ menjadi 呼ばれる. 呼べる berarti bisa memanggil, sedangkan 呼ばせる berarti menyuruh atau membiarkan seseorang memanggil."]],"l":0}],
+["Bunpou Bentuk pasif · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu."]],"buka":[[0,"Buka perbaikan",[["j","この本はよく読まれています。"],
+["t","読む termasuk kelompok I. Akhiran む berubah menjadi ま sebelum れる."]]]],"s":"Bunpou Bentuk pasif / 受身形","contoh":[["t","✗"],
+["j","この本はよく読められています。"]],"l":0}],
+["Bunpou Bentuk pasif · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[1,"名前を呼ばれました。",[["t","Nama saya dipanggil."]]],[1,"この本はよく読まれています。",[["t","Buku ini banyak dibaca."]]]],"s":"Bunpou Bentuk pasif / 受身形","l":0,"g":["yobu",0]}],
+["Bunpou Bentuk pasif · Indonesia → Jepang","ucap",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[0,"Saya dipuji.",[["j","褒められました。"]]],[0,"Saya dimarahi.",[["j","しかられました。"]]]],"s":"Bunpou Bentuk pasif / 受身形","l":0}],
+["Bunpou Bentuk pasif · Percakapan berpasangan","cakap",{"teks":[["t","A bertanya, B menjawab dengan pola hari ini.  Tukar peran."]],"buka":[[0,"B menjawab dulu, lalu buka contoh",[["j","B　「起こされる」です。"]]],[0,"Tanyakan bentuk pasif dari 輸出する.",[["j","輸出される。"]]]],"s":"Bunpou Bentuk pasif / 受身形","contoh":[["j","A　「起こす」の受身形は何ですか。"]],"l":0}],
+["Bunpou Bentuk pasif · Coba tanpa petunjuk","coba",{"teks":[["t","Pilih satu kata kerja kelompok II dan ucapkan bentuk pasif biasa serta bentuk lampau sopannya."],
+["t","Masih ragu?"]],"buka":[[0,"Bandingkan dengan contoh",[["j","見る → 見られる → 見られました。"],
+["t","Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi."]]]],"s":"Bunpou Bentuk pasif / 受身形","contoh":[["t","Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya."]],"ulang":21,"l":0}],
+["Pasif langsung","pola",{"teks":[["t","Mulailah dari orang yang mengalami tindakan. Dalam kalimat aktif, orang itu biasanya ditandai dengan を. Saat menjadi topik kalimat pasif, gunakan は. Kalimat aktifnya adalah 先生が私を褒めました。"]],"s":"Bunpou 1.1 / 第36課","h":"Siapa yang menerima tindakan?","contoh":[["j","私は先生に褒められました。"],
+["t","Saya dipuji oleh guru."]],"bentuk":"Penerima は pelaku に V pasif","l":1}],
+["Bunpou 1.1 · Dari aktif ke pasif","baca",{"teks":[["t","Cari dulu siapa yang bertindak dan siapa yang menerima tindakan. Pertahankan waktu kejadian saat mengubah sudut pandang."]],"buka":[[1,"課長が私を呼びました。",[["t","Kepala bagian memanggil saya. 私を adalah orang yang dipanggil."]]],[1,"私は課長に呼ばれました。",[["t","Saya dipanggil kepala bagian. 課長 berpindah ke posisi pelaku dengan に."]]]],"s":"Bunpou 1.1 / Pasif langsung","l":1,"g":["kachou","yobu"]}],
+["Bunpou 1.1 · Dari situasi ke kalimat","situasi",{"teks":[["t","Teman mengundang Anda ke pesta. Ceritakan dari sudut pandang Anda."]],"buka":[[0,"Contoh jawaban",[["j","友達にパーティーに招待されました。"],
+["t","友達に menunjukkan pengundang. パーティーに menunjukkan acara yang dituju."]]]],"s":"Bunpou 1.1 / Pasif langsung","l":1}],
+["Siapa yang menjadi topik?","baca",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"母が弟をしかりました。",[["t","Ibu memarahi adik. Cerita berpusat pada tindakan ibu."]]],[1,"弟は母にしかられました。",[["t","Adik dimarahi ibu. Kejadiannya sama, tetapi kita mengikuti pengalaman adik."]]]],"s":"第36課 / Latihan lisan","l":1}],
+["Bunpou 1.1 · Pasif langsung","tanya",2],
+["Bunpou 1.1 · Enam giliran cepat","drill",{"teks":[["t","Bergantian, ubah ke pasif lampau sopan. Lalu buat satu kalimat lengkap."]],"s":"Bunpou 1.1 / Pasif langsung","drill":[["褒める","褒められました"],
+["しかる","しかられました"],
+["呼ぶ","呼ばれました"],
+["起こす","起こされました"],
+["招待する","招待されました"],
+["疑う","疑われました"]],"l":1}],
+["Bunpou 1.1 · Pilih dan jelaskan","pilih",{"teks":[["t","Guru memuji saya. 私は先生（　）褒められました。"]],"s":"Bunpou 1.1 / Pasif langsung","pilih":[["を",false],
+["で",false],
+["に",true]],"sebab":[["t","先生 adalah orang yang melakukan tindakan memuji. Gunakan に untuk pelaku dalam kalimat ini."]],"l":1}],
+["Bunpou 1.1 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu."]],"buka":[[0,"Buka perbaikan",[["j","私は母に起こされました。"],
+["t","Ibu adalah pelaku yang membangunkan saya. Ubah partikel setelah 母 menjadi に."]]]],"s":"Bunpou 1.1 / Pasif langsung","contoh":[["t","✗"],
+["j","私は母で起こされました。"]],"l":1}],
+["Bunpou 1.1 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[1,"弟は母に起こされました。",[["t","Adik laki-laki saya dibangunkan oleh ibu."]]],[1,"私は課長に呼ばれました。",[["t","Saya dipanggil oleh kepala bagian."]]]],"s":"Bunpou 1.1 / Pasif langsung","l":1,"g":["okosuH","kachou"]}],
+["Bunpou 1.1 · Indonesia → Jepang","ucap",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[0,"Saya diundang oleh teman.",[["j","私は友達に招待されました。"]]],[0,"Tanaka dipuji oleh guru.",[["j","田中さんは先生に褒められました。"]]]],"s":"Bunpou 1.1 / Pasif langsung","l":1}],
+["Bunpou 1.1 · Percakapan berpasangan","cakap",{"teks":[["t","A bertanya, B menjawab dengan pola hari ini.  Tukar peran."]],"buka":[[0,"B menjawab dulu, lalu buka contoh",[["j","B　日本語の先生に褒められました。"]]],[0,"Tanyakan siapa yang membangunkan pasangan tadi pagi.",[["j","今朝、父に起こされました。"]]]],"s":"Bunpou 1.1 / Pasif langsung","contoh":[["j","A　だれに褒められましたか。"]],"l":1}],
+["Bunpou 1.1 · Coba tanpa petunjuk","coba",{"teks":[["t","Ucapkan satu kejadian di kelas dalam bentuk aktif lalu pasif."],
+["t","Masih ragu?"]],"buka":[[0,"Bandingkan dengan contoh",[["j","先生が私を呼びました。私は先生に呼ばれました。"],
+["t","Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi."]]]],"s":"Bunpou 1.1 / Pasif langsung","contoh":[["t","Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya."]],"ulang":33,"l":1}],
+["Pasif tidak langsung","pola",{"teks":[["t","Kejadian awal bisa berlangsung tanpa objek langsung. Bentuk pasif menambahkan sudut pandang orang yang terkena dampaknya, biasanya merasa terganggu. 雨が降りました hanya melaporkan hujan. 雨に降られました menunjukkan pengalaman orang yang kehujanan."]],"s":"Bunpou 1.2a / 第36課","h":"Ketika kejadian berdampak pada saya","contoh":[["j","帰りに雨に降られました。"],
+["t","Dalam perjalanan pulang saya kehujanan."]],"bentuk":"Orang terdampak は sumber に V pasif","l":2}],
+["Bunpou 1.2a · Tanpa objek dalam kalimat awal","baca",{"teks":[["t","Mulai dari kata kerja seperti 泣く atau 騒ぐ. Gunakan bentuk pasif lalu sambungkan akibat dengan bentuk て untuk menunjukkan letak gangguannya."]],"buka":[[1,"子どもが泣きました。",[["t","Anak menangis. Tidak ada objek bertanda を."]]],[1,"子どもに泣かれて、困りました。",[["t","Saya kewalahan karena anak itu menangis. Orang yang merasa terganggu menjadi sudut pandang cerita."]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","l":2}],
+["Bunpou 1.2a · Dari situasi ke kalimat","situasi",{"teks":[["t","Anda ingin tidur, tetapi bayi terus menangis. Jelaskan mengapa Anda mengantuk."]],"buka":[[0,"Contoh jawaban",[["j","夜、赤ちゃんに泣かれて、眠れませんでした。"],
+["t","Pilih 泣かれて untuk menghubungkan tangisan bayi dan dampaknya pada pembicara."]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","l":2}],
+["Kejadian atau dampaknya?","baca",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"隣の人が騒ぎました。",[["t","Orang di sebelah membuat keributan. Ini laporan kejadian."]]],[1,"隣の人に騒がれて、勉強できませんでした。",[["t","Saya tidak bisa belajar karena orang di sebelah ribut. に menunjukkan sumber gangguan."]]]],"s":"第36課 / Latihan lisan","l":2,"g":["sawagu",0]}],
+["Bunpou 1.2a · Pasif tidak langsung","tanya",3],
+["Bunpou 1.2a · Enam giliran cepat","drill",{"teks":[["t","Bergantian, ubah ke bentuk pasif て untuk menyambung akibat. Lalu buat satu kalimat lengkap."]],"s":"Bunpou 1.2a / Pasif tidak langsung","drill":[["降る","降られて"],
+["泣く","泣かれて"],
+["騒ぐ","騒がれて"],
+["帰る","帰られて"],
+["来る","来られて"],
+["休む","休まれて"]],"l":2}],
+["Bunpou 1.2a · Pilih dan jelaskan","pilih",{"teks":[["t","Nyatakan pengalaman kehujanan saat pulang. 帰りに（　）、服がぬれました。"]],"s":"Bunpou 1.2a / Pasif tidak langsung","pilih":[["雨に降られて",true],
+["雨を降られて",false],
+["雨に降って",false]],"sebab":[["t","Dalam 雨に降られて, hujan merupakan sumber dampak. Pakaian basah adalah akibatnya."]],"l":2}],
+["Bunpou 1.2a · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu."]],"buka":[[0,"Buka perbaikan",[["j","私は雨に降られました。"],
+["t","Pasif tidak langsung memakai に untuk sumber gangguan. によって tidak cocok untuk kejadian ini."]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","contoh":[["t","✗"],
+["j","私は雨によって降られました。"]],"l":2}],
+["Bunpou 1.2a · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[1,"赤ちゃんに泣かれて、眠れませんでした。",[["t","Saya tidak bisa tidur karena bayi menangis."]]],[1,"友達に先に帰られて、困りました。",[["t","Saya kesulitan karena teman pulang lebih dahulu."]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","l":2}],
+["Bunpou 1.2a · Indonesia → Jepang","ucap",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[0,"Saya kehujanan di tengah perjalanan.",[["j","途中で雨に降られました。"]]],[0,"Saya terganggu karena orang di sebelah ribut.",[["j","隣の人に騒がれて、困りました。"]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","l":2}],
+["Bunpou 1.2a · Percakapan berpasangan","cakap",{"teks":[["t","A bertanya, B menjawab dengan pola hari ini.  Tukar peran."]],"buka":[[0,"B menjawab dulu, lalu buka contoh",[["j","B　隣の人に騒がれたんです。"]]],[0,"Pasangan bertanya mengapa pekerjaan hari ini terasa berat. Rekan kerja tidak masuk.",[["j","同僚に休まれて、大変でした。"]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","contoh":[["j","A　どうして眠れなかったんですか。"]],"l":2}],
+["Bunpou 1.2a · Coba tanpa petunjuk","coba",{"teks":[["t","Hubungkan satu kejadian yang mengganggu dengan akibatnya."],
+["t","Masih ragu?"]],"buka":[[0,"Bandingkan dengan contoh",[["j","夜、友達に来られて、勉強できませんでした。"],
+["t","Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi."]]]],"s":"Bunpou 1.2a / Pasif tidak langsung","contoh":[["t","Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya."]],"ulang":45,"l":2}],
+["Pasif kepemilikan","pola",{"teks":[["t","Pemilik menjadi topik. Barang atau bagian tubuh yang terkena tindakan tetap memakai を. Terjemahkan secara alami dari sudut pandang pemilik. 私は sering dihilangkan jika pemilik sudah jelas."]],"s":"Bunpou 1.2b / 第36課","h":"Ketika barang atau anggota tubuh terkena tindakan","contoh":[["j","私は蚊に足を刺されました。"],
+["t","Kaki saya digigit nyamuk."]],"bentuk":"Pemilik は pelaku に benda を V pasif","l":3}],
+["Bunpou 1.2b · Temukan pemilik dan bendanya","baca",{"teks":[["t","Pada kalimat aktif, benda bisa muncul sebagai 私のかばん. Saat pemilik menjadi topik, 私は sudah memberi tahu kita tas siapa yang diambil."]],"buka":[[1,"泥棒が私のかばんを取りました。",[["t","Pencuri mengambil tas saya. Objeknya adalah tas."]]],[1,"私は泥棒にかばんを取られました。",[["t","Tas saya diambil pencuri. Yang merasa dirugikan adalah saya."]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","l":3,"g":["dorobou","toruT"]}],
+["Bunpou 1.2b · Dari situasi ke kalimat","situasi",{"teks":[["t","Seekor anjing menggigit tangan Anda. Ceritakan tanpa mengulang 私の."]],"buka":[[0,"Contoh jawaban",[["j","私は犬に手をかまれました。"],
+["t","犬に menunjukkan pelaku. 手を menunjukkan bagian tubuh yang terkena tindakan."]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","l":3}],
+["Merasa terganggu atau terbantu?","baca",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"弟に部屋を掃除されました。",[["t","Adik membersihkan kamar saya. Dalam konteks ini, saya merasa terganggu, misalnya karena barang berpindah."]]],[1,"弟に部屋を掃除してもらいました。",[["t","Saya mendapat bantuan adik membersihkan kamar. Gunakan ～てもらう untuk menonjolkan manfaat."]]]],"s":"第36課 / Latihan lisan","l":3}],
+["Bunpou 1.2b · Pasif kepemilikan","tanya",4],
+["Bunpou 1.2b · Enam giliran cepat","drill",{"teks":[["t","Bergantian, ubah kata kerja ke pasif sambil mempertahankan objek. Lalu buat satu kalimat lengkap."]],"s":"Bunpou 1.2b / Pasif kepemilikan","drill":[["足を踏む","足を踏まれる"],
+["手を刺す","手を刺される"],
+["本を取る","本を取られる"],
+["絵を破る","絵を破られる"],
+["服を汚す","服を汚される"],
+["パンを食べる","パンを食べられる"]],"l":3}],
+["Bunpou 1.2b · Pilih dan jelaskan","pilih",{"teks":[["t","Kaki saya terinjak seseorang. 私は人に足（　）踏まれました。"]],"s":"Bunpou 1.2b / Pasif kepemilikan","pilih":[["が",false],
+["を",true],
+["に",false]],"sebab":[["t","足 merupakan anggota tubuh yang terkena tindakan. Pemilik sudah menjadi topik, jadi 足 tetap memakai を."]],"l":3}],
+["Bunpou 1.2b · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu."]],"buka":[[0,"Buka perbaikan",[["j","私は弟にケーキを食べられました。"],
+["t","弟に sudah menandai pelaku. Karena 私は adalah pemilik yang menjadi topik, gunakan を untuk kue yang dimakan."]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","contoh":[["t","✗"],
+["j","私は弟にケーキが食べられました。"]],"l":3}],
+["Bunpou 1.2b · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[1,"妹にケーキを食べられました。",[["t","Kue saya dimakan adik perempuan saya."]]],[1,"電車で足を踏まれました。",[["t","Kaki saya terinjak di kereta."]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","l":3}],
+["Bunpou 1.2b · Indonesia → Jepang","ucap",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[0,"Tas saya diambil pencuri.",[["j","泥棒にかばんを取られました。"]]],[0,"Tangan saya digigit anjing.",[["j","犬に手をかまれました。"]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","l":3}],
+["Bunpou 1.2b · Percakapan berpasangan","cakap",{"teks":[["t","A bertanya, B menjawab dengan pola hari ini.  Tukar peran."]],"buka":[[0,"B menjawab dulu, lalu buka contoh",[["j","B　蚊に手を刺されました。"]]],[0,"Tanyakan apa yang terjadi pada gambar pasangan.",[["j","妹に絵を破られました。"]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","contoh":[["j","A　どうしたんですか。"]],"l":3}],
+["Bunpou 1.2b · Coba tanpa petunjuk","coba",{"teks":[["t","Ceritakan kejadian yang merugikan pemilik suatu barang. Sebutkan pelaku dan barangnya."],
+["t","Masih ragu?"]],"buka":[[0,"Bandingkan dengan contoh",[["j","私は友達に本を汚されました。"],
+["t","Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi."]]]],"s":"Bunpou 1.2b / Pasif kepemilikan","contoh":[["t","Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya."]],"ulang":57,"l":3}],
+["Pasif netral","pola",{"teks":[["t","Utamakan benda atau peristiwa. Pelakunya boleh dihilangkan jika tidak penting. Untuk menyebut pencipta karya atau penemu dalam tulisan formal, gunakan によって. Gunakan で untuk tempat kegiatan dan に untuk waktu tertentu."]],"s":"Bunpou 1.3 / 第36課","h":"Memberitakan peristiwa dan hasil karya","contoh":[["j","この町で毎年お祭りが開かれます。"],
+["t","Setiap tahun di kota ini diadakan festival."]],"bentuk":"Benda atau acara は／が V pasif","l":4}],
+["Bunpou 1.3 · Kejadian tunggal atau kegiatan rutin?","baca",{"teks":[["t","Gunakan bentuk lampau untuk kejadian yang telah selesai. Untuk proses yang berlangsung atau kegiatan berulang, perhatikan keterangan waktu dan bentuk ～れています."]],"buka":[[1,"この橋は去年作られました。",[["t","Jembatan ini dibuat tahun lalu. Kejadian selesai pada masa lampau."]]],[1,"この工場では自動車が作られています。",[["t","Mobil diproduksi di pabrik ini. Kalimat menggambarkan kegiatan produksi yang berlangsung."]]]],"s":"Bunpou 1.3 / Pasif netral","l":4,"g":[0,"jidousha"]}],
+["Bunpou 1.3 · Dari situasi ke kalimat","situasi",{"teks":[["t","Pengumuman sekolah menyebut konser akan diadakan di aula hari Minggu. Utamakan acaranya."]],"buka":[[0,"Contoh jawaban",[["j","コンサートは日曜日にホールで開かれます。"],
+["t","日曜日に menunjukkan waktu dan ホールで menunjukkan tempat. Penyelenggara tidak perlu disebut."]]]],"s":"Bunpou 1.3 / Pasif netral","l":4}],
+["Kapan pelaku disebut?","baca",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"この絵は学生によって描かれました。",[["t","Lukisan ini dibuat oleh mahasiswa. によって menonjolkan pembuat karya."]]],[1,"この絵はいつ描かれましたか。",[["t","Kapan lukisan ini dibuat? Pertanyaannya berfokus pada waktu, jadi pelaku boleh dihilangkan."]]]],"s":"第36課 / Latihan lisan","l":4,"g":["ikiru",0]}],
+["Bunpou 1.3 · Pasif netral","tanya",5],
+["Bunpou 1.3 · Enam giliran cepat","drill",{"teks":[["t","Bergantian, ubah ke pasif sopan nonlampau. Lalu buat satu kalimat lengkap."]],"s":"Bunpou 1.3 / Pasif netral","drill":[["行う","行われます"],
+["開く","開かれます"],
+["輸入する","輸入されます"],
+["輸出する","輸出されます"],
+["発明する","発明されます"],
+["建てる","建てられます"]],"l":4}],
+["Bunpou 1.3 · Pilih dan jelaskan","pilih",{"teks":[["t","Nyatakan tempat acara. お祭りは公園（　）行われます。"]],"s":"Bunpou 1.3 / Pasif netral","pilih":[["を",false],
+["に",false],
+["で",true]],"sebab":[["t","Pilih で untuk lokasi pelaksanaan kegiatan. 公園で berarti di taman."]],"l":4}],
+["Bunpou 1.3 · Temukan kesalahannya","salah",{"teks":[["t","Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu."]],"buka":[[0,"Buka perbaikan",[["j","この小説は去年書かれました。"],
+["t","書く menjadi 書かれる. Bentuk lampau sopannya adalah 書かれました."]]]],"s":"Bunpou 1.3 / Pasif netral","contoh":[["t","✗"],
+["j","この小説は去年書きられました。"]],"l":4}],
+["Bunpou 1.3 · Jepang → Indonesia","baca",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[1,"この小説は多くの人に読まれています。",[["t","Novel ini dibaca oleh banyak orang."]]],[1,"石油は海外から輸入されています。",[["t","Minyak bumi diimpor dari luar negeri."]]]],"s":"Bunpou 1.3 / Pasif netral","l":4,"g":["shousetsu","yunyuu"]}],
+["Bunpou 1.3 · Indonesia → Jepang","ucap",{"teks":[["t","Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban."]],"buka":[[0,"Mobil ini dibuat di Jepang.",[["j","この自動車は日本で作られました。"]]],[0,"Pertemuan akan diadakan besok.",[["j","会議は明日行われます。"]]]],"s":"Bunpou 1.3 / Pasif netral","l":4}],
+["Bunpou 1.3 · Percakapan berpasangan","cakap",{"teks":[["t","A bertanya, B menjawab dengan pola hari ini.  Tukar peran."]],"buka":[[0,"B menjawab dulu, lalu buka contoh",[["j","B　この町で作られています。"]]],[0,"Tanyakan kapan festival diadakan.",[["j","毎年、春に開かれます。"]]]],"s":"Bunpou 1.3 / Pasif netral","contoh":[["j","A　この工芸品はどこで作られていますか。"]],"l":4}],
+["Bunpou 1.3 · Coba tanpa petunjuk","coba",{"teks":[["t","Jadilah pemandu wisata. Perkenalkan satu produk dan tempat pembuatannya."],
+["t","Masih ragu?"]],"buka":[[0,"Bandingkan dengan contoh",[["j","このお菓子は京都で作られています。"],
+["t","Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi."]]]],"s":"Bunpou 1.3 / Pasif netral","contoh":[["t","Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya."]],"ulang":69,"l":4}],
+["Tambahan · Menghitung abad","baca",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"一世紀 ／ 二世紀",[["t","Abad pertama mencakup tahun 1–100. Abad kedua mencakup tahun 101–200."]]],[1,"2000年は何世紀ですか。",[["t","二十世紀。Tahun 2000 adalah tahun terakhir abad ke-20."]]],[1,"2001年は何世紀ですか。",[["t","二十一世紀。Tahun 2001 adalah awal abad ke-21."]]]],"s":"第36課 / Latihan lisan","l":4}],
+["Kaiwa · Sesudah kelas","kaiwa",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"A　どうしてうれしそうなんですか。",[["t","Kenapa kelihatan senang?"]]],[1,"B　先生に日本語を褒められたんです。",[["t","Bahasa Jepang saya dipuji guru."]]],[1,"A　よかったですね。",[["t","Wah, syukurlah."]]]],"s":"第36課 / Latihan lisan","l":4}],
+["Kaiwa · Dalam perjalanan","kaiwa",{"teks":[["t","Ucapkan kalimatnya, lalu buka penjelasannya."]],"buka":[[1,"A　どうしたんですか。",[["t","Ada apa?"]]],[1,"B　途中で雨に降られました。",[["t","Saya kehujanan di jalan."]]],[1,"A　それは大変でしたね。",[["t","Wah, pasti repot sekali, ya."]]]],"s":"第36課 / Latihan lisan","l":4}],
+["Penutup","tutup",{"teks":[["t","Beritakan lokasi festival, ceritakan kejadian yang mengganggumu, lalu sebutkan siapa yang memujimu. Gunakan tiga kalimat pasif."]],"buka":[[0,"Bandingkan dengan contoh",[["j","公園でお祭りが開かれました。途中で雨に降られました。でも、先生に褒められました。"],
+["t","Festival diadakan di taman. Saya kehujanan di jalan. Namun, saya dipuji guru."]]]],"s":"第36課 / Tantangan akhir","h":"Satu festival, tiga cerita","nav":"<button class=\"utama\" onclick=\"go(0)\">Ulangi</button><a href=\"belajar_bab36.html\">Video &amp; kuis →</a>","l":4}]],
+qa:{"daftar":"q30List","bagian":["Kotoba","Bentuk pasif","1.1","1.2a","1.2b","1.3"]},
+baca:function(text,word,index){const reading=word==='来'&&text[index+1]==='る'?'く':yomi[word]; return reading},
+// isi keping pola yang bisa diganti
+pola:[{"bentuk":"A ました","A":[["名前を呼ばれ","Nama saya dipanggil"],["先生に褒められ","Saya dipuji guru"],["母に起こされ","Saya dibangunkan ibu"],["父にしかられ","Saya dimarahi ayah"]],"arti":"{A}."},{"bentuk":"私は A に B ました","A":[["先生","guru"],["母","ibu"],["課長","kepala bagian"]],"B":[["褒められ","dipuji"],["呼ばれ","dipanggil"],["しかられ","dimarahi"]],"arti":"Saya {B} oleh {A}."},{"bentuk":"A 、困りました","A":[["雨に降られて","kehujanan"],["赤ちゃんに泣かれて","terganggu tangisan bayi"],["友達に先に帰られて","ditinggal pulang teman"],["夜遅く友達に来られて","didatangi teman larut malam"]],"arti":"Saya {A}, jadi repot."},{"bentuk":"A ました","A":[["蚊に足を刺され","Kaki saya digigit nyamuk"],["妹にケーキを食べられ","Kue saya dimakan adik"],["電車で足を踏まれ","Kaki saya terinjak di kereta"],["泥棒に財布を取られ","Dompet saya diambil pencuri"]],"arti":"{A}."},{"bentuk":"A います","A":[["この本は多くの人に読まれて","Buku ini dibaca banyak orang"],["石油は海外から輸入されて","Minyak bumi diimpor dari luar negeri"],["この車は日本で作られて","Mobil ini dibuat di Jepang"],["日本語は多くの国で学ばれて","Bahasa Jepang dipelajari di banyak negara"]],"arti":"{A}."}],
+// tempat, tokoh A, tokoh B, tokoh utama pelajaran
+adegan:[["kelas","yamada","mika","mika"],["kantor","budi","ari","ari"],["jalan","rina","sari","rina"],["stasiun","sari","budi","sari"],["kota","ari","mika","ari"]],
+pembuka:["mika:lambai","yamada:tunjuk","ari","sari"],
+yomi:Object.assign({},{"私":"わたし","学生":"がくせい","先生":"せんせい","友達":"ともだち","本":"ほん","財布":"さいふ","車":"くるま","人":"ひと","語":"ご","何":"なん","魚":"さかな","一":"いち","二":"に","十":"じゅう","書":"か","読":"よ","食":"た","見":"み","公園":"こうえん","屋":"や","明日":"あした","入":"はい","休":"やす","作":"つく","起":"お","勉強":"べんきょう","会":"かい","朝":"あさ","今朝":"けさ","夜":"よる","今":"いま","日曜日":"にちようび","行":"い","帰":"かえ","来":"く","電車":"でんしゃ","去年":"きょねん","日":"にち","部屋":"へや","海":"うみ","町":"まち","大":"おお","小":"ちい","赤":"あか","大変":"たいへん","犬":"いぬ","前":"まえ","中":"なか","外":"そと","隣":"となり","開":"あ","弟":"おとうと","妹":"いもうと","父":"ちち","母":"はは","眠":"ねむ","話":"はな","手":"て","足":"あし","春":"はる","多":"おお","長":"なが","明":"あか","遅":"おそ","橋":"はし","工場":"こうじょう","待":"ま","出":"で","降":"お","取":"と","言":"い","油":"あぶら","服":"ふく","番号":"ばんごう","毎年":"まいとし","泣":"な","受":"う","先":"さき","京都":"きょうと","生":"う","年":"ねん","都":"と","同":"おな","汚":"きたな","動":"うご","場":"じょう","会議":"かいぎ","困":"こま","踏":"ふ","破":"やぶ","変":"へん","建":"た","海外":"かいがい","途中":"とちゅう","招":"まね","疑":"うたが","刺":"さ","騒":"さわ","発見":"はっけん","発明":"はつめい","褒":"ほ","輸出":"ゆしゅつ","輸入":"ゆにゅう","呼":"よ","蚊":"か","課長":"かちょう","工芸品":"こうげいひん","自動車":"じどうしゃ","小説":"しょうせつ","世紀":"せいき","石油":"せきゆ","泥棒":"どろぼう","招待":"しょうたい","学":"まな","部":"ぶ","日本語":"にほんご","日本":"にほん","名前":"なまえ","夜遅":"よるおそ","雨":"あめ","国":"くに","掃除":"そうじ","強":"つよ"},{
  "第": "だい",
  "課": "か",
  "質問": "しつもん",
@@ -581,416 +563,67 @@ const yomi = {
  "二十世紀": "にじっせいき",
  "二十一世紀": "にじゅういっせいき",
  "酔っ払い": "よっぱらい"
-};
-const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
-function annotateLesson(html){
- return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
-   const reading=word==='来'&&text[index+1]==='る'?'く':yomi[word];
-   return '<ruby lang="ja">'+word+'<rt>'+reading+'</rt></ruby>';
- })).join('');
-}
-function add(title,body){slides.push({title,body:annotateLesson(body)})}
-function setFuri(show){
- document.body.classList.toggle('noFuri',!show);
- $('furi').setAttribute('aria-pressed',String(show));
- $('furi').title=show?'Sembunyikan furigana':'Tampilkan furigana';
-}
-$('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
-setFuri(true);
-const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Buku terbuka dengan dua tokoh bertukar sudut pandang"><rect x="8" y="8" width="484" height="424" rx="60" fill="#c1e5d8"/><path fill="#15585b" d="M44 250Q147 222 250 263Q353 222 456 250V396Q355 365 250 408Q147 365 44 396Z"/><path fill="#fff9ec" d="M59 226Q161 204 250 248Q339 204 441 226V375Q340 350 250 390Q160 350 59 375Z"/><path stroke="#c9d7c8" stroke-width="6" d="M250 249V390M86 316l120 10M294 326l120-10M86 342l88 6M326 348l88-6"/><g fill="#ef7850"><circle cx="141" cy="152" r="44"/><path d="M76 266Q135 138 206 285Z"/></g><g fill="#257875"><circle cx="359" cy="152" r="44"/><path d="M294 285Q365 138 424 266Z"/></g><g class="breeze" stroke="#174b50" stroke-linecap="round" stroke-linejoin="round" stroke-width="10" fill="none"><path d="M178 78Q239 27 309 78l-29 3m29-3-8-27M289 160H207l18-18m-18 18 18 18"/></g></svg>`;
-add('Pembuka',`<div class="hero"><div><small>Daichi 2　 /　 N4　 /　 第36課</small><h1>Siapa yang dipuji?</h1><p lang="ja" class="jp">先生が私を褒めました。</p><p>Guru memuji saya. Bagaimana jika kita mulai dari orang yang dipuji?</p><nav><button class="accent" onclick="go(1)">Kotoba</button><button onclick="go(first)">Bunpou</button></nav></div>${scene}</div>`);
-for(let i=0;i<words.length;i+=4){
- const title='Kotoba '+(i+1)+'–'+Math.min(i+4,words.length);
- add(title,`<small>第36課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">${jp}</b><span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
-}
-function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
-function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
-// Catatan Bab 36 disimpan per kelas pada perangkat Sensei.
-async function notebook(group,pin,work){
- const enc=new TextEncoder(), hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(x)))).map(v=>v.toString(16).padStart(2,'0')).join('');
- const id='jnlc-36-'+await hash(group);
- const run=async()=>{
-   const raw=localStorage.getItem(id),saved=raw?JSON.parse(raw):null;
-   const salt=saved?new Uint8Array(saved.salt):crypto.getRandomValues(new Uint8Array(16));
-   const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
-   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-   let rows=[];
-   if(saved){
-     try{rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(saved.iv),additionalData:enc.encode(id)},key,new Uint8Array(saved.data))))}
-     catch{throw Error('Catatan lokal kelas ini dikunci dengan PIN berbeda. Gunakan PIN semula pada perangkat ini.')}
-   }
-   if(work){
-     work(rows);
-     const iv=crypto.getRandomValues(new Uint8Array(12));
-     const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},key,enc.encode(JSON.stringify(rows)));
-     if(localStorage.getItem(id)!==raw)throw Error('Catatan berubah di tab lain. Muat ulang.');
-     localStorage.setItem(id,JSON.stringify({salt:[...salt],iv:[...iv],data:[...new Uint8Array(data)]}));
-   }
-   return rows;
- };
- return navigator.locks?navigator.locks.request(id,run):run();
-}
-function saveLocal(rows,b,part){
- const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ').replace(/[?!.。 ]+$/g,'');
- if(!norm(b.q))throw Error('Isi pertanyaan terlebih dahulu.');
- const old=rows.find(r=>r.uid===b.uid);
- if(b.uid&&(!old||old.version!==b.version||old.id!==b.id||old.part!==part))throw Error('Riwayat sudah berubah. Buka kembali bagian ini.');
- if(rows.some(r=>r.uid!==b.uid&&r.id===b.id&&norm(r.q)===norm(b.q)))throw Error('Pertanyaan ini sudah tercatat. Poin tidak bertambah.');
- const rec={...b,part,uid:b.uid||crypto.randomUUID(),version:crypto.randomUUID(),time:old?.time||new Date().toISOString()};
- if(old)Object.assign(old,rec);else rows.push(rec);
-}
-const qa={pin:'',group:'',students:[],busy:false,dirty:false};
-function addQA(part,title){
- add('Tanya jawab · '+title,`<small>第36課　 /　 ${title}　 /　 Tanya jawab</small>
- <h2 lang="ja">質問はありますか。</h2>
- <p>Ada yang ingin bertanya? <span class="hint">Jika tidak, pilih Lanjut.</span></p>
- <div id="qa" data-part="${part}"></div>`);
-}
-function qaStart(){
- const el=$('qa'); if(!el)return;
- el.innerHTML=`<form id="loginQ"><label>PIN Rapor Sensei <input id="secret" type="password" autocomplete="off" required maxlength="80"></label> <button class="accent">Masuk</button></form>
- <p class="hint">Catatan dan poin tersimpan di browser ini dengan PIN yang sama. Belum terhubung ke rapor. Unduh rekap sebelum menghapus data browser atau mengganti PIN.</p><section id="desk" hidden>
- <div class="qline"><select id="groupQ" aria-label="Kelas aktif N4"></select><select id="historyQ" aria-label="Riwayat pertanyaan"></select><button id="exitQ">Keluar</button></div>
- <form id="entry" hidden>
- <div class="qline"><select required id="studentQ" aria-label="Nama siswa"></select><span>+1 per pertanyaan berbeda · maks. 100</span></div>
- <div class="hint">Untuk menambahkan furigana, ketik 日本語[にほんご] di kolom mana pun. Hasilnya tampil di bawah kolom.</div>
- <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea><span class="readingPreview" style="display:block" id="preview${i}"></span></label>`).join('')}</div>
- <div class="qline"><button class="accent" id="saveQ">Simpan pertanyaan</button><button type="button" id="newQ">Pertanyaan baru</button><button type="button" id="exportQ">Unduh rekap kelas</button></div>
- </form></section><div id="msgQ" role="status"></div>`;
- const part=+el.dataset.part, fields=[0,1,2,3].map(i=>$('f'+i));
- let items=[],selected=null;
- const msg=x=>$('msgQ').textContent=x;
- const setOptions=(id,title,list)=>$(id).replaceChildren(new Option(title,''),...list.map(([v,t])=>new Option(t,v)));
- const studentName=id=>qa.students.find(s=>s.group===qa.group&&s.id===id)?.name||'Siswa';
- function previewQ(){
-   fields.forEach((field,i)=>{
-     const wrap=$('preview'+i),text=field.value;
-     wrap.replaceChildren();
-     let last=0;
-     for(const m of text.matchAll(/([\p{Script=Han}々]+)\[([ぁ-ゖァ-ヺー]+)\]/gu)){
-       const ruby=document.createElement('ruby'),rt=document.createElement('rt');
-       ruby.lang='ja';rt.textContent=m[2];ruby.append(m[1],rt);
-       wrap.append(text.slice(last,m.index),ruby);last=m.index+m[0].length;
-     }
-     if(last)wrap.append(text.slice(last));
-   });
- }
- function reset(item=null){
-   selected=item;qa.dirty=false;
-   $('historyQ').value=item?.uid||'';
-   $('studentQ').value=item?.id||'';
-   $('studentQ').disabled=!!item;
-   fields.forEach((f,i)=>f.value=item?.[['q','a','example','note'][i]]||'');
-   previewQ();
-   $('saveQ').textContent=item?'Simpan perubahan':'Simpan pertanyaan';
- }
- function fillHistory(data){
-   items=data;
-   setOptions('historyQ','Riwayat bagian ini ('+items.length+')',items.map(x=>[x.uid,studentName(x.id)+' · '+x.q.slice(0,46)]));
- }
- async function request(action,body,done){
-   if(qa.busy)return;
-   qa.busy=true;el.inert=true;msg(action==='localSave'?'Menyimpan…':'Memuat data kelas…');
-   try{
-     if(action==='localSave'||action==='localRead'){
-     const rows=await notebook(qa.group,qa.pin,action==='localSave'?r=>saveLocal(r,body,part):null);
-     msg('');done({items:rows.filter(x=>x.part===part).reverse(),points:rows.filter(x=>x.id===body.id).length});return;
-   }
-   const res=await fetch('https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec',{method:'POST',body:JSON.stringify({pin:qa.pin,group:qa.group,part,action,...body}),signal:AbortSignal.timeout(60000)});
-     const data=await res.json();
-     if(!data.ok)throw Error(data.error||'Data belum tersedia.');
-     msg('');done(data);
-   }catch(e){msg(e.message+' Silakan coba lagi.')}
-   finally{qa.busy=false;el.inert=false}
- }
- function read(){
-   $('entry').hidden=true;fillHistory([]);reset();
-   if(!qa.group)return;
-   setOptions('studentQ','Pilih nama siswa',qa.students.filter(s=>s.group===qa.group).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>[s.id,s.name]));
-   request('localRead',{},d=>{fillHistory(d.items);$('entry').hidden=false});
- }
- function show(){
-   $('loginQ').hidden=true;$('desk').hidden=false;
-   setOptions('groupQ','Pilih kelas N4',[...new Map(qa.students.map(s=>[s.group,s.label]))]);
-   $('groupQ').value=qa.group;
-   if(!qa.students.length)msg('Tidak ada siswa N4 aktif untuk akun ini.');
-   if(qa.group)read();
- }
- $('loginQ').onsubmit=e=>{
-   e.preventDefault();const pin=$('secret').value.trim();$('secret').value='';
-   request('q30List',{pin},d=>{qa.pin=pin;qa.students=d.students;show()});
- };
- $('exitQ').onclick=()=>{if(leaveQA()){Object.assign(qa,{pin:'',students:[],group:'',dirty:false});qaStart()}};
- $('groupQ').onchange=e=>{if(!leaveQA()){e.target.value=qa.group;return}qa.group=e.target.value;read()};
- $('historyQ').onchange=e=>{if(!leaveQA()){e.target.value=selected?.uid||'';return}reset(items.find(x=>x.uid===e.target.value)||null);msg('')};
- $('newQ').onclick=()=>{if(leaveQA()){reset();msg('')}};
- $('exportQ').onclick=async()=>{
-   if(!confirm('Unduh catatan kelas termasuk nama dan pertanyaan dalam berkas pribadi tanpa enkripsi?'))return;
-   try{
-     const group=qa.group,rows=await notebook(group,qa.pin);
-     const data=rows.map(r=>({kelas:JSON.parse(group),nama:studentName(r.id),nis:r.id,waktu:r.time,bagian:['Kotoba','Bentuk pasif','1.1','1.2a','1.2b','1.3'][r.part],pertanyaan:r.q,jawaban:r.a,contoh:r.example,penjelasan:r.note,poin:1}));
-     const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));link.download='Rekap-Bab-36.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
-   }catch(e){msg(e.message)}
- };
- $('entry').oninput=()=>{qa.dirty=true;previewQ()};
- $('entry').onsubmit=e=>{
-   e.preventDefault();
-   const [q,a,example,note]=fields.map(f=>f.value.trim());
-   if(!q)return msg('Isi pertanyaan terlebih dahulu.');
-   const id=$('studentQ').value,editing=!!selected;
-   request('localSave',{id,q,a,example,note,uid:selected?.uid,version:selected?.version},d=>{
-     fillHistory(d.items);reset(d.items.find(x=>x.id===id&&x.q===q));
-     msg(studentName(id)+(editing?' · Perubahan tersimpan':' · Tersimpan (+1)')+' · Total lokal Bab 36: '+d.points+' poin');
-   });
- };
- if(qa.pin)show();
-}
-function leaveQA(){return !qa.busy&&(!qa.dirty||confirm('Tinggalkan catatan yang belum disimpan?'))}
-window.addEventListener('beforeunload',e=>{if(qa.dirty||qa.busy){e.preventDefault();e.returnValue=''}});
-addQA(0,'Kotoba');
-const first=slides.length;
-const extras=[
- [
-  "Pasif atau kemampuan?",
-  "先生に褒められました。",
-  "Saya dipuji guru. 先生に menandai pelaku.",
-  "私は魚が食べられます。",
-  "Saya bisa makan ikan. Pada kelompok II, bentuk potensial dan pasif sama. Periksa konteksnya."
- ],
- [
-  "Siapa yang menjadi topik?",
-  "母が弟をしかりました。",
-  "Ibu memarahi adik. Cerita berpusat pada tindakan ibu.",
-  "弟は母にしかられました。",
-  "Adik dimarahi ibu. Kejadiannya sama, tetapi kita mengikuti pengalaman adik."
- ],
- [
-  "Kejadian atau dampaknya?",
-  "隣の人が騒ぎました。",
-  "Orang di sebelah membuat keributan. Ini laporan kejadian.",
-  "隣の人に騒がれて、勉強できませんでした。",
-  "Saya tidak bisa belajar karena orang di sebelah ribut. に menunjukkan sumber gangguan."
- ],
- [
-  "Merasa terganggu atau terbantu?",
-  "弟に部屋を掃除されました。",
-  "Adik membersihkan kamar saya. Dalam konteks ini, saya merasa terganggu, misalnya karena barang berpindah.",
-  "弟に部屋を掃除してもらいました。",
-  "Saya mendapat bantuan adik membersihkan kamar. Gunakan ～てもらう untuk menonjolkan manfaat."
- ],
- [
-  "Kapan pelaku disebut?",
-  "この絵は学生によって描かれました。",
-  "Lukisan ini dibuat oleh mahasiswa. によって menonjolkan pembuat karya.",
-  "この絵はいつ描かれましたか。",
-  "Kapan lukisan ini dibuat? Pertanyaannya berfokus pada waktu, jadi pelaku boleh dihilangkan."
- ]
-];
-function practice(title,lines){
- add(title,`<small>第36課　/　Latihan lisan</small><h2>${title}</h2>Ucapkan kalimatnya, lalu buka penjelasannya.${lines.map(([q,r])=>'<details class="question"><summary class="jp" lang="ja">'+q+'</summary><div class="answer">'+r+'</div></details>').join('')}`);
-}
-const deep=[
- [
-  "Kelompok II dan III",
-  "Kelompok II mengganti る dengan られる. Untuk kelompok III, hafalkan する → される dan 来る → 来られる. Bacaan awal 来 berubah dari く menjadi こ.",
-  "褒める → 褒められる",
-  "Dipuji. Hilangkan る terakhir, lalu tambahkan られる.",
-  "発見する → 発見される",
-  "Ditemukan. Pada gabungan dengan する, cukup ubah bagian する.",
-  "",
-  "",
-  "ubah ke bentuk pasif biasa",
-  "言う:言われる 書く:書かれる 騒ぐ:騒がれる 話す:話される 読む:読まれる 作る:作られる",
-  "Manakah bentuk pasif biasa dari 呼ぶ?",
-  "呼べる/呼ばれる/呼ばせる",
-  "1",
-  "呼ぶ menjadi 呼ばれる. 呼べる berarti bisa memanggil, sedangkan 呼ばせる berarti menyuruh atau membiarkan seseorang memanggil.",
-  "この本はよく読められています。",
-  "この本はよく読まれています。",
-  "「起こす」の受身形は何ですか。",
-  "「起こされる」です。",
-  "Tanyakan bentuk pasif dari 輸出する.",
-  "輸出される。",
-  "Pilih satu kata kerja kelompok II dan ucapkan bentuk pasif biasa serta bentuk lampau sopannya.",
-  "見る → 見られる → 見られました。",
-  "読む termasuk kelompok I. Akhiran む berubah menjadi ま sebelum れる.",
-  "Di loket, petugas baru saja memanggil nomor Anda. Gunakan 呼ぶ dalam bentuk pasif lampau sopan.",
-  "番号を呼ばれました。",
-  "呼ぶ → 呼ばれる → 呼ばれました. Pelaku sudah jelas dari situasi."
- ],
- [
-  "Dari aktif ke pasif",
-  "Cari dulu siapa yang bertindak dan siapa yang menerima tindakan. Pertahankan waktu kejadian saat mengubah sudut pandang.",
-  "課長が私を呼びました。",
-  "Kepala bagian memanggil saya. 私を adalah orang yang dipanggil.",
-  "私は課長に呼ばれました。",
-  "Saya dipanggil kepala bagian. 課長 berpindah ke posisi pelaku dengan に.",
-  "",
-  "",
-  "ubah ke pasif lampau sopan",
-  "褒める:褒められました しかる:しかられました 呼ぶ:呼ばれました 起こす:起こされました 招待する:招待されました 疑う:疑われました",
-  "Guru memuji saya. 私は先生（　）褒められました。",
-  "を/で/に",
-  "2",
-  "先生 adalah orang yang melakukan tindakan memuji. Gunakan に untuk pelaku dalam kalimat ini.",
-  "私は母で起こされました。",
-  "私は母に起こされました。",
-  "だれに褒められましたか。",
-  "日本語の先生に褒められました。",
-  "Tanyakan siapa yang membangunkan pasangan tadi pagi.",
-  "今朝、父に起こされました。",
-  "Ucapkan satu kejadian di kelas dalam bentuk aktif lalu pasif.",
-  "先生が私を呼びました。私は先生に呼ばれました。",
-  "Ibu adalah pelaku yang membangunkan saya. Ubah partikel setelah 母 menjadi に.",
-  "Teman mengundang Anda ke pesta. Ceritakan dari sudut pandang Anda.",
-  "友達にパーティーに招待されました。",
-  "友達に menunjukkan pengundang. パーティーに menunjukkan acara yang dituju."
- ],
- [
-  "Tanpa objek dalam kalimat awal",
-  "Mulai dari kata kerja seperti 泣く atau 騒ぐ. Gunakan bentuk pasif lalu sambungkan akibat dengan bentuk て untuk menunjukkan letak gangguannya.",
-  "子どもが泣きました。",
-  "Anak menangis. Tidak ada objek bertanda を.",
-  "子どもに泣かれて、困りました。",
-  "Saya kewalahan karena anak itu menangis. Orang yang merasa terganggu menjadi sudut pandang cerita.",
-  "",
-  "",
-  "ubah ke bentuk pasif て untuk menyambung akibat",
-  "降る:降られて 泣く:泣かれて 騒ぐ:騒がれて 帰る:帰られて 来る:来られて 休む:休まれて",
-  "Nyatakan pengalaman kehujanan saat pulang. 帰りに（　）、服がぬれました。",
-  "雨に降られて/雨を降られて/雨に降って",
-  "0",
-  "Dalam 雨に降られて, hujan merupakan sumber dampak. Pakaian basah adalah akibatnya.",
-  "私は雨によって降られました。",
-  "私は雨に降られました。",
-  "どうして眠れなかったんですか。",
-  "隣の人に騒がれたんです。",
-  "Pasangan bertanya mengapa pekerjaan hari ini terasa berat. Rekan kerja tidak masuk.",
-  "同僚に休まれて、大変でした。",
-  "Hubungkan satu kejadian yang mengganggu dengan akibatnya.",
-  "夜、友達に来られて、勉強できませんでした。",
-  "Pasif tidak langsung memakai に untuk sumber gangguan. によって tidak cocok untuk kejadian ini.",
-  "Anda ingin tidur, tetapi bayi terus menangis. Jelaskan mengapa Anda mengantuk.",
-  "夜、赤ちゃんに泣かれて、眠れませんでした。",
-  "Pilih 泣かれて untuk menghubungkan tangisan bayi dan dampaknya pada pembicara."
- ],
- [
-  "Temukan pemilik dan bendanya",
-  "Pada kalimat aktif, benda bisa muncul sebagai 私のかばん. Saat pemilik menjadi topik, 私は sudah memberi tahu kita tas siapa yang diambil.",
-  "泥棒が私のかばんを取りました。",
-  "Pencuri mengambil tas saya. Objeknya adalah tas.",
-  "私は泥棒にかばんを取られました。",
-  "Tas saya diambil pencuri. Yang merasa dirugikan adalah saya.",
-  "",
-  "",
-  "ubah kata kerja ke pasif sambil mempertahankan objek",
-  "足を踏む:足を踏まれる 手を刺す:手を刺される 本を取る:本を取られる 絵を破る:絵を破られる 服を汚す:服を汚される パンを食べる:パンを食べられる",
-  "Kaki saya terinjak seseorang. 私は人に足（　）踏まれました。",
-  "が/を/に",
-  "1",
-  "足 merupakan anggota tubuh yang terkena tindakan. Pemilik sudah menjadi topik, jadi 足 tetap memakai を.",
-  "私は弟にケーキが食べられました。",
-  "私は弟にケーキを食べられました。",
-  "どうしたんですか。",
-  "蚊に手を刺されました。",
-  "Tanyakan apa yang terjadi pada gambar pasangan.",
-  "妹に絵を破られました。",
-  "Ceritakan kejadian yang merugikan pemilik suatu barang. Sebutkan pelaku dan barangnya.",
-  "私は友達に本を汚されました。",
-  "弟に sudah menandai pelaku. Karena 私は adalah pemilik yang menjadi topik, gunakan を untuk kue yang dimakan.",
-  "Seekor anjing menggigit tangan Anda. Ceritakan tanpa mengulang 私の.",
-  "私は犬に手をかまれました。",
-  "犬に menunjukkan pelaku. 手を menunjukkan bagian tubuh yang terkena tindakan."
- ],
- [
-  "Kejadian tunggal atau kegiatan rutin?",
-  "Gunakan bentuk lampau untuk kejadian yang telah selesai. Untuk proses yang berlangsung atau kegiatan berulang, perhatikan keterangan waktu dan bentuk ～れています.",
-  "この橋は去年作られました。",
-  "Jembatan ini dibuat tahun lalu. Kejadian selesai pada masa lampau.",
-  "この工場では自動車が作られています。",
-  "Mobil diproduksi di pabrik ini. Kalimat menggambarkan kegiatan produksi yang berlangsung.",
-  "",
-  "",
-  "ubah ke pasif sopan nonlampau",
-  "行う:行われます 開く:開かれます 輸入する:輸入されます 輸出する:輸出されます 発明する:発明されます 建てる:建てられます",
-  "Nyatakan tempat acara. お祭りは公園（　）行われます。",
-  "を/に/で",
-  "2",
-  "Pilih で untuk lokasi pelaksanaan kegiatan. 公園で berarti di taman.",
-  "この小説は去年書きられました。",
-  "この小説は去年書かれました。",
-  "この工芸品はどこで作られていますか。",
-  "この町で作られています。",
-  "Tanyakan kapan festival diadakan.",
-  "毎年、春に開かれます。",
-  "Jadilah pemandu wisata. Perkenalkan satu produk dan tempat pembuatannya.",
-  "このお菓子は京都で作られています。",
-  "書く menjadi 書かれる. Bentuk lampau sopannya adalah 書かれました.",
-  "Pengumuman sekolah menyebut konser akan diadakan di aula hari Minggu. Utamakan acaranya.",
-  "コンサートは日曜日にホールで開かれます。",
-  "日曜日に menunjukkan waktu dan ホールで menunjukkan tempat. Penyelenggara tidak perlu disebut."
- ]
-];
-function checkChoice(btn,ok){
- const row=btn.parentElement,status=row.nextElementSibling;
- for(const b of row.children)b.classList.remove('yes','retry');
- btn.classList.add(ok?'yes':'retry');
- status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
- if(!ok)status.textContent+='Periksa bentuk sebelum dan sesudah bagian kosong.';
- status.nextElementSibling.hidden=!ok;
-}
-lessons.forEach(([pattern,title,form,rule,jp,id,note,...tasks],i)=>{
- const label='Bunpou '+['Bentuk pasif','1.1','1.2a','1.2b','1.3'][i];
- add(pattern,`<small>${label}　 /　 第36課</small><h2>${title}</h2><p><mark lang="ja">${form}</mark></p>${rule}<div class="sample"><p class="jp" lang="ja">${jp}</p>${id}</div>${note}`);
- const [focus,rule2,j1,m1,j2,m2,contrast,why,target,cards,ask,options,key,reason,bad,good,q,a,swap,reply,task,model,fix]=deep[i];
- const page=(name,body)=>add(label+' · '+name,`<small>${label}　 /　 ${pattern}</small><h2>${name}</h2>${body}`);
- const ja=x=>'<span lang="ja" class="jp">'+x+'</span>';
- const reveal=(q,a)=>'<details class="question"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>';
- page(focus,rule2+reveal(ja(j1),m1)+reveal(ja(j2),m2));
- page('Dari situasi ke kalimat',deep[i][23]+reveal('Contoh jawaban',ja(deep[i][24])+'<p>'+deep[i][25]+'</p>'));
- const [heading,x,y,z,u]=extras[i];practice(heading,[[x,y],[z,u]]);
- addQA(i+1,label+" · "+pattern);
- const again=slides.length;
- page('Enam giliran cepat','Bergantian, '+target+'. Lalu buat satu kalimat lengkap.'+'<div class="drill">'+cards.split(' ').map(pair=>{const [x,y]=pair.split(':');return '<details lang="ja"><summary>'+x+'</summary><div class="answer">'+y+'</div></details>'}).join('')+'</div>');
- page('Pilih dan jelaskan','<p>'+ask+'</p><div class="choices">'+options.split('/').map((v,k)=>'<button lang="ja" onclick="checkChoice(this,'+(k===Number(key))+')">'+v+'</button>').join('')+'</div><p role="status"></p><div class="sample" hidden>'+reason+'</div>');
- page('Temukan kesalahannya','Perbaiki kalimat yang sengaja dibuat salah ini. Jelaskan perubahanmu.<div class="sample">✗ '+ja(bad)+'</div>'+reveal('Buka perbaikan',ja(good)+'<p>'+fix+'</p>'));
- tasks.forEach(([a,b,c,d],j)=>{
- const direction=j?'Indonesia → Jepang':'Jepang → Indonesia';
- add(label+' · '+direction,`<small>${label}　 /　 ${pattern}</small><h2>${direction}</h2>Terjemahkan, lalu ketuk kalimat untuk melihat contoh jawaban.${[[a,b],[c,d]].map(([q,r])=>`<details class="question"><summary class="${j?'':'jp'}" lang="${j?'id':'ja'}">${q}</summary><div class="answer ${j?'jp':''}" lang="${j?'ja':'id'}">${r}</div></details>`).join('')}`);
- });
- page('Percakapan berpasangan','A bertanya, B menjawab dengan pola hari ini.'+'<div class="sample">'+ja('A　'+q)+'</div>'+reveal('B menjawab dulu, lalu buka contoh',ja('B　'+a))+'Tukar peran. '+reveal(swap,ja(reply)));
- page('Coba tanpa petunjuk','<p>'+task+'</p><div class="sample">Pikirkan jawaban selama 20 detik. Ucapkan kalimat lengkap dan minta teman menjelaskan artinya.</div>'+reveal('Bandingkan dengan contoh',ja(model)+'<p>Jawaban boleh berbeda. Periksa bentuk kata dan kecocokannya dengan situasi.</p>')+'Masih ragu? <button onclick="go('+again+')">Ulangi enam kartu</button>');
-
-});
-practice('Tambahan · Menghitung abad',[['一世紀 ／ 二世紀','Abad pertama mencakup tahun 1–100. Abad kedua mencakup tahun 101–200.'],['2000年は何世紀ですか。','二十世紀。Tahun 2000 adalah tahun terakhir abad ke-20.'],['2001年は何世紀ですか。','二十一世紀。Tahun 2001 adalah awal abad ke-21.']]);
-practice('Kaiwa · Sesudah kelas',[['A　どうしてうれしそうなんですか。','Kenapa kelihatan senang?'],['B　先生に日本語を褒められたんです。','Bahasa Jepang saya dipuji guru.'],['A　よかったですね。','Wah, syukurlah.']]);
-practice('Kaiwa · Dalam perjalanan',[['A　どうしたんですか。','Ada apa?'],['B　途中で雨に降られました。','Saya kehujanan di jalan.'],['A　それは大変でしたね。','Wah, pasti repot sekali, ya.']]);
-add('Penutup',`<small>第36課　/　Tantangan akhir</small><h2>Satu festival, tiga cerita</h2><p>Beritakan lokasi festival, ceritakan kejadian yang mengganggumu, lalu sebutkan siapa yang memujimu. Gunakan tiga kalimat pasif.</p><details class="question"><summary>Bandingkan dengan contoh</summary><div class="answer" lang="ja">公園でお祭りが開かれました。途中で雨に降られました。でも、先生に褒められました。</div>Festival diadakan di taman. Saya kehujanan di jalan. Namun, saya dipuji guru.</details><nav><button onclick="go(0)">Ulangi</button><a href="belajar_bab36.html">Video &amp; kuis →</a></nav>`);
-let pos=0;
-slides.forEach(({title},i)=>$('toc').add(new Option((i+1)+' · '+title,i)));
-function go(n){
- if(!leaveQA()){$('toc').value=pos;return}
- qa.dirty=false;
- pos=Number.isInteger(n)?Math.max(0,Math.min(n,slides.length-1)):0;
- $('stage').innerHTML='<article>'+slides[pos].body+'</article>';
- $('stage').scrollTop=0;qaStart();
- $('toc').value=pos;$('num').textContent=(pos+1)+' / '+slides.length;
- $('back').disabled=!pos;$('forward').textContent=pos===slides.length-1?'Awal ↺':'Lanjut →';
- $('bar').style.width=(pos+1)*100/slides.length+'%';
- history.replaceState(null,'','#'+(pos+1));
-}
-$('toc').onchange=e=>{go(+e.target.value);e.target.blur()};
-$('back').onclick=()=>go(pos-1);
-$('forward').onclick=()=>go((pos+1)%slides.length);
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Layar penuh tidak tersedia. Coba F11 pada komputer.')}};
-document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Keluar':'Layar penuh';
-document.onkeydown=e=>{
- if(e.isComposing||e.target.closest('input,textarea,select')||qa.busy||e.altKey||e.ctrlKey||e.metaKey)return;
- const key=e.key;
- if(key==='f'||key==='F')return $('full').click();
- if(key===' '&&e.target.closest('summary,button,a'))return;
- const dest={ArrowRight:pos+1,PageDown:pos+1,' ':pos+1,ArrowLeft:pos-1,PageUp:pos-1,Home:0,End:slides.length-1};
- if(Object.hasOwn(dest,key)){e.preventDefault();go(dest[key])}
-};
-go(Number(location.hash.slice(1))-1);
-</script></html>
+},{})};
+</script>
+<script src="bahan-ajar-gambar.js"></script>
+<script src="bahan-ajar-benda.js"></script>
+<script>
+// gambar kotoba bab ini (sumber: sumber/kotoba-*.js)
+g('berat',P.ms,org(200,166,.86,{...TOKOH.budi,m:'datar'})+gabung(5,i=>kotak(290+(i%2)*6,214-i*34,90,30,[P.o,P.p,P.h,P.p,P.lt][i],4))+gabung(4,i=>kotak(24-(i%2)*6,214-i*34,90,30,[P.p,P.m,P.p,P.o][i],4))+an('kelip',alur('M252 84Q266 106 252 116Q238 106 252 84Z',P.lt)+alur('M146 84Q160 106 146 116Q132 106 146 84Z',P.lt)));
+zaman('heian','794～1185',P.ms,B.kipasE);
+g('ikiru',P.l,tanah(P.h,236)+di(330,64,.7,matahari(30))+an('ayun',garis('M130 240V170',P.ht,9)+daun(130,200,30,P.h)+daun(130,190,150,P.h)+di(130,140,1.1,bunga(P.m)))+an('denyut',di(262,150,1.1,hati())+garis('M214 150h26l10-22l16 44l12-22h32',P.p,6)));
+g('utagau',P.cs,org(200,190,1.15,{...TOKOH.yamada,m:'datar'})+an('goyang',di(90,90,.8,tanya(60,P.m)))+an('goyang',di(316,90,.8,tanya(60,P.lt)),.5)+garis('M154 138L186 146M246 138L214 146',P.t,6));
+g('okosuH',P.k,kotak(0,236,400,64,P.cs)+di(150,212,1.35,orangTidur(P.lt))+an('ayun',org(312,180,.95,{...TOKOH.rina,l:'tunjuk',m:'kaget'}))+an('kelip',balon(160,26,130,56,huruf(225,63,28,P.m,'起きて！'),'kanan')));
+g('okonau',P.ms,panggung('')+kotak(100,50,200,46,P.p,6)+huruf(200,84,28,P.m,'イベント')+gabung(3,i=>an('lompat',org(120+i*80,200,.56,{...[TOKOH.ari,TOKOH.sari,TOKOH.budi][i],m:'tutup',l:'angkat'}),i*.2)));
+g('kobosu',P.os,kotak(0,210,400,90,P.p)+an('goyang',`<g transform="translate(150 176) rotate(70)">${di(0,0,.8,gelas(P.o))}</g>`)+alur('M196 190Q260 180 280 214Q350 210 340 240T230 250T196 214Z',P.o)+an('uap',lingkar(250,160,7,P.o)+lingkar(276,176,5,P.o)));
+g('korosu',P.cs,cakram(P.p)+di(200,170,.9,B.kecoa||lingkar(0,0,1,P.t))+di(200,176,1.1,elips(0,0,30,20,P.c)+lingkar(-34,0,13,P.c)+garis('M-14-16L-30-44M8-18L0-48M-14 16L-30 44M8 18L0 48',P.c,5)+garis('M-42-5l-6 10M-48-5l8 10',P.p,3))+an('angguk',`<g transform="translate(270 84) rotate(40)">${kotak(-34,-28,68,56,P.m,8)}${kotak(-6,-110,12,84,P.c,4)}</g>`));
+g('sasuK',P.ms,alur('M0 250Q110 190 220 206T400 190V300H0Z',KULIT[1])+lingkar(206,212,16,P.m)+an('denyut',lingkar(206,212,26,tr,`stroke="${P.m}" stroke-width="4"`))+an('goyang',di(216,130,1.3,elips(0,0,13,34,P.c)+lingkar(-4,38,11,P.t)+garis('M-6 48L-8 66',P.t,4)+elips(30,-14,30,12,'rgba(255,255,255,.85)')+elips(-30,-16,30,12,'rgba(255,255,255,.85)')+garis('M-10 10L-34 34M10 10L36 34M-10 20L-26 54',P.t,4))));
+g('sawagu',P.k,gabung(4,i=>an('lompat',org(60+i*94,190-(i%2)*20,.76,{...[TOKOH.ari,TOKOH.mika,TOKOH.budi,TOKOH.rina][i],l:'angkat',m:i%2?'tutup':'kaget'}),i*.15))+gabung(5,i=>an('uap',not(50+i*76,50+(i%2)*20,.7,[P.m,P.lt,P.ht][i%3]),i*.2)));
+g('shikaru',P.ms,org(112,172,1,{...TOKOH.yamada,l:'tunjuk',m:'kaget'})+org(310,208,.8,{r:'pendek',k:1,b:P.lt,m:'datar'})+an('denyut',di(54,56,.7,garis('M-30-8H-8V-30M30-8H8V-30M-30 10H-8V32M30 10H8V32',P.m,8)))+an('kelip',balon(170,24,150,60,huruf(245,64,28,P.m,'だめ！'),'kiri')));
+g('shitashimu',P.h,tanah(P.ht,240)+org(140,186,1,{...TOKOH.mika,m:'tutup'})+org(264,186,1,{...TOKOH.sari,m:'tutup'})+an('denyut',di(202,80,.7,hati())));
+g('susumeru',P.os,org(104,182,1,{...TOKOH.rina,l:'tunjuk',m:'tutup'})+an('angguk',di(284,170,.9,B.bukuTutup))+an('denyut',pap(290,62,140,46,'おすすめ',P.m,26)));
+g('toruT',P.cs,org(300,184,.95,{...TOKOH.mika,m:'kaget',l:'angkat'})+an('laju',di(96,190,1,pelari(P.t))+di(150,210,.46,B.tas))+garis('M170 120H210M176 150H220',P.c,7));
+g('hakken',P.h,tanah('#c98b4a',170)+org(104,170,.9,{...TOKOH.ari,x:'gunung',m:'kaget',l:'tunjuk'})+an('denyut',di(286,214,.66,B.dino))+an('kelip',garis('M240 150l-14-18M286 140V116M332 150l14-18',P.k,8)));
+g('hatsumei',P.l,org(104,182,1,{...TOKOH.yamada,j:'lab',m:'tutup'})+di(290,200,.85,B.robot)+an('denyut',di(290,74,.7,bohlam())));
+g('hirakuA',P.ms,an('kibar',gabung(7,i=>alur(`M${10+i*58} ${20+(i%2)*10}h34l-17 34Z`,[P.m,P.h,P.k,P.lt][i%4])))+kotak(70,90,260,170,P.p,6,`stroke="${P.c}" stroke-width="6"`)+an('ayun',alur('M70 90L150 116V276L70 260Z',P.lt)+alur('M330 90L250 116V276L330 260Z',P.lt))+huruf(200,190,26,P.m,'祭り'));
+g('furuK',P.cs,org(104,184,1,{...TOKOH.mika,l:'tolak',m:'datar'})+org(300,190,1,{...TOKOH.ari,m:'datar'})+an('denyut',di(204,96,.9,hati())+alur('M206 60L192 84L212 96L196 122L204 146L218 116L204 98L220 80Z',P.cs)));
+g('puropoozu',P.ms,org(290,164,.95,{...TOKOH.sari,m:'tutup'})+org(120,206,.95,{...TOKOH.budi,l:'pegang',m:'tutup'})+an('denyut',di(204,186,.8,alur('M-30 0H30V26H-30Z',P.m)+cincin(0,-22,18,18)+alur('M-10-44L0-58L10-44L0-34Z',P.l)))+an('uap',di(200,70,.5,hati())));
+g('homeru',P.k,org(106,172,1,{...TOKOH.yamada,m:'tutup',l:'tunjuk'})+org(304,198,.85,{...TOKOH.mika,m:'tutup'})+an('lompat',di(304,76,.9,bunga(P.m,26||0)))+an('kelip',balon(146,18,110,54,huruf(201,54,24,P.m,'えらい！'),'kiri')));
+g('yushutsu',P.lt,alur('M0 230Q60 216 100 230T200 230T300 230T400 230V300H0Z','#2f7fa8')+an('ayun',di(150,190,.9,B.kapal)+gabung(3,i=>kotak(100+i*36,126,32,26,[P.m,P.o,P.h][i],2)))+panah('M260 130H360M336 106L362 130L336 154',P.m,13)+huruf(310,86,30,P.p,'外国へ'));
+g('yunyuu',P.lt,alur('M0 230Q60 216 100 230T200 230T300 230T400 230V300H0Z','#2f7fa8')+an('ayun',di(260,190,.9,B.kapal)+gabung(3,i=>kotak(210+i*36,126,32,26,[P.m,P.o,P.h][i],2)))+panah('M150 130H44M68 106L42 130L68 154',P.k,13)+huruf(92,86,30,P.p,'国内へ'));
+g('yobu',P.hs,org(110,184,1,{...TOKOH.sari,l:'lambai',m:'kaget'})+org(320,196,.72,{...TOKOH.ari})+an('kelip',balon(146,30,160,58,huruf(226,70,28,P.m,'アリさん！'),'kiri')));
+g('orinpikku',P.l,cakram(P.p)+alur('M128 130H176L162 250H142Z',P.o)+kotak(120,118,64,16,P.c,5)+an('kelip',api(152,118,3))+an('ayun',gabung(3,i=>di(232+i*36,[130,160,176][i],.8,alur('M-16-60H16L6-20H-6Z',[P.m,P.lt,P.ht][i])+lingkar(0,0,24,[P.k,P.cs,'#c98b4a'][i])+tulis(0,10,26,P.t,i+1))))+huruf(240,246,24,P.m,'世界大会'));
+g('ka',P.hs,cakram(P.p)+an('goyang',di(200,140,1.8,elips(0,0,13,34,P.c)+garis('M-10-12H10M-12 0H12M-10 12H10',P.cs,4)+lingkar(0,40,12,P.t)+garis('M0 50V72',P.t,4)+elips(34,-14,32,12,P.l)+elips(-34,-14,32,12,P.l)+garis('M-10 10L-38 30L-34 54M10 10L38 30L34 54M-10 20L-24 50M10 20L24 50',P.t,3.5))));
+g('kachou',P.os,org(150,184,1.1,{...TOKOH.budi,m:'tutup'})+pap(300,90,120,46,'課長',P.m,30)+gabung(3,i=>di(256+i*46,196,.62,kepalaO([P.cs,P.cs,P.cs][i],{k:i})))+garis('M300 114V146M256 168V146H348V168',P.c,5));
+g('katei',P.ms,di(200,150,1.3,alur('M-110-10L0-96L110-10Z',P.m)+kotak(-90,-10,180,110,P.p))+org(150,214,.52,{...TOKOH.budi,m:'tutup'})+org(206,216,.5,{...TOKOH.sari,m:'tutup'})+an('lompat',org(252,226,.4,{r:'ekor',k:1,b:P.k,m:'tutup'}))+an('denyut',di(200,110,.34,hati())));
+g('kyoumibukai',P.k,org(120,186,1.05,{...TOKOH.mika,m:'kaget'})+an('denyut',di(290,166,1,B.bukuBuka||buku(P.m)))+berkilau([240,70],[340,64],[360,200]));
+g('gyogyou',P.lt,alur('M0 200Q60 186 100 200T200 200T300 200T400 200V300H0Z','#2f7fa8')+an('ayun',di(180,160,.9,B.kapal))+garis('M250 130L330 90L356 206',P.p,4)+an('ombak',di(140,256,.34,B.ikan)+di(250,262,.34,B.ikan)+di(340,250,.3,B.ikan)));
+g('kessekiN',P.cs,gabung(3,i=>kotak(36+i*120,210,92,16,P.c,3)+kotak(46+i*120,226,10,60,P.c)+kotak(108+i*120,226,10,60,P.c))+org(82,170,.7,{...TOKOH.mika})+org(322,170,.7,{...TOKOH.ari})+an('kelip',lingkar(202,150,50,tr,`stroke="${P.m}" stroke-width="6" stroke-dasharray="12 9"`)+tulis(202,166,44,P.m,'?')));
+g('kougyou',P.l,tanah(P.cs,246)+kotak(50,150,300,104,P.c)+alur('M50 150V110L110 150V110L170 150V110L230 150Z',P.c)+kotak(260,70,30,90,P.m)+kotak(306,90,26,70,P.m)+gabung(4,i=>kotak(70+i*68,184,40,26,P.k,2))+an('uap',lingkar(275,44,18,P.p)+lingkar(319,62,14,P.p)));
+g('kougeihin',P.hs,cakram(P.p)+di(150,170,.8,B.kipas)+di(252,170,.8,B.daruma)+berkilau([200,80],[310,100]));
+g('saigo',P.l,gabung(4,i=>org(330-i*80,180,.62,{...[TOKOH.ari,TOKOH.rina,TOKOH.budi,TOKOH.mika][i]}))+an('denyut',lingkar(90,170,64,tr,`stroke="${P.m}" stroke-width="8"`))+panah('M90 50V92M74 76L90 94L106 76',P.m,9)+garis('M380 120V250',P.c,8));
+g('saisho',P.l,gabung(4,i=>org(310-i*80,180,.62,{...[TOKOH.mika,TOKOH.rina,TOKOH.budi,TOKOH.ari][i]}))+an('denyut',lingkar(310,170,64,tr,`stroke="${P.m}" stroke-width="8"`))+panah('M310 50V92M294 76L310 94L326 76',P.m,9)+garis('M384 120V250',P.c,8));
+k1('samurai',P.os,P.p,B.samuraiH,1.15);
+g('sangyou',P.k,di(96,120,.9,lingkar(0,0,64,P.p)+gerigi(50,P.c).replace('','')+'' )+di(204,190,.9,lingkar(0,0,64,P.p)+di(0,0,.56,B.padi))+di(312,120,.9,lingkar(0,0,64,P.p)+di(0,4,.5,B.ikan))+putarDi(96,120,.7,gerigi(50,P.c)));
+g('jidousha',P.l,tanah(P.cs,232)+an('ayun',di(200,176,1.3,B.mobil))+gabung(3,i=>an('uap',lingkar(48-i*14,196-i*12,9,P.p),i*.2)));
+g('shoukyouto',P.os,tanah(P.h,236)+di(110,166,.7,B.pagoda)+di(226,196,.62,rumahJ(P.p,P.c,''))+di(330,200,.56,B.torii)+an('denyut',pap(260,56,160,46,'小京都',P.m,30)));
+g('shousetsu',P.ms,cakram(P.p)+di(200,150,1.05,kotak(-64,-84,128,168,P.ht,6)+kotak(-50,-84,8,168,P.h)+huruf(8,-36,34,P.p,'小説')+di(10,30,.5,hati())+kotak(-60,76,120,10,P.p)));
+g('seikiN',P.k,lingkar(200,140,100,P.p)+an('denyut',tulis(200,150,76,P.m,'21'))+huruf(200,200,30,P.t,'世紀')+garis('M40 262H360',P.c,6)+gabung(4,i=>lingkar(70+i*87,262,i==2?13:8,i==2?P.m:P.c)));
+g('sekiyu',P.os,cakram(P.p)+di(170,160,1,kotak(-56,-70,112,144,P.t,8)+garis('M-56-26H56M-56 28H56',P.c,8)+alur('M0-16C20 10 22 24 0 28S-20 10 0-16Z',P.o))+an('ombak',di(286,196,.9,alur('M0-50C40 0 40 40 0 44S-40 0 0-50Z',P.t))));
+g('dainamaito',P.ms,cakram(P.p)+di(200,176,1,gabung(3,i=>kotak(-54+i*37,-54,34,116,P.m,6))+kotak(-58,-8,116,20,P.mt,3)+garis('M0-54Q4-92 36-90T64-112',P.c,5))+an('kelip',di(266,62,.5,pentagram(0,0,1,P.o)+pentagram(0,0,.5,P.k))));
+g('chikoku',P.l,an('ayun',di(130,190,1.05,pelari(P.lt)))+di(306,96,.9,jam(9,10))+an('uap',garis('M176 96l12-14M190 116l18-6',P.lt,6))+pap(306,204,120,42,'9:00〜',P.m,26));
+g('dorobou','#2f3a5c',di(330,60,.7,bulan(28))+org(180,190,1.1,{...TOKOH.ari,b:P.t,j:'kaos',m:'datar'})+kotak(138,166,88,26,P.t,10)+lingkar(162,179,8,P.p)+lingkar(200,179,8,P.p)+lingkar(163,179,4,P.t)+lingkar(201,179,4,P.t)+an('ayun',di(300,210,.95,alur('M-50 60Q-64-10-14-30L-22-50H22L14-30Q64-10 50 60Z',P.h)+tulis(0,34,50,P.p,'¥'))));
+g('nougyou',P.l,tanah(P.h,160)+gabung(4,i=>garis(`M${-20+i*120} 300Q${60+i*80} 220 ${140+i*40} 170`,'#c98b4a',12))+org(120,200,.95,{...TOKOH.yamada,x:'caping',m:'tutup'})+an('ayun',di(300,220,.66,B.padi))+di(340,60,.6,matahari(26)));
+g('yopparai','#2f3a5c',an('goyang',org(190,190,1.15,{...TOKOH.budi,m:'tutup'})+elips(156,184,16,10,'rgba(192,29,46,.6)')+elips(224,184,16,10,'rgba(192,29,46,.6)'))+di(318,196,.66,B.bir)+`<g class="putar" style="transform-origin:190px 60px;animation-duration:5s">${gabung(4,i=>{const a=i*Math.PI/2;return di(190+Math.cos(a)*60,60+Math.sin(a)*20,.24,pentagram(0,0,1,P.k))})}</g>`);
+k1('rajiumu',P.h,P.p,kotak(-66,-76,132,152,P.k,8,`stroke="${P.c}" stroke-width="5"`)+tulis(-40,-44,26,P.t,'88')+tulis(0,26,78,P.m,'Ra')+huruf(0,60,20,P.t,'ラジウム')+an('kelip',garis('M-92-40l-16-10M92-40l16-10M-92 40l-16 10M92 40l16 10',P.h,7)));
+g('iyaN',P.cs,org(200,188,1.2,{...TOKOH.mika,m:'datar',l:'tolak'})+an('kelip',tulis(84,90,40,P.m,'NO!'))+garis('M160 138L190 146M240 138L210 146',P.t,6));
+g('utsukushii',P.ms,di(200,150,1,lingkar(0,0,116,P.l))+di(200,176,.95,fuji(0,0))+an('uap',gabung(8,i=>lingkar(60+i*40,60+(i%3)*30,7,'#e88ba0')))+gabung(2,i=>di(70+i*260,236,.9,bunga('#e88ba0')))+berkilau([330,70]));
+g('gyouretsu',P.os,di(330,140,.78,gd(P.p,P.m,'',pap(0,-10,90,40,'ラーメン',P.m,20)+kotak(-26,26,52,64,P.c),150))+gabung(6,i=>an('angguk',org(246-i*42,206,.5,{...[TOKOH.ari,TOKOH.sari,TOKOH.budi,TOKOH.mika,TOKOH.yamada,TOKOH.rina][i]}),i*.15)));
+g('sakan',P.k,garis('M40 250H370M40 250V50',P.c,7)+gabung(4,i=>kotak(66+i*74,214-i*42,48,36+i*42,[P.lt,P.h,P.o,P.m][i],4))+an('angguk',panah('M60 170Q190 160 330 50M296 50L332 48L328 84',P.mt,10)));
+g('dentouteki',P.ms,org(130,180,1,{...TOKOH.rina,r:'sanggul',j:'kimono',b:P.m,m:'tutup'})+an('ayun',di(292,110,.66,B.lentera))+di(290,222,.6,B.kipas));
+g('tokuni',P.l,gabung(5,i=>di(60+i*70,190,i==2?1:.55,pentagram(0,0,1,i==2?P.o:P.cs)))+an('denyut',lingkar(200,190,78,tr,`stroke="${P.m}" stroke-width="7"`))+panah('M200 46V92M184 76L200 94L216 76',P.m,9));
+g('niyotte',P.hs,di(96,160,.95,B.bukuTutup)+panah('M240 150H176M194 132L174 150L194 168',P.m,10)+org(310,184,.95,{...TOKOH.yamada,l:'pegang'})+di(310,262,.5,B.bolpen)+pap(208,70,140,46,'〜によって',P.o,25))
+</script>
+<script src="bahan-ajar.js"></script>
+</body>
+</html>

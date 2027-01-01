@@ -1,312 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bahan Ajar • Daichi 1 Bab 5 | JNLC</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8f6ed;color:#133c40;font:clamp(17px,2.6vmin,36px)/1.45 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-header,footer,nav{display:flex;align-items:center;gap:.6em}
-header,footer{padding:1.6vmin 4vw;justify-content:space-between;font-size:clamp(14px,2vmin,26px)}
-header{border-bottom:1px solid #cedad4}footer{background:#133c40;color:white;position:relative}
-button,select,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;border:1px solid #829d97;border-radius:12px;background:transparent;padding:.58em .9em}
-header a{border:none;padding:0}select{max-width:42vw}button:hover,a:hover,select:hover{background:#bdebd9;color:#133c40}
-button:disabled{opacity:.4;cursor:default}
-#forward,.accent{background:#ffca66;color:#133c40;border-color:transparent}
-#bar{height:5px;background:#f27952;position:absolute;top:0;left:0;transition:width .35s}
-main{overflow:auto;display:flex;padding:3vmin 6vw}
-article{margin:auto;width:min(100%,155vmin);animation:enter .38s ease-out}
-h1,h2,p{margin:0 0 .45em}h1{font-size:clamp(36px,7vmin,105px);letter-spacing:-.04em;line-height:1.1}h2{font-size:1.8em;line-height:1.25}
-small{font-weight:750;color:#ac432a;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:.75em}
-.hero,.pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw}
-svg{width:100%;display:block}
-.curtain{transform-origin:top left;animation:sway 4s ease-in-out infinite}.breeze{animation:wind 3s ease-in-out infinite}@keyframes sway{50%{transform:skewX(4deg)}}@keyframes wind{0%,100%{opacity:0}50%{opacity:1;transform:translateX(26px)}}
-.drill{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vmin;margin:2vmin 0}
-.drill details{background:white;border-radius:15px;padding:1.6vmin 2vmin;line-height:1.85;font-size:1.27em;cursor:pointer;min-height:16vmin}
-@media(max-width:740px){.drill{grid-template-columns:repeat(2,1fr)}.drill details{font-size:1.02em}}
-@keyframes shimmer{50%{opacity:.23}}
-@keyframes enter{from{opacity:0;transform:translateY(15px)}}
-.words{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;margin:2vmin 0}
-.word,.question,.sample{background:white;border:1px solid #cbdcd4;padding:2.5vmin 3vmin;border-radius:20px;text-align:left;animation:enter .38s backwards}
-.word{display:grid;align-content:center;min-height:19vmin;font-weight:500}
-.word b,.jp{font-size:1.48em;line-height:1.5;overflow-wrap:anywhere}
-.word i{font-style:normal;color:#426662;font-size:.9em}
-.answer{color:#00665d;font-weight:650;display:block;animation:enter .25s}
-.hint{color:#56716e;font-size:.82em}
-.sample{background:#123f42;color:white;padding:4vmin;margin:2.6vmin 0}
-.sample p{color:#ffdc92;margin:0 0 .35em}
-.question{margin:1.8vmin 0;cursor:pointer}
-summary{font-weight:600}summary::marker{color:#cb5434}
-.question .answer{padding-top:.4em;border-top:1px solid #d6e2dc;margin-top:.45em}
-mark{background:#c7ecdc;color:#124948;padding:0 .2em;border-radius:6px}
-@media(max-width:740px){.hero,.pair,.words{grid-template-columns:1fr}svg{max-height:30vh}.word{min-height:0;padding:12px}.word b,.jp{font-size:1.2em}header,footer{padding:12px 3vw}button,select{padding:.6em}.hide{display:none}main{padding:18px 5vw}h2{font-size:1.4em}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#qa{font-size:clamp(15px,2.2vmin,25px);background:#e4efe9;padding:2vmin;border-radius:18px}
-#qa input,#qa select,#qa textarea{font:inherit;background:white;border:1px solid #7da7a0;padding:.5em;border-radius:10px;color:#143f42;max-width:100%}
-#qa select{min-width:0;flex:1}#qa textarea{display:block;resize:vertical;width:100%;margin-top:.2em}
-.qfields{display:grid;grid-template-columns:1fr 1fr;gap:1vmin 2vmin;margin-bottom:1vmin}
-.qline{display:flex;gap:.55em;align-items:center;margin-bottom:1vmin;flex-wrap:wrap}
-#msgQ{font-weight:650;overflow-wrap:anywhere}#qa label{font-weight:600}
-@media(max-width:740px){.qfields{grid-template-columns:1fr}.qline select{flex-basis:100%!important}#qa input{margin-bottom:8px}}
-ruby{ruby-position:over;letter-spacing:normal}
-rt{font-size:.56em;font-weight:550;letter-spacing:0;line-height:1.1;color:#007065}
-.sample rt{color:#aff1e4}
-small rt{color:inherit;font-size:.72em}
-.noFuri rt{display:none}
-.noFuri ruby{display:inline}
-body:not(.noFuri) :is(.jp,.word b,h2,small,.word i):has(ruby){line-height:1.8}
-body:not(.noFuri) .sample .jp{line-height:1.7}
-body:not(.noFuri) .word b{font-size:1.62em}
-#furi[aria-pressed="true"]{background:#bdebd9;color:#133c40}
-#furi[aria-pressed="true"]:before{content:"✓ "}
-.readingPreview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:1.35em}
-.readingPreview:not(:empty){background:#fff;padding:.4em;border-radius:8px;margin-top:.35em}
-@media(max-width:740px){body:not(.noFuri) .word b{font-size:1.23em}footer{gap:.25em;padding:10px 2vw;font-size:clamp(12px,3.5vw,15px)}footer button{padding:.6em .42em}}
-@media(max-width:355px){#furi[aria-pressed="true"]:before{content:""}}
-.choices{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}.choices .yes{background:#bdebd9}.choices .retry{background:#ffdfc9}.drill details{overflow-wrap:anywhere}.drill .answer{font-size:.9em}article{min-width:0;overflow-wrap:anywhere} .drill{grid-template-columns:repeat(2,minmax(0,1fr))}.drill details{font-size:1em;overflow-wrap:anywhere}.drill .jp{font-size:1.1em}ruby{white-space:normal}@media(max-width:650px){.drill{grid-template-columns:1fr}.word ruby{font-size:.88em}} </style>
+<meta name="claude:search" content="Bahan ajar bahasa Jepang Bab 5 untuk kelas JNLC. Slide bergambar dan beranimasi: kartu kotoba, pola bunpou, latihan, percakapan, dan tanya jawab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bahan-ajar.css">
+</head>
+<body>
 <header><a href="index.html#menu">← JNLC<span class="hide">　/　Bahan Ajar</span></a><nav><select id="toc" aria-label="Daftar slide"></select><button id="full" title="Layar penuh (F)">⛶ <span class="hide">Layar penuh</span></button></nav></header>
 <main id="stage" aria-live="polite"></main>
-<footer><div id="bar"></div><button id="back">← Kembali</button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="forward">Lanjut →</button></footer>
+<canvas id="kanvas" hidden></canvas><div id="pesan" role="status" hidden></div>
+<footer><div id="bar"></div><button id="back">← <span class="hide">Kembali</span></button><span id="num"></span><button id="furi" aria-pressed="true">Furigana</button><button id="pena" aria-pressed="false">Pena</button><button id="hapus" hidden>Hapus</button><button id="forward">Lanjut →</button></footer>
 <script>
-const words=[["働く", "はたらく", "Bekerja"], ["泳ぐ", "およぐ", "Berenang"], ["終わる", "おわる", "Selesai"], ["始まる", "はじまる", "Mulai"], ["入る", "はいる", "Masuk"], ["休む", "やすむ", "Istirahat, libur"], ["作る", "つくる", "Membuat"], ["起きる", "おきる", "Bangun tidur"], ["寝る", "ねる", "Tidur"], ["勉強する", "べんきょうする", "Belajar"], ["研究する", "けんきゅうする", "Meneliti"], ["練習する", "れんしゅうする", "Berlatih"], ["インターネット", "", "Internet"], ["メール", "", "Surat elektronik (E-mail)"], ["コンサート", "", "Konser"], ["説明", "せつめい", "Penjelasan"], ["～会", "～かい", "Rapat/pesta～, perkumpulan～"], ["説明会", "せつめいかい", "Rapat penjelasan"], ["パーティー", "", "Pesta"], ["文法", "ぶんぽう", "Tata bahasa"], ["会話", "かいわ", "Percakapan"], ["漢字", "かんじ", "Kanji"], ["定食", "ていしょく", "Menu set"], ["アルバイト", "", "Pekerjaan paruh waktu"], ["（お）風呂", "（お）ふろ", "Tempat mandi"], ["お相撲さん", "おすもうさん", "Pesumo"], ["皆さん", "みなさん", "Semuanya (semua orang)"], ["朝", "あさ", "Pagi"], ["今朝", "けさ", "Tadi pagi"], ["昼", "ひる", "Siang"], ["晩", "ばん", "Malam"], ["夜", "よる", "Malam"], ["今", "いま", "Sekarang, saat ini"], ["午前", "ごぜん", "Pagi (a.m.)"], ["午後", "ごご", "Siang/sore (p.m.)"], ["月曜日", "げつようび", "Senin"], ["火曜日", "かようび", "Selasa"], ["水曜日", "すいようび", "Rabu"], ["木曜日", "もくようび", "Kamis"], ["金曜日", "きんようび", "Jumat"], ["土曜日", "どようび", "Sabtu"], ["日曜日", "にちようび", "Minggu"], ["一昨日", "おととい", "Kemarin lusa"], ["昨日", "きのう", "Kemarin"], ["～分", "～ふん・ぷん", "menit"], ["～時", "～じ", "Jam/pukul ー"], ["～時半", "～じはん", "Jam/pukul ー lebih 30 menit"], ["何分", "なんぷん", "Berapa menit"], ["何時", "なんじ", "Jam/pukul berapa"], ["何曜日", "なんようび", "Hari apa"], ["～歳", "～さい", "ー tahun (usia)"], ["何歳", "なんさい", "Umur berapa"], ["～から", "", "Dari ～"], ["～まで", "", "Sampai ～"], ["～頃", "～ごろ", "Sekitar ～, kira-kira ～"], ["もしもし", "", "Halo (digunakan saat menerima telepon)"], ["おはようございます", "", "Selamat pagi"], ["武道", "ぶどう", "Ilmu bela diri"], ["伝統的な武道", "でんとうてきなぶどう", "Ilmu bela diri tradisional"], ["剣道", "けんどう", "Kendo"], ["柔道", "じゅうどう", "Judo"], ["空手", "からて", "Karate"], ["相撲", "すもう", "Sumo"], ["弓道", "きゅうどう", "Panahan Jepang"], ["合気道", "あいきどう", "Aikido"], ["力士", "りきし", "Atlet sumo"], ["土俵", "どひょう", "Ring sumo"]];
-const lessons=[["Membaca jam", "～時 ～分・半", "Baca jam lebih dahulu lalu menit. Empat, tujuh, dan sembilan pada jam dibaca よじ, しちじ, くじ. 半 berarti lewat tiga puluh menit.", ["今、四時半です。", "Sekarang pukul setengah lima."], ["今、七時[半/日/年]です。", "Sekarang pukul setengah delapan."], ["今、何時ですか。", "Sekarang pukul berapa?"], ["九時十分です。", "Pukul sembilan lewat sepuluh menit."], ["今、七時十分です。", "Sebutkan waktu pukul tujuh lewat sepuluh menit.", "七時 dibaca しちじ dan 十分 di sini dibaca じゅっぷん."]], ["Waktu kegiatan", "Waktu に V", "Pakai に pada jam tertentu. 今日, 明日, 昨日, dan 毎朝 biasanya langsung diikuti predikat tanpa に. Pertanyaan jam kegiatan memakai 何時に.", ["毎朝六時に起きます。", "Setiap pagi saya bangun pukul enam."], ["夜十時[に/を/の]寝ます。", "Saya tidur pukul sepuluh malam."], ["何時に勉強しますか。", "Pukul berapa kamu belajar?"], ["午後七時に勉強します。", "Saya belajar pukul tujuh malam."], ["毎晩十一時に寝ます。", "Kamu tidur pukul sebelas setiap malam.", "に mengikuti jam yang pasti."]], ["Awal dan akhir", "A から B まで", "から menandai awal dan まで menandai batas akhir. Keduanya dapat dipakai bersama atau sendiri untuk waktu dan jarak.", ["九時から五時まで働きます。", "Saya bekerja dari pukul sembilan sampai pukul lima."], ["家から駅[まで/だけの/をに]歩きます。", "Saya berjalan dari rumah sampai stasiun."], ["授業は何時からですか。", "Pelajaran mulai pukul berapa?"], ["八時からです。", "Mulai pukul delapan."], ["月曜日から金曜日まで働きます。", "Sebutkan hari kerjamu dari Senin sampai Jumat.", "Kedua batas waktu memakai partikel yang berbeda."]], ["Kegiatan yang telah lewat", "Vました・Vませんでした", "Ganti ます dengan ました untuk tindakan lampau. Gunakan ませんでした untuk penyangkalan lampau. Keterangan seperti 昨日 membantu memilih bentuk.", ["昨日、日本語を勉強しました。", "Kemarin saya belajar bahasa Jepang."], ["昨日は[働きませんでした/働きません/働くです]。", "Kemarin saya tidak bekerja."], ["昨日、何をしましたか。", "Kemarin kamu melakukan apa?"], ["映画を見ました。", "Saya menonton film."], ["昨日はテレビを見ませんでした。", "Ceritakan bahwa kemarin kamu tidak menonton TV.", "Negatif lampau sopan berakhir dengan ませんでした."]], ["Perkiraan waktu dan durasi", "Jam ごろ・durasi くらい", "ごろ menunjukkan kira-kira kapan. くらい atau ぐらい menyatakan perkiraan jumlah atau lamanya. 時 menunjukkan jam pada arloji dan 時間 menunjukkan durasi.", ["七時ごろ起きます。", "Saya bangun sekitar pukul tujuh."], ["二時間[ぐらい/ごろに/の時]勉強します。", "Saya belajar sekitar dua jam."], ["何時ごろ寝ますか。", "Sekitar pukul berapa kamu tidur?"], ["十一時ごろ寝ます。", "Saya tidur sekitar pukul sebelas."], ["九時ごろ一時間ぐらい勉強します。", "Sekitar pukul sembilan kamu belajar selama kira-kira satu jam.", "ごろ menyertai titik waktu, ぐらい menyertai durasi."]]];
-const chapter=5;
-const hero=["Jadwal saya", "今、何時ですか。", "Bacakan jam sekarang, jelaskan jadwal kerja, dan bandingkan dengan kegiatan kemarin."];
-const $=id=>document.getElementById(id);
-const slides=[];
-// Bacaan khusus untuk teks tetap Bab 5. Cocokkan kosakata utuh lebih dahulu.
-const yomi = {"映画": "えいが", "本": "ほん", "何": "なに", "駅": "えき", "一": "いち", "二": "に", "五": "ご", "六": "ろく", "八": "はち", "十": "じゅう", "家": "いえ", "今日": "きょう", "明日": "あした", "毎朝": "まいあさ", "毎晩": "まいばん", "質問": "しつもん", "朝": "あさ", "晩": "ばん", "夜": "よる", "今": "いま", "午後": "ごご", "月曜日": "げつようび", "金曜日": "きんようび", "昨日": "きのう", "何時": "なんじ", "間": "あいだ", "月": "つき", "時": "じ", "日": "ひ", "授業": "じゅぎょう", "年": "ねん", "七時": "しちじ", "九時": "くじ", "十分": "じゅっぷん", "二時": "にじ", "二時間": "にじかん", "五時": "ごじ", "働": "はたら", "八時": "はちじ", "勉強": "べんきょう", "十一時": "じゅういちじ", "半": "はん", "四時": "よじ", "十時": "じゅうじ", "寝": "ね", "強": "つよ", "後": "あと", "日本": "にほん", "日本語": "にほんご", "時間": "じかん", "歩": "ある", "六時": "ろくじ", "見": "み", "起": "お", "分": "ふん", "第": "だい", "課": "か", "四": "よっ", "七": "なな"};
-const yomiPattern=new RegExp(Object.keys(yomi).sort((a,b)=>b.length-a.length).join('|'),'gu');
-function annotateLesson(html){
- return html.split(/(<[^>]*>)/g).map((text,i)=>i%2?text:text.replace(yomiPattern,(word,index)=>{
-   const next=text[index+1];
-   const reading=word==='分'&&next==='か'?'わ':word==='二'&&next==='つ'?'ふた':word==='三'&&next==='つ'?'みっ':word==='六'&&next==='つ'?'むっ':word==='来'?(next==='る'?'く':/[らな]/.test(next)?'こ':'き'):word==='何'&&/[でとの]/.test(next)?'なん':word==='外'&&next==='し'?'はず':word==='着'&&next==='い'?'つ':word==='方'&&text.slice(0,index).endsWith('あの')?'かた':word==='人'&&text.slice(0,index).endsWith('シア')?'じん':word==='行'&&next==='き'?'い':word==='降'&&next==='り'?'お':word==='開'&&next==='い'?'ひら':word==='後'&&next==='で'?'あと':word==='日'&&text.slice(0,index).endsWith('の')?'ひ':yomi[word];
-   return '<ruby lang="ja">'+word+'<rt>'+reading+'</rt></ruby>';
- })).join('');
-}
-function add(title,body){slides.push({title,body:annotateLesson(body).replace(/@@(\d+)@@/g,(_,i)=>{const [jp,k]=words[i];return k?'<ruby lang="ja">'+jp+'<rt>'+k+'</rt></ruby>':jp})})}
-function setFuri(show){
- document.body.classList.toggle('noFuri',!show);
- $('furi').setAttribute('aria-pressed',String(show));
- $('furi').title=show?'Sembunyikan furigana':'Tampilkan furigana';
-}
-$('furi').onclick=()=>setFuri($('furi').getAttribute('aria-pressed')!=='true');
-setFuri(true);
-const scene=`<svg viewBox="0 0 500 440" role="img" aria-label="Dua pembicara dengan balon percakapan"><rect x="8" y="8" width="484" height="424" rx="58" fill="#bde5dc"/><path d="M28 368H472" stroke="#32847d" stroke-width="9" stroke-linecap="round"/>${[135,365].map((x,i)=>`<g transform="translate(${x} 0)"><circle cy="168" r="41" fill="#ffce98"/><path d="M-43 166Q-50 107 6 116Q47 116 43 174L15 146Q-4 164-43 166" fill="#163e43"/><path d="M-60 268Q-63 211 0 211Q63 211 60 268" fill="${i?'#e36744':'#197771'}"/><path d="M-77 253H77L58 365H-58Z" fill="#173f44"/><rect x="-88" y="243" width="176" height="19" rx="7" fill="#fff4de"/><circle cy="307" r="24" fill="${i?'#ff9c75':'#70cebe'}"/><g class="curtain"><path d="M-71 32H71V88H18L0 106V88H-71Z" fill="#fff"/><path d="M-42 52H42M-42 68H16" stroke="#246660" stroke-width="6" stroke-linecap="round"/></g></g>`).join('')}</svg>`;
-add('Pembuka',`<div class="hero"><div><small>Daichi 1　 /　 N5　 /　 第5課</small><h1>${hero[0]}</h1><p class="jp" lang="ja">${hero[1]}</p><p>${hero[2]}</p><nav><button class="accent" onclick="go(1)">Kotoba</button><button onclick="go(first)">Bunpou</button></nav></div>${scene}</div>`);
-for(let i=0;i<words.length;i+=4){
- const title='Kotoba '+(i+1)+'–'+Math.min(i+4,words.length);
- add(title,`<small>第5課　/　${title}</small><h2>Apa artinya?</h2><div class="words">${words.slice(i,i+4).map(([jp,kana,id],j)=>`<button class="word" style="animation-delay:${j*.07}s" aria-expanded="false" onclick="flip(this)"><b lang="ja">@@${i+j}@@</b><span class="hint" data-id="${id}">Ketuk untuk arti</span></button>`).join('')}</div><button id="toggle" onclick="showAll()">Buka semua arti</button>`);
-}
-function flip(el){const s=el.lastElementChild,open=el.getAttribute('aria-expanded')==='false';el.setAttribute('aria-expanded',open);s.className=open?'answer':'hint';s.textContent=open?s.dataset.id:'Ketuk untuk arti';$('toggle').textContent=document.querySelector('.word[aria-expanded=false]')?'Buka semua arti':'Tutup semua arti'}
-function showAll(){let open=!!document.querySelector('.word[aria-expanded=false]');document.querySelectorAll('.word').forEach(el=>{if(el.getAttribute('aria-expanded')===String(!open))flip(el)})}
-// Catatan Bab 5 disimpan per kelas pada perangkat Sensei.
-async function notebook(group,pin,work){
- const enc=new TextEncoder(), hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(x)))).map(v=>v.toString(16).padStart(2,'0')).join('');
- const id='jnlc-5-'+await hash(group);
- const run=async()=>{
-   const raw=localStorage.getItem(id),saved=raw?JSON.parse(raw):null;
-   const salt=saved?new Uint8Array(saved.salt):crypto.getRandomValues(new Uint8Array(16));
-   const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
-   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-   let rows=[];
-   if(saved){
-     try{rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(saved.iv),additionalData:enc.encode(id)},key,new Uint8Array(saved.data))))}
-     catch{throw Error('Catatan lokal kelas ini dikunci dengan PIN berbeda. Gunakan PIN semula pada perangkat ini.')}
-   }
-   if(work){
-     work(rows);
-     const iv=crypto.getRandomValues(new Uint8Array(12));
-     const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},key,enc.encode(JSON.stringify(rows)));
-     if(localStorage.getItem(id)!==raw)throw Error('Catatan berubah di tab lain. Muat ulang.');
-     localStorage.setItem(id,JSON.stringify({salt:[...salt],iv:[...iv],data:[...new Uint8Array(data)]}));
-   }
-   return rows;
- };
- return navigator.locks?navigator.locks.request(id,run):run();
-}
-function saveLocal(rows,b,part){
- const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ').replace(/[?!.。 ]+$/g,'');
- if(!norm(b.q))throw Error('Isi pertanyaan terlebih dahulu.');
- const old=rows.find(r=>r.uid===b.uid);
- if(b.uid&&(!old||old.version!==b.version||old.id!==b.id||old.part!==part))throw Error('Riwayat sudah berubah. Buka kembali bagian ini.');
- if(rows.some(r=>r.uid!==b.uid&&r.id===b.id&&norm(r.q)===norm(b.q)))throw Error('Pertanyaan ini sudah tercatat. Poin tidak bertambah.');
- const rec={...b,part,uid:b.uid||crypto.randomUUID(),version:crypto.randomUUID(),time:old?.time||new Date().toISOString()};
- if(old)Object.assign(old,rec);else rows.push(rec);
-}
-const qa={pin:'',group:'',students:[],busy:false,dirty:false};
-function addQA(part,title){
- add('Tanya jawab · '+title,`<small>第5課　 /　 ${title}　 /　 Tanya jawab</small>
- <h2 lang="ja">質問はありますか。</h2>
- <p>Ada yang ingin bertanya? <span class="hint">Jika tidak, pilih Lanjut.</span></p>
- <div id="qa" data-part="${part}"></div>`);
-}
-function qaStart(){
- const el=$('qa'); if(!el)return;
- el.innerHTML=`<form id="loginQ"><label>PIN Rapor Sensei <input id="secret" type="password" autocomplete="off" required maxlength="80"></label> <button class="accent">Masuk</button></form>
- <p class="hint">Catatan dan poin tersimpan di browser ini dengan PIN yang sama. Belum terhubung ke rapor. Unduh rekap sebelum menghapus data browser atau mengganti PIN.</p><section id="desk" hidden>
- <div class="qline"><select id="groupQ" aria-label="Kelas aktif N5"></select><select id="historyQ" aria-label="Riwayat pertanyaan"></select><button id="exitQ">Keluar</button></div>
- <form id="entry" hidden>
- <div class="qline"><select required id="studentQ" aria-label="Nama siswa"></select><span>+1 per pertanyaan berbeda · maks. 100</span></div>
- <div class="hint">Untuk menambahkan furigana, ketik 日本語[にほんご] di kolom mana pun. Hasilnya tampil di bawah kolom.</div>
- <div class="qfields">${['Pertanyaan siswa','Jawaban Sensei','Contoh','Penjelasan'].map((x,i)=>`<label>${x}<textarea id="f${i}" rows="2" maxlength="2500" ${i?'':'required'}></textarea><span class="readingPreview" style="display:block" id="preview${i}"></span></label>`).join('')}</div>
- <div class="qline"><button class="accent" id="saveQ">Simpan pertanyaan</button><button type="button" id="newQ">Pertanyaan baru</button><button type="button" id="exportQ">Unduh rekap kelas</button></div>
- </form></section><div id="msgQ" role="status"></div>`;
- const part=+el.dataset.part, fields=[0,1,2,3].map(i=>$('f'+i));
- let items=[],selected=null;
- const msg=x=>$('msgQ').textContent=x;
- const setOptions=(id,title,list)=>$(id).replaceChildren(new Option(title,''),...list.map(([v,t])=>new Option(t,v)));
- const studentName=id=>qa.students.find(s=>s.group===qa.group&&s.id===id)?.name||'Siswa';
- function previewQ(){
-   fields.forEach((field,i)=>{
-     const wrap=$('preview'+i),text=field.value;
-     wrap.replaceChildren();
-     let last=0;
-     for(const m of text.matchAll(/([\p{Script=Han}々]+)\[([ぁ-ゖァ-ヺー]+)\]/gu)){
-       const ruby=document.createElement('ruby'),rt=document.createElement('rt');
-       ruby.lang='ja';rt.textContent=m[2];ruby.append(m[1],rt);
-       wrap.append(text.slice(last,m.index),ruby);last=m.index+m[0].length;
-     }
-     if(last)wrap.append(text.slice(last));
-   });
- }
- function reset(item=null){
-   selected=item;qa.dirty=false;
-   $('historyQ').value=item?.uid||'';
-   $('studentQ').value=item?.id||'';
-   $('studentQ').disabled=!!item;
-   fields.forEach((f,i)=>f.value=item?.[['q','a','example','note'][i]]||'');
-   previewQ();
-   $('saveQ').textContent=item?'Simpan perubahan':'Simpan pertanyaan';
- }
- function fillHistory(data){
-   items=data;
-   setOptions('historyQ','Riwayat bagian ini ('+items.length+')',items.map(x=>[x.uid,studentName(x.id)+' · '+x.q.slice(0,46)]));
- }
- async function request(action,body,done){
-   if(qa.busy)return;
-   qa.busy=true;el.inert=true;msg(action==='localSave'?'Menyimpan…':'Memuat data kelas…');
-   try{
-     if(action==='localSave'||action==='localRead'){
-     const rows=await notebook(qa.group,qa.pin,action==='localSave'?r=>saveLocal(r,body,part):null);
-     msg('');done({items:rows.filter(x=>x.part===part).reverse(),points:rows.filter(x=>x.id===body.id).length});return;
-   }
-   const res=await fetch('https://script.google.com/macros/s/AKfycbzeCPj_cxKQuxZnZKV-r9MuaSobS7zHb5ypyLpB56WLS2V9_VWpebROziZ2ik48-zJH/exec',{method:'POST',body:JSON.stringify({pin:qa.pin,group:qa.group,action:'kaiwaWeb',level:'N5',unit:1+4*Math.floor((chapter-1)/4),mode:action,...body}),signal:AbortSignal.timeout(60000)});
-     const data=await res.json();
-     if(!data.ok)throw Error(data.error||'Data belum tersedia.');
-     msg('');qa.busy=false;done(data);
-   }catch(e){msg(e.message+' Silakan coba lagi.')}
-   finally{qa.busy=false;el.inert=false}
- }
- function read(){
-   $('entry').hidden=true;fillHistory([]);reset();
-   if(!qa.group)return;
-   const group=qa.group;
-   request('list',{},d=>{
-    if(group!==qa.group||!el.isConnected)return;
-    qa.students=d.students.filter(s=>s.nis!=null&&s.name).map(s=>({id:String(s.nis),name:s.name,group})).sort((a,b)=>a.name.localeCompare(b.name));
-    if(!qa.students.length){msg('Tidak ada siswa aktif di kelas ini.');return}
-    setOptions('studentQ','Pilih nama siswa',qa.students.map(s=>[s.id,s.name]));
-    request('localRead',{},d=>{fillHistory(d.items);$('entry').hidden=false});
-   });
- }
- function show(){
-   $('loginQ').hidden=true;$('desk').hidden=false;
-   setOptions('groupQ','Pilih kelas N5',qa.classes.map(x=>{const [t,k,s]=JSON.parse(x);return [x,[k,t,s].filter(Boolean).join(' · ')]}));
-   $('groupQ').value=qa.group;
-   if(qa.group)read();
- }
- $('loginQ').onsubmit=e=>{
-   e.preventDefault();const pin=$('secret').value.trim();$('secret').value='';
-   request('classes',{pin},d=>{if(!d.classes?.length)return msg('Tidak ada kelas N5 aktif untuk akun ini.');qa.pin=pin;qa.classes=d.classes;show()});
- };
-
- $('exitQ').onclick=()=>{if(leaveQA()){Object.assign(qa,{pin:'',classes:[],students:[],group:'',dirty:false});qaStart()}};
- $('groupQ').onchange=e=>{if(!leaveQA()){e.target.value=qa.group;return}qa.group=e.target.value;read()};
- $('historyQ').onchange=e=>{if(!leaveQA()){e.target.value=selected?.uid||'';return}reset(items.find(x=>x.uid===e.target.value)||null);msg('')};
- $('newQ').onclick=()=>{if(leaveQA()){reset();msg('')}};
- $('exportQ').onclick=async()=>{
-   if(!confirm('Unduh catatan kelas termasuk nama dan pertanyaan dalam berkas pribadi tanpa enkripsi?'))return;
-   try{
-     const group=qa.group,rows=await notebook(group,qa.pin);
-     const data=rows.map(r=>({kelas:JSON.parse(group),nama:studentName(r.id),nis:r.id,waktu:r.time,bagian:['Kotoba',...lessons.map(x=>x[0])][r.part],pertanyaan:r.q,jawaban:r.a,contoh:r.example,penjelasan:r.note,poin:1}));
-     const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));link.download='Rekap-Bab-5.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
-   }catch(e){msg(e.message)}
- };
- $('entry').oninput=()=>{qa.dirty=true;previewQ()};
- $('entry').onsubmit=e=>{
-   e.preventDefault();
-   const [q,a,example,note]=fields.map(f=>f.value.trim());
-   if(!q)return msg('Isi pertanyaan terlebih dahulu.');
-   const id=$('studentQ').value,editing=!!selected;
-   request('localSave',{id,q,a,example,note,uid:selected?.uid,version:selected?.version},d=>{
-     fillHistory(d.items);reset(d.items.find(x=>x.id===id&&x.q===q));
-     msg(studentName(id)+(editing?' · Perubahan tersimpan':' · Tersimpan (+1)')+' · Total lokal Bab 5: '+d.points+' poin');
-   });
- };
- if(qa.pin)show();
-}
-function leaveQA(){return !qa.busy&&(!qa.dirty||confirm('Tinggalkan catatan yang belum disimpan?'))}
-window.addEventListener('beforeunload',e=>{if(qa.dirty||qa.busy){e.preventDefault();e.returnValue=''}});
-addQA(0,'Kotoba');
-const first=slides.length;
-function checkChoice(btn,ok){
- const row=btn.parentElement,status=row.nextElementSibling;
- for(const b of row.children)b.classList.remove('yes','retry');
- btn.classList.add(ok?'yes':'retry');
- status.textContent=ok?'Benar. Jelaskan alasanmu.':'Belum tepat. Coba lagi. ';
- if(!ok)status.textContent+='Periksa bentuk sebelum dan sesudah bagian kosong.';
- status.nextElementSibling.hidden=!ok;
-}
-lessons.forEach(([title,form,rule,one,two,question,reply,extra],i)=>{
- const label='Bunpou '+(i+1);
- const ja=x=>'<span class="jp" lang="ja">'+x+'</span>';
- const reveal=(q,a)=>'<details class="question"><summary>'+q+'</summary><div class="answer">'+a+'</div></details>';
- const page=(name,body)=>add(label+' · '+name,'<small>'+label+'　/　'+title+'</small><h2>'+name+'</h2>'+body);
- const [jp,id]=one,[stem,meaning]=two,[q,qi]=question,[a,ai]=reply,[model,task,note]=extra;
- const [token,key,bad,other]=stem.match(/\[([^/]+)\/([^/]+)\/([^\]]+)\]/);
- const fill=x=>stem.replace(token,x),choices=[bad,other],pos=(chapter+2*i)%3;
- choices.splice(pos,0,key);
- page(title,'<p><mark lang="ja">'+form+'</mark></p>'+rule+'<div class="sample">'+ja(jp)+'<p>'+id+'</p></div>');
- page('Dengarkan dan pahami','Baca pertanyaan atau ucapan A dengan lantang. Tebak tanggapan B sebelum membukanya.'+reveal(ja('A　'+q),qi)+reveal('B menjawab',ja(a)+'<p>'+ai+'</p>'));
- page('Pilih bentuk yang tepat',ja(fill('（　）'))+'<p>'+meaning+'</p><div class="choices">'+choices.map((x,j)=>'<button lang="ja" onclick="checkChoice(this,'+(j===pos)+')">'+x+'</button>').join('')+'</div><p role="status"></p><div class="sample" hidden>'+ja(fill(key))+'<p>'+rule+'</p></div>');
- page('Periksa bentuk dan arti','Seorang teman memilih bentuk berikut. Apakah sesuai dengan maksudnya?<div class="sample">'+ja(fill(bad))+'<p>'+meaning+'</p></div>'+reveal('Bandingkan dengan bentuk yang tepat',ja(fill(key))+'<p>Untuk maksud ini, gunakan '+key+'. '+rule+'</p>'));
- page('Dari situasi ke kalimat','<p>'+task+'</p>'+reveal('Lihat contoh',ja(model)+'<p>'+note+'</p>'));
- const again=slides.length;
- page('Enam giliran cepat','Bergantian menerjemahkan kartu. Ucapkan jawaban sebelum membuka kartu.'+'<div class="drill">'+[[ja(jp),id],[meaning,ja(fill(key))],[ja(q),qi],[ai,ja(a)],[ja(model),task],[id,ja(jp)]].map(([x,y])=>reveal(x,y)).join('')+'</div>');
- page('Jepang → Indonesia','Terjemahkan, lalu tunjukkan bagian yang menentukan maknanya.'+reveal(ja(fill(key)),meaning)+reveal(ja(a),ai));
- page('Indonesia → Jepang','Ucapkan kalimat lengkap, lalu bandingkan dengan contoh.'+reveal(qi,ja(q))+reveal(task,ja(model)));
- page('Percakapan berpasangan','A memulai percakapan. B menjawab tanpa melihat contoh. Tukar peran dan coba jawaban lain yang sesuai.<div class="sample">'+ja('A　'+q)+'</div>'+reveal('Contoh untuk B',ja(a)+'<p>'+ai+'</p>'));
- page('Coba tanpa petunjuk','<p>'+task+'</p><div class="sample">Kamu punya 20 detik. Ucapkan jawaban lalu buat satu contoh lain. Pasanganmu menjelaskan perbedaannya.</div>'+reveal('Periksa jawaban',ja(model)+'<p>'+note+'</p>')+'<button onclick="go('+again+')">Ulangi enam kartu</button>');
- addQA(i+1,label+' · '+title);
-});
-add('Penutup','<small>第'+chapter+'課　/　Tantangan akhir</small><h2>'+hero[0]+'</h2><p>'+hero[2]+'</p><div class="sample">'+jaEnd()+'</div>Gunakan dua pola dan tiga kotoba. Tukar peran, lalu periksa jawaban bersama.<nav><button onclick="go(0)">Ulangi</button><button onclick="go(first)">Bunpou</button><a href="index.html">Beranda</a></nav>');
-function jaEnd(){return '<span class="jp" lang="ja">'+hero[1]+'</span>'}
-let pos=0;
-slides.forEach(({title},i)=>$('toc').add(new Option((i+1)+' · '+title,i)));
-function go(n){
- if(!leaveQA()){$('toc').value=pos;return}
- qa.dirty=false;
- pos=Number.isInteger(n)?Math.max(0,Math.min(n,slides.length-1)):0;
- $('stage').innerHTML='<article>'+slides[pos].body+'</article>';
- $('stage').scrollTop=0;qaStart();
- $('toc').value=pos;$('num').textContent=(pos+1)+' / '+slides.length;
- $('back').disabled=!pos;$('forward').textContent=pos===slides.length-1?'Awal ↺':'Lanjut →';
- $('bar').style.width=(pos+1)*100/slides.length+'%';
- history.replaceState(null,'','#'+(pos+1));
-}
-$('toc').onchange=e=>{go(+e.target.value);e.target.blur()};
-$('back').onclick=()=>go(pos-1);
-$('forward').onclick=()=>go((pos+1)%slides.length);
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Layar penuh tidak tersedia. Coba F11 pada komputer.')}};
-document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Keluar':'Layar penuh';
-document.onkeydown=e=>{
- if(e.isComposing||e.target.closest('input,textarea,select')||qa.busy||e.altKey||e.ctrlKey||e.metaKey)return;
- const key=e.key;
- if(key==='f'||key==='F')return $('full').click();
- if(key===' '&&e.target.closest('summary,button,a'))return;
- const dest={ArrowRight:pos+1,PageDown:pos+1,' ':pos+1,ArrowLeft:pos-1,PageUp:pos-1,Home:0,End:slides.length-1};
- if(Object.hasOwn(dest,key)){e.preventDefault();go(dest[key])}
-};
-go(Number(location.hash.slice(1))-1);
-</script></html>
+const BAB={no:5,level:'N5',
+hero:["Jadwal saya", "今、何時ですか。", "Bacakan jam sekarang, jelaskan jadwal kerja, dan bandingkan dengan kegiatan kemarin."],
+// kata, bacaan, arti
+words:[["働く", "はたらく", "Bekerja"], ["泳ぐ", "およぐ", "Berenang"], ["終わる", "おわる", "Selesai"], ["始まる", "はじまる", "Mulai"], ["入る", "はいる", "Masuk"], ["休む", "やすむ", "Istirahat, libur"], ["作る", "つくる", "Membuat"], ["起きる", "おきる", "Bangun tidur"], ["寝る", "ねる", "Tidur"], ["勉強する", "べんきょうする", "Belajar"], ["研究する", "けんきゅうする", "Meneliti"], ["練習する", "れんしゅうする", "Berlatih"], ["インターネット", "", "Internet"], ["メール", "", "Surat elektronik (E-mail)"], ["コンサート", "", "Konser"], ["説明", "せつめい", "Penjelasan"], ["～会", "～かい", "Rapat/pesta～, perkumpulan～"], ["説明会", "せつめいかい", "Rapat penjelasan"], ["パーティー", "", "Pesta"], ["文法", "ぶんぽう", "Tata bahasa"], ["会話", "かいわ", "Percakapan"], ["漢字", "かんじ", "Kanji"], ["定食", "ていしょく", "Menu set"], ["アルバイト", "", "Pekerjaan paruh waktu"], ["（お）風呂", "（お）ふろ", "Tempat mandi"], ["お相撲さん", "おすもうさん", "Pesumo"], ["皆さん", "みなさん", "Semuanya (semua orang)"], ["朝", "あさ", "Pagi"], ["今朝", "けさ", "Tadi pagi"], ["昼", "ひる", "Siang"], ["晩", "ばん", "Malam"], ["夜", "よる", "Malam"], ["今", "いま", "Sekarang, saat ini"], ["午前", "ごぜん", "Pagi (a.m.)"], ["午後", "ごご", "Siang/sore (p.m.)"], ["月曜日", "げつようび", "Senin"], ["火曜日", "かようび", "Selasa"], ["水曜日", "すいようび", "Rabu"], ["木曜日", "もくようび", "Kamis"], ["金曜日", "きんようび", "Jumat"], ["土曜日", "どようび", "Sabtu"], ["日曜日", "にちようび", "Minggu"], ["一昨日", "おととい", "Kemarin lusa"], ["昨日", "きのう", "Kemarin"], ["～分", "～ふん・ぷん", "menit"], ["～時", "～じ", "Jam/pukul ー"], ["～時半", "～じはん", "Jam/pukul ー lebih 30 menit"], ["何分", "なんぷん", "Berapa menit"], ["何時", "なんじ", "Jam/pukul berapa"], ["何曜日", "なんようび", "Hari apa"], ["～歳", "～さい", "ー tahun (usia)"], ["何歳", "なんさい", "Umur berapa"], ["～から", "", "Dari ～"], ["～まで", "", "Sampai ～"], ["～頃", "～ごろ", "Sekitar ～, kira-kira ～"], ["もしもし", "", "Halo (digunakan saat menerima telepon)"], ["おはようございます", "", "Selamat pagi"], ["武道", "ぶどう", "Ilmu bela diri"], ["伝統的な武道", "でんとうてきなぶどう", "Ilmu bela diri tradisional"], ["剣道", "けんどう", "Kendo"], ["柔道", "じゅうどう", "Judo"], ["空手", "からて", "Karate"], ["相撲", "すもう", "Sumo"], ["弓道", "きゅうどう", "Panahan Jepang"], ["合気道", "あいきどう", "Aikido"], ["力士", "りきし", "Atlet sumo"], ["土俵", "どひょう", "Ring sumo"]],
+// gambar tiap kata, urut sama dengan words
+gambar:'bekerja berenang selesai mulai masuk istirahat membuat bangun tidur belajar meneliti berlatih internet email konser penjelasan perkumpulan rapatjelas pesta tatabahasa percakapan kanji setmenu parttime mandi pesumo semuanya pagi tadipagi siang malam malam2 sekarang ampagi pmsore senin selasa rabu kamis jumat sabtu minggu kemarinlusa kemarin menit pukul setengah berapamenit jamberapa hariapa usia umurberapa darijam sampai sekitar halo selamatpagi beladiri beladiritrad kendo judo karate sumo panahan aikido atletsumo ringsumo'.split(' '),
+lessons:[["Membaca jam", "～時 ～分・半", "Baca jam lebih dahulu lalu menit. Empat, tujuh, dan sembilan pada jam dibaca よじ, しちじ, くじ. 半 berarti lewat tiga puluh menit.", ["今、四時半です。", "Sekarang pukul setengah lima."], ["今、七時[半/日/年]です。", "Sekarang pukul setengah delapan."], ["今、何時ですか。", "Sekarang pukul berapa?"], ["九時十分です。", "Pukul sembilan lewat sepuluh menit."], ["今、七時十分です。", "Sebutkan waktu pukul tujuh lewat sepuluh menit.", "七時 dibaca しちじ dan 十分 di sini dibaca じゅっぷん."]], ["Waktu kegiatan", "Waktu に V", "Pakai に pada jam tertentu. 今日, 明日, 昨日, dan 毎朝 biasanya langsung diikuti predikat tanpa に. Pertanyaan jam kegiatan memakai 何時に.", ["毎朝六時に起きます。", "Setiap pagi saya bangun pukul enam."], ["夜十時[に/を/の]寝ます。", "Saya tidur pukul sepuluh malam."], ["何時に勉強しますか。", "Pukul berapa kamu belajar?"], ["午後七時に勉強します。", "Saya belajar pukul tujuh malam."], ["毎晩十一時に寝ます。", "Kamu tidur pukul sebelas setiap malam.", "に mengikuti jam yang pasti."]], ["Awal dan akhir", "A から B まで", "から menandai awal dan まで menandai batas akhir. Keduanya dapat dipakai bersama atau sendiri untuk waktu dan jarak.", ["九時から五時まで働きます。", "Saya bekerja dari pukul sembilan sampai pukul lima."], ["家から駅[まで/だけの/をに]歩きます。", "Saya berjalan dari rumah sampai stasiun."], ["授業は何時からですか。", "Pelajaran mulai pukul berapa?"], ["八時からです。", "Mulai pukul delapan."], ["月曜日から金曜日まで働きます。", "Sebutkan hari kerjamu dari Senin sampai Jumat.", "Kedua batas waktu memakai partikel yang berbeda."]], ["Kegiatan yang telah lewat", "Vました・Vませんでした", "Ganti ます dengan ました untuk tindakan lampau. Gunakan ませんでした untuk penyangkalan lampau. Keterangan seperti 昨日 membantu memilih bentuk.", ["昨日、日本語を勉強しました。", "Kemarin saya belajar bahasa Jepang."], ["昨日は[働きませんでした/働きません/働くです]。", "Kemarin saya tidak bekerja."], ["昨日、何をしましたか。", "Kemarin kamu melakukan apa?"], ["映画を見ました。", "Saya menonton film."], ["昨日はテレビを見ませんでした。", "Ceritakan bahwa kemarin kamu tidak menonton TV.", "Negatif lampau sopan berakhir dengan ませんでした."]], ["Perkiraan waktu dan durasi", "Jam ごろ・durasi くらい", "ごろ menunjukkan kira-kira kapan. くらい atau ぐらい menyatakan perkiraan jumlah atau lamanya. 時 menunjukkan jam pada arloji dan 時間 menunjukkan durasi.", ["七時ごろ起きます。", "Saya bangun sekitar pukul tujuh."], ["二時間[ぐらい/ごろに/の時]勉強します。", "Saya belajar sekitar dua jam."], ["何時ごろ寝ますか。", "Sekitar pukul berapa kamu tidur?"], ["十一時ごろ寝ます。", "Saya tidur sekitar pukul sebelas."], ["九時ごろ一時間ぐらい勉強します。", "Sekitar pukul sembilan kamu belajar selama kira-kira satu jam.", "ごろ menyertai titik waktu, ぐらい menyertai durasi."]]],
+// isi keping pola yang bisa diganti
+pola:[{"bentuk":"今、 A B です","A":[["四時","empat"],["七時","tujuh"],["九時","sembilan"]],"B":[["十分","lewat sepuluh menit"],["半","lewat tiga puluh menit"]],"arti":"Sekarang pukul {A} {B}."},{"bentuk":"A に V","A":[["六時","enam"],["七時","tujuh"],["十時","sepuluh"]],"V":[["起きます","bangun"],["勉強します","belajar"],["寝ます","tidur"]],"arti":"Saya {V} pukul {A}."},{"bentuk":"A から B まで 働きます","A":[["八時","pukul delapan"],["九時","pukul sembilan"]],"B":[["三時","pukul tiga"],["五時","pukul lima"]],"arti":"Saya bekerja dari {A} sampai {B}."},{"bentuk":"昨日、 N を V","N":[["勉強","belajar"],["料理","memasak"],["買い物","berbelanja"]],"V":[["しました",""],["しませんでした","tidak"]],"arti":"Kemarin saya {V} {N}."},{"bentuk":"A ごろ B くらい 勉強します","A":[["七時","pukul tujuh"],["九時","pukul sembilan"]],"B":[["一時間","satu jam"],["二時間","dua jam"]],"arti":"Sekitar {A} saya belajar selama kira-kira {B}."}],
+// tempat, tokoh A, tokoh B, tokoh utama pelajaran
+adegan:[["stasiun","ari","rina","budi"],["kamar","mika","sari","ari"],["kantor","rina","budi","budi"],["rumah","sari","mika","rina"],["taman","budi","ari","mika"]],
+pembuka:["budi:lambai","sari","ari:lambai","rina"],
+yomi:Object.assign({},{"映画": "えいが", "本": "ほん", "何": "なに", "駅": "えき", "一": "いち", "二": "に", "五": "ご", "六": "ろく", "八": "はち", "十": "じゅう", "家": "いえ", "今日": "きょう", "明日": "あした", "毎朝": "まいあさ", "毎晩": "まいばん", "質問": "しつもん", "朝": "あさ", "晩": "ばん", "夜": "よる", "今": "いま", "午後": "ごご", "月曜日": "げつようび", "金曜日": "きんようび", "昨日": "きのう", "何時": "なんじ", "間": "あいだ", "月": "つき", "時": "じ", "日": "ひ", "授業": "じゅぎょう", "年": "ねん", "七時": "しちじ", "九時": "くじ", "十分": "じゅっぷん", "二時": "にじ", "二時間": "にじかん", "五時": "ごじ", "働": "はたら", "八時": "はちじ", "勉強": "べんきょう", "十一時": "じゅういちじ", "半": "はん", "四時": "よじ", "十時": "じゅうじ", "寝": "ね", "強": "つよ", "後": "あと", "日本": "にほん", "日本語": "にほんご", "時間": "じかん", "歩": "ある", "六時": "ろくじ", "見": "み", "起": "お", "分": "ふん", "第": "だい", "課": "か", "四": "よっ", "七": "なな"},{"三時":"さんじ","料理":"りょうり","買":"か","物":"もの"})};
+</script>
+<script src="bahan-ajar-gambar.js"></script>
+<script src="bahan-ajar-benda.js"></script>
+<script>
+// gambar kotoba bab ini (sumber: sumber/kotoba-*.js)
+g('setmenu',P.os,cakram(P.o)+di(200,160,1.2,B.setmenu));
+g('bekerja',P.os,ruang(P.os,P.c,kotak(40,30,120,80,P.l,6)+org(150,160,.84,{...TOKOH.budi})+kotak(30,222,340,16,P.o,6)+di(250,172,.66,B.laptop)+jam2(320,66,.42)));
+g('berenang',P.l,org(200,150,.84,{x:'renang',a:'pelindung',k:1,b:KULIT[1],j:'-',l:'lambai'})+an('ombak',alur('M-80 200Q-40 176 0 200T80 200T160 200T240 200T320 200T400 200T480 200V310H-80Z',P.lt))+garis('M20 250Q40 236 60 250T100 250M260 268Q280 254 300 268T340 268',P.l,7));
+g('selesai',P.hs,tanah(P.cs,232)+garis('M90 250V70M310 250V70',P.t,10)+gabung(20,i=>kotak(90+i%10*22,60+Math.floor(i/10)*22,22,22,(i+Math.floor(i/10))%2?P.p:P.t))+org(200,176,.74,{...TOKOH.ari,l:'angkat'}));
+g('mulai',P.os,tanah('#c8703a',214)+garis('M40 300L120 214M200 300V214M360 300L280 214',P.p,6)+org(110,160,.6,TOKOH.mika)+org(214,160,.6,TOKOH.ari)+an('denyut',di(322,90,1,lingkar(0,0,50,P.ht)+alur('M-14-24L26 0L-14 24Z',P.p))));
+g('masuk',P.hs,kotak(-10,250,420,60,P.cs)+kotak(190,40,150,216,P.c,6)+kotak(204,54,122,202,P.k,4)+alur('M326 54L376 76V272L326 256Z',P.o)+org(100,164,.76,{...TOKOH.rina})+an('lompat',garis('M172 150H250M222 122L252 150L222 178',P.m,14)));
+g('istirahat',P.hs,matahari2(340,56)+tanah(P.h,222)+pohon(70,150,1.5)+org(220,172,.8,{...TOKOH.ari,m:'tutup'})+di(320,214,.5,B.tehhijau)+an('uap',tulis(286,120,34,P.ht,'z')+tulis(310,92,44,P.ht,'z')));
+g('membuat',P.os,cakram(P.o)+pg({...TOKOH.mika,j:'celemek',b:P.m},B.kue,.8)+garis('M60 70L80 90M340 70L320 90M50 150H76M350 150H324',P.p,8));
+g('bangun',P.os,kotak(-10,0,420,300,P.os)+kotak(230,26,140,110,P.l,6)+di(300,84,.9,matahari(24))+garis('M300 26V136',P.p,6)+kotak(30,150,340,120,P.c,12)+kotak(50,120,120,50,P.p,18)+org(130,136,.74,{...TOKOH.ari,m:'kaget',l:'angkat'})+alur('M30 206Q200 180 370 206V262H30Z',P.m)+kotak(30,270,340,30,P.os)+kotak(30,260,340,10,P.c,4)+an('ayun',di(330,182,.34,jam(6,0))));
+g('tidur','#3b4657',malam(kotak(24,150,350,120,P.c,12)+kotak(44,138,130,54,P.p,20)+`<g transform="translate(118 150) rotate(-72)">${di(0,0,.72,`<ellipse cx="0" cy="-16" rx="45" ry="46" fill="${P.t}"/>${lingkar(0,6,44,KULIT[1])}${alur(RAMBUT.pendek[1],P.t)}${garis('M-25 8Q-17 16-9 8M9 8Q17 16 25 8',P.t,5)}${garis('M-6 30H6',P.mt,5)}`)}</g>`+alur('M150 176Q280 150 374 184V270H150Z',P.lt)+an('uap',tulis(196,120,34,P.p,'z')+tulis(222,92,46,P.p,'z'))));
+g('belajar',P.os,cakram(P.p)+org(200,128,.9,{...TOKOH.mika})+kotak(50,234,300,70,P.o,8)+di(200,226,.9,buku(P.h))+di(326,196,.6,B.pensil)+di(80,206,.44,B.kamus));
+g('meneliti',P.l,cakram(P.p)+org(130,150,.9,{r:'sanggul',k:0,b:P.h,j:'lab',a:'pelindung'})+kotak(190,246,210,60,P.c)+garis('M258 236H340M300 236Q346 220 332 172',P.t,13)+`<g transform="rotate(-28 286 150)">${kotak(274,90,26,100,P.lt,6)}${kotak(278,76,18,18,P.t,4)}${kotak(278,188,18,16,P.t,4)}</g>`+kotak(250,210,70,9,P.t,4));
+g('berlatih',P.hs,tanah(P.h,236)+org(150,150,.9,{...TOKOH.ari,b:P.m})+an('lompat',di(270,90,.56,B.bolasepak))+gabung(4,i=>alur(`M${236+i*44} 262l12-34l12 34Z`,P.o))+an('uap',garis('M76 96q-10 10 0 18M62 126q-10 10 0 18',P.lt,6)));
+g('internet',P.l,di(200,150,2,bola(46))+garis('M108 150H292M200 58V242M128 92Q200 130 272 92M128 208Q200 170 272 208M200 58Q130 150 200 242M200 58Q270 150 200 242',P.p,4)+[[60,70],[340,70],[60,230],[340,230]].map(([x,y],i)=>garis(`M${x} ${y}L${x<200?130:270} ${y<150?100:200}`,P.lt,5)+an('denyut',lingkar(x,y,26,[P.m,P.o,P.h,P.lt][i])+di(x,y,.2,[B.hp,B.laptop,B.kamera,B.tv][i]),i*.3)).join(''));
+g('email',P.os,di(200,166,1.5,B.laptop)+an('lompat',di(200,128,.72,B.surat))+lingkar(256,84,20,P.m)+tulis(256,93,24,P.p,1));
+g('konser','#3b4657',`<g class="kelip">${alur('M90 0L40 220H150ZM310 0L250 220H360Z','rgba(255,212,92,.35)')}</g>`+org(200,120,.66,{r:'panjang',k:0,b:P.m,l:'angkat'})+kotak(40,214,320,16,P.c)+gabung(8,i=>lingkar(24+i*50,282,24,P.t)+(i%2?an('lompat',garis(`M${24+i*50} 262V226`,P.t,11),i*.1):''))+an('lompat',not(90,90,.9,P.k))+an('lompat',not(320,90,.9,P.o),.5));
+g('penjelasan',P.hs,org(106,156,.9,{...TOKOH.yamada,l:'angkat'})+kotak(196,40,184,150,P.p,8)+kotak(196,40,184,26,P.m,8)+lingkar(238,122,30,P.o)+alur('M238 122V92A30 30 0 0 1 264 137Z',P.m)+garis('M290 96H356M290 120H356M290 144H330',P.cs,8)+garis('M240 190L222 262M336 190L354 262',P.c,7));
+g('perkumpulan',P.os,cakram(P.p)+[[90,110,TOKOH.ari],[200,92,TOKOH.rina],[310,110,TOKOH.budi]].map(([x,y,o])=>org(x,y,.5,o)).join('')+elips(200,206,150,44,P.c)+elips(200,198,150,44,P.o)+di(200,186,.4,B.tehhijau)+[[110,250,TOKOH.mika],[290,250,TOKOH.sari]].map(([x,y,o])=>org(x,y,.5,o)).join(''));
+g('rapatjelas',P.l,kotak(120,20,250,140,P.p,8)+garis('M146 54H260M146 82H230M146 110H250',P.cs,8)+di(316,86,.6,jamKecil(P.o))+org(66,120,.66,{...TOKOH.yamada,l:'angkat'})+kotak(-10,224,420,80,P.c)+gabung(5,i=>`<g>${lingkar(60+i*72,232,26,[P.t,'#4a2f22',P.t,P.c,P.t][i])}${alur(`M${24+i*72} 300Q${24+i*72} 256 ${60+i*72} 256T${96+i*72} 300Z`,[P.h,P.o,P.m,P.lt,P.k][i])}</g>`));
+g('pesta',P.ms,gabung(9,i=>alur(`M${i*46} 8h40l-20 34Z`,[P.m,P.o,P.h,P.lt][i%4]))+garis('M0 8H400',P.c,5)+org(90,166,.74,{...TOKOH.mika,l:'angkat'})+org(310,166,.74,{...TOKOH.ari,l:'angkat'})+di(200,216,.9,B.kue)+gabung(8,i=>an('lompat',lingkar(130+i*20,70+i%3*26,6,[P.m,P.o,P.h,P.k][i%4]),i*.2)));
+g('tatabahasa',P.os,cakram(P.p)+gabung(4,i=>an('lompat',di([92,160,240,314][i],[150,150,150,150][i],1,i%2?lingkar(0,0,26,P.m)+lingkar(0,0,9,P.p):kotak(-34,-34,68,68,[P.h,0,P.o][i]||P.lt,12)+garis('M-16 0H16',P.p,8)),i*.25))+garis('M60 212H340',P.c,8)+garis('M92 212V232M160 212V232M240 212V232M314 212V232',P.c,7)+alur('M318 84L352 92L330 114Z',P.m)+garis('M92 100Q200 44 326 96',P.m,8));
+g('percakapan',P.l,org(96,176,.8,TOKOH.sari)+org(304,176,.8,TOKOH.budi)+balon(36,24,150,70,di(111,59,1,titik))+`<g class="muncul">${kotak(214,40,150,64,P.m,22)}${alur('M330 100L346 126L300 100Z',P.m)}${garis('M240 64H338M240 82H310',P.p,8)}</g>`);
+g('kanji',P.os,kotak(100,46,200,200,P.p,8)+garis('M100 146H300M200 46V246',P.cs,4,'stroke-dasharray="8 8"')+huruf(200,206,160,P.t,'字')+`<g class="goyang">${`<g transform="rotate(30 320 130)">${kotak(311,30,18,120,P.m,6)}${alur('M308 150H332Q336 180 320 200Q304 180 308 150Z',P.t)}</g>`}</g>`);
+g('parttime',P.hs,org(130,140,.9,{r:'ekor',b:P.ht,j:'celemek',l:'pegang',bawa:elips(0,4,64,13,P.c)+di(-26,-22,.34,B.kopi)+di(26,-22,.34,B.kue)})+jam2(310,96,.62)+an('lompat',di(310,222,1,koin(32))));
+g('mandi',P.l,ruang(P.l,P.lt,gabung(24,i=>kotak(i%8*52+2,Math.floor(i/8)*52+2,48,48,'rgba(255,255,255,.35)',3))+org(200,142,.78,{...TOKOH.ari,b:KULIT[1],j:'-',m:'tutup'})+kotak(150,84,100,16,P.p,6)+alur('M50 190H350Q344 276 300 280H100Q56 276 50 190Z',P.o)+kotak(40,180,320,18,P.c,8)+lingkar(100,178,14,P.p)+lingkar(126,172,18,P.p)+lingkar(290,176,16,P.p)+uap(110,130)+uap(310,120)));
+g('pesumo',P.os,cakram(P.o)+rikishi(200,128,.9));
+g('semuanya',P.hs,[['ari',60,150],['sari',150,138],['budi',250,138],['mika',340,150]].map(([n,x,y])=>org(x,y,.56,TOKOH[n])).join('')+[['rina',110,200,'lambai'],['yamada',290,200,'lambai']].map(([n,x,y,l])=>org(x,y,.66,{...TOKOH[n],l})).join(''));
+g('pagi',P.os,pagi(awan(90,70)+awan(320,60,.8)+garis('M60 190L30 172M340 190L370 172M110 110L92 82M290 110L308 82M200 94V60',P.o,9)));
+g('tadipagi',P.os,pagi(di(304,96,.8,jam(7,0))+an('lompat',garis('M240 60Q180 34 130 76M124 44L128 80L164 74',P.m,10))));
+g('siang',P.l,kotak(-10,0,420,300,P.l)+di(200,112,1.7,matahari(34))+awan(70,80)+awan(336,70,.8)+tanah(P.h,226)+pohon(60,200,.9)+pohon(340,200,.9));
+g('malam','#3b4657',malam(kota2()));
+g('malam2','#26303d',kotak(-10,0,420,300,'#26303d')+gabung(10,i=>bintang(20+i*41,30+(i*37)%90,3+i%3))+an('denyut',di(200,110,1.9,bulan(34)))+alur('M0 240Q100 180 200 226T400 200V310H0Z',P.t)+di(110,210,.5,kotak(-60,-20,120,70,P.c)+alur('M-76-16L0-72L76-16Z',P.mt)+kotak(-16,4,32,26,P.k,3)));
+g('sekarang',P.ms,di(180,160,1.2,jam(3,20))+an('lompat',di(326,110,1,alur('M-18-34H18V6H36L0 46L-36 6H-18Z',P.m).replace('<path','<path transform="rotate(50)"'))));
+ampm('ampagi',P.os,40,0,kotak(-10,0,420,300,P.os)+di(118,124,1.5,matahari(30))+di(300,124,.6,lingkar(0,0,50,P.cs)+bulan(30,P.p)));
+ampm('pmsore',P.l,200,0,kotak(-10,0,420,300,P.l)+di(100,124,.6,lingkar(0,0,46,P.cs))+di(286,120,1.3,lingkar(0,0,46,P.o)+bulan(28)));
+hari7('senin',0,P.os,lingkar(0,-8,54,'#3b4657')+di(0,-8,1.1,bulan(32)));
+hari7('selasa',1,P.ms,an('denyut',alur('M0-64Q44-18 42 14Q40 48 0 50Q-40 48-42 14Q-40-8-20-26Q-14-8-4-10Q-12-40 0-64Z',P.m)+alur('M0-16Q22 8 20 26Q16 46 0 46Q-16 46-20 26Q-20 12 0-16Z',P.k)));
+hari7('rabu',2,P.l,alur('M0-66Q48-8 46 14A46 42 0 0 1-46 14Q-48-8 0-66Z',P.lt)+garis('M-26 14Q-24 32-8 38',P.l,7));
+hari7('kamis',3,P.hs,di(0,0,1.3,pohon(0,-8,1)));
+hari7('jumat',4,P.os,gabung(3,i=>an('kelip',di([-36,36,0][i],[18,18,-26][i],1,alur('M-26 14L-16-12H16L26 14Z',P.k)+alur('M0-12H16L26 14H0Z',P.o)),i*.4)));
+hari7('sabtu',5,P.ms,alur('M-66 42Q-30-34 0-38Q30-34 66 42Z',P.c)+garis('M0-34V-58',P.ht,6)+daun(0,-50,60,P.h)+daun(0,-50,-60,P.h));
+hari7('minggu',6,P.os,di(0,-6,1.3,matahari(28)));
+g('kemarin',P.os,gabung(3,i=>di(78+i*122,186,.66,kalender(tulis(0,58,80,i===1?P.m:P.c,13+i),i===1?P.m:P.c)))+panah('M322 118Q262 56 204 108')+di(200,118,1,alur('M16-18L-12-10L4 12Z',P.m))+lingkar(322,118,9,P.m));
+g('kemarinlusa',P.hs,gabung(3,i=>di(78+i*122,186,.66,kalender(tulis(0,58,80,i===0?P.m:P.c,13+i),i===0?P.m:P.c)))+panah('M322 118Q262 56 200 112M200 112Q138 56 82 108')+di(78,118,1,alur('M16-18L-12-10L4 12Z',P.m))+lingkar(322,118,9,P.m));
+g('menit',P.l,di(200,152,1.35,jam(12,20))+alur('M200 152V68A84 84 0 0 1 272.700 194Z','rgba(225,150,38,.45)'));
+jamKartu('pukul',P.os,3,0,an('kelip',garis('M330 60L350 44M350 96H374M300 36L306 14',P.m,8)));
+g('setengah',P.hs,di(200,152,1.35,jam(4,30))+alur('M200 58A94 94 0 0 1 200 246Z','rgba(191,30,46,.28)'));
+g('berapamenit',P.l,di(150,160,1.15,jam(12,20))+alur('M150 160V86A74 74 0 0 1 214 197Z','rgba(225,150,38,.45)')+tanyaDi(320,100,110));
+g('jamberapa',P.os,di(150,160,1.15,lingkar(0,0,84,P.m)+lingkar(0,0,71,P.p)+lingkar(0,0,9,P.t))+tanyaDi(150,160,80)+org(324,184,.74,{...TOKOH.ari,m:'kaget'}));
+g('hariapa',P.ms,di(200,156,1,kalender('',P.m,310,190))+gabung(7,j=>lingkar(77+j*41,128,15,P.cs)+tulis(77+j*41,134,16,P.c,'SSRKJSM'[j]))+tanyaDi(200,196,90));
+g('usia',P.ms,di(200,200,1,kotak(-90,-20,180,80,P.p,12)+alur('M-90-20H90V4Q70 24 50 4Q30 24 10 4Q-10 24-30 4Q-50 24-70 4Q-82 14-90 4Z',P.m))+tulis(172,172,76,P.o,2).replace('172','164')+tulis(232,172,76,P.h,0)+an('kelip',alur('M164 106Q150 90 164 72Q178 90 164 106ZM232 106Q218 90 232 72Q246 90 232 106Z',P.k)));
+g('umurberapa',P.os,di(140,206,.9,kotak(-90,-20,180,80,P.p,12)+alur('M-90-20H90V4Q70 24 50 4Q30 24 10 4Q-10 24-30 4Q-50 24-70 4Q-82 14-90 4Z',P.m)+gabung(4,i=>kotak(-50+i*30,-56,10,36,[P.o,P.h,P.lt,P.m][i],3)+an('kelip',elips(-45+i*30,-66,6,10,P.k),i*.3)))+tanyaDi(318,130,120));
+g('darijam',P.os,garisWaktu(1,0));
+g('sampai',P.hs,garisWaktu(0,1));
+g('sekitar',P.l,di(200,152,1.2,jam(3,0))+an('denyut',lingkar(200,152,120,tr,`stroke="${P.o}" stroke-width="10" stroke-dasharray="26 20"`)));
+g('halo',P.hs,org(170,146,1,{...TOKOH.rina,l:'lambai'})+`<g transform="rotate(-10 118 150)">${kotak(104,112,26,62,P.t,8)}</g>`+gabung(3,i=>an('kelip',garis(`M${288+i*22} ${110-i*16}Q${310+i*24} 136 ${288+i*22} ${162+i*16}`,P.ht,9),i*.3)));
+g('selamatpagi',P.os,pagi(org(110,170,.82,{...TOKOH.mika,l:'lambai'})+org(292,170,.82,{...TOKOH.yamada,l:'lambai'})));
+silat('beladiri',P.os,P.m,org(200,146,.94,{r:'pendek',k:1,b:P.p,j:'gi',d:P.t,l:'angkat'}));
+silat('beladiritrad',P.hs,P.p,org(120,160,.8,{r:'pendek',k:1,b:P.p,j:'gi',l:'salam'})+org(280,160,.8,{r:'ekor',k:0,b:P.t,j:'gi',d:P.m,l:'salam'})+kotak(176,20,48,86,P.os,3)+garis('M200 34V60M186 70H214M200 76V94',P.t,7));
+silat('kendo',P.l,P.lt,org(190,150,.94,{r:'pendek',k:1,b:'#2f3f57',j:'-'})+di(190,142,.94,alur('M-56 24Q-60-60 0-64Q60-60 56 24Q0 56-56 24Z','#2f3f57')+gabung(5,i=>garis(`M-34 ${-26+i*14}H34`,P.cs,5))+kotak(-52,88,104,74,P.t,10)+garis('M-40 106H40M-40 126H40',P.m,5))+an('goyang',di(300,150,1.2,B.shinai)));
+silat('judo',P.hs,P.p,org(140,156,.9,{r:'tegak',k:1,b:P.p,j:'gi',d:P.t})+org(264,156,.9,{r:'pendek',k:0,b:P.l,j:'gi',d:P.t})+garis('M180 218L236 196M226 224L172 200',P.cs,26)+lingkar(238,194,13,KULIT[1])+lingkar(170,200,13,KULIT[0]));
+silat('karate',P.ms,P.m,org(180,152,.94,{r:'tegak',k:1,b:P.p,j:'gi',d:P.t})+an('ayun',garis('M238 226L322 178',P.p,34)+lingkar(338,168,20,KULIT[1])).replace('ayun','denyut')+garis('M352 128L372 108M368 168H392M352 206L372 224',P.o,9));
+g('sumo',P.os,ruang(P.os,'#d9b45c',elips(200,256,190,34,'#c99a5a')+rikishi(112,150,.74)+rikishi(290,150,.74)+an('denyut',garis('M200 120V90M176 128L160 104M224 128L240 104',P.m,9))));
+silat('panahan',P.hs,P.p,org(120,160,.86,{r:'ekor',k:0,b:P.p,j:'gi',d:'#2f3f57'})+di(206,176,1,`<g transform="scale(-1 1)">${B.busur}</g>`)+lingkar(350,120,36,P.p)+lingkar(350,120,36,tr,`stroke="${P.t}" stroke-width="8"`)+lingkar(350,120,16,P.t));
+silat('aikido',P.l,P.p,org(130,150,.86,{r:'sanggul',k:0,b:P.p,j:'gi',d:'#2f3f57',l:'salam'})+`<g transform="rotate(62 290 190)">${org(290,170,.7,{r:'pendek',k:1,b:P.p,j:'gi'})}</g>`+garis('M196 120Q250 60 330 96',P.lt,9)+alur('M320 76L350 104L314 114Z',P.lt));
+g('atletsumo',P.ms,cakram(P.p)+rikishi(200,136,.86)+kotak(40,40,52,200,P.m,4)+kotak(308,40,52,200,P.ht,4)+garis('M66 64V110M54 88H78M66 130V170M54 200H78M334 64V110M322 88H346M334 130V170M322 200H346',P.p,7));
+g('ringsumo',P.os,kotak(-10,0,420,300,P.ms)+alur('M70 60L200 10L330 60Z',P.c)+kotak(60,58,280,16,P.t)+gabung(4,i=>garis(`M${84+i*77} 74V104`,[P.ht,P.m,P.p,P.t][i],12))+alur('M40 200H360L390 290H10Z','#c99a5a')+elips(200,236,126,34,'#d9b45c')+elips(200,236,126,34,tr,`stroke="${P.os}" stroke-width="10" stroke-dasharray="26 5"`)+garis('M176 230V244M224 230V244',P.p,8))
+</script>
+<script src="bahan-ajar.js"></script>
+</body>
+</html>
