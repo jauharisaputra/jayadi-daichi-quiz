@@ -5,7 +5,8 @@ html{font-size:max(4.9px,min(100vw/128,(100dvh - 104px)/66))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--t);color:var(--t);font-family:Nunito,"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-weight:600;overflow:hidden}
-[lang=ja]{word-break:auto-phrase}
+[lang=ja]{word-break:auto-phrase;overflow-wrap:anywhere}.balon [lang=ja]{word-break:normal;line-break:strict;text-wrap:pretty}
+@media(orientation:portrait){[lang=ja]{word-break:normal;line-break:strict;text-wrap:pretty}}
 [lang=ja],ruby{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",Nunito,sans-serif}
 h1,h2,p{margin:0}button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--k);outline-offset:3px}
@@ -43,7 +44,7 @@ article .utama{background:var(--k)}
 ruby{ruby-position:over}rt{font-size:.42em;font-weight:700;line-height:1.2;color:inherit;opacity:.85}
 body:not(.noFuri) :is(.jp,b,h2,.keping,.balik,.pilih):has(ruby),body:not(.noFuri) .jp{line-height:1.75}
 .noFuri rt{display:none}
-.kal{display:flex;align-items:center;gap:1.6rem}.kal .jp{flex:0 1 auto}
+.kal{display:flex;align-items:center;gap:1.6rem;max-width:100%}.kal .jp{flex:0 1 auto}.kal button{flex:none}
 article .bunyi{flex:none;width:max(5.6rem,40px);height:max(5.6rem,40px);min-height:0;padding:0;border-radius:50%;background:var(--k);box-shadow:0 .4rem 0 rgba(43,38,35,.18)}
 .bunyi svg{width:58%;fill:currentColor}.bunyi .g{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .bunyi.bicara .g{animation:kelip .5s infinite alternate}
@@ -135,7 +136,7 @@ article .pilih button{font-size:2.8rem;padding:.2rem 2rem .6rem;line-height:inhe
 .soal>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:1.3rem}
 .kalimat .jp{font-size:5.6rem;font-weight:900}.maksud{font-size:3.3rem;font-weight:800}
 .lubang{display:inline-block;min-width:2.6em;text-align:center;border-bottom:.6rem solid var(--o);line-height:1.3}.lubang.isi{color:var(--ht);border-color:var(--h);animation:jatuh .5s both}
-.choices{display:flex;flex-wrap:wrap;gap:1.6rem}article .choices button{font-size:3.6rem;min-height:max(8rem,44px);min-width:16rem;padding:.8rem 3rem}
+.choices{display:flex;flex-wrap:wrap;gap:1.6rem}article .choices button{font-size:3.6rem;min-height:max(8rem,44px);min-width:16rem;padding:.8rem 3rem}article .choices button:has(>ruby){display:inline-block;text-align:center}
 .choices .yes{background:var(--h)!important;animation:sentak .4s}.choices .retry{background:#f4c6c0!important;animation:geleng .4s}
 @keyframes geleng{20%,60%{transform:translateX(-1.2rem)}40%,80%{transform:translateX(1.2rem)}}
 [role=status]:empty{display:none}.soal [role=status]{font-weight:800}
@@ -174,7 +175,7 @@ article .balik{display:grid;padding:0;background:none;box-shadow:none;transform-
 .lembar>div{display:flex;flex-direction:column;align-items:flex-start;gap:1.6rem}.lembar .jp{font-size:3.8rem}.lembar .answer p{font-size:2.6rem}.lembar .kal+p{margin-top:.6rem}
 .banyak{grid-template-columns:repeat(auto-fit,minmax(36rem,1fr));gap:2rem}.banyak .lembar{min-height:17rem;padding:2rem 2.6rem}.banyak .lembar .jp{font-size:3.2rem}.banyak .lembar.foto{grid-template-columns:14rem 1fr;gap:2rem}
 .sendiri .lembar{min-height:16rem}
-.spola .aturan{display:grid;gap:.5rem}
+.spola div.aturan{display:grid;gap:.5rem}
 .catatan.silang::before{content:"✗";position:absolute;right:-1.6rem;top:-2.4rem;width:5.4rem;height:5.4rem;border-radius:50%;background:var(--m);color:#fff;display:grid;place-items:center;font-size:3.2rem;font-weight:900}.catatan.silang{position:relative}
 .drill+.hint,.pandu .hint{color:inherit}div.pandu{display:grid;gap:.6rem;max-width:58rem}.atas mark,.pandu mark{background:var(--k);color:var(--t);border-radius:1rem;padding:.1rem 1.2rem}
 .adegan .pandu .question>summary{font-size:2rem;min-height:max(4.4rem,40px);padding:.4rem 1.4rem;text-align:left}.adegan .pandu .jp{font-size:2.9rem}
